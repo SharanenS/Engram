@@ -9,7 +9,8 @@ Preserve approved scope, architecture, UI, budget, security and acceptance crite
 ## Repository preparation
 
 Current status: Phase 00 was accepted with documented constraints on 14 December
-2026; Phase 01 has not started. See docs/development/PHASE_00_REVIEW.md. Entries below
+2026; Phase 01 browser review passed; Git checkpoint and hosted CI are pending.
+See docs/development/PHASE_01_REVIEW.md. Entries below
 are chronological; later successful results supersede earlier pending attempts.
 
 - Local Git repository initialized on `main` by the user.
@@ -69,10 +70,23 @@ Repository preparation does not complete Phase 00 or Phase 01. Local tool checks
 
 ## Phase tracker
 
+Phase 01: user merged Phase 00 into main at 5f58b7b and created
+feature/phase-01-engineering-foundation. The engineering foundation now includes
+independent web/API/idle worker entry points, explicit configuration, health/error
+contracts, one Alembic history, app locks and read-only CI. Latest local checks:
+12 backend tests passed without warnings; Ruff lint/security/format and strict
+mypy passed; frontend install/lint/typegen/types/build and served-page checks
+passed; Python/npm audits reported no known vulnerabilities; redacted Gitleaks
+history/current-file scans found no leaks. Windows sandbox build/cache limitations
+and unexecuted hosted CI are documented in PHASE_01_REVIEW.md. No cloud calls,
+remote migrations, deployment or Git writes. User confirmed all requested browser
+checks matched expectations and authorized the Git checkpoint on 14 December
+2026. Manual Git checkpoint and hosted checks remain pending. Phase 02 unstarted.
+
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 00 | Infrastructure validation | Accepted with documented constraints, 14 December 2026 |
-| 01 | Engineering foundation | Not started |
+| 01 | Engineering foundation | Browser review passed; manual Git checkpoint and hosted CI pending |
 | 02 | Authentication and app shell | Not started |
 | 03 | Document ingestion | Not started |
 | 04 | Traditional RAG | Not started |

@@ -1,0 +1,73 @@
+name: Engineering checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      UV_PYTHON_DOWNLOADS: never
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13.5'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.15.0'
+          package-manager-cache: false
+      - name: Install locked backend
+        run: |
+          python -m pip install uv==0.13.15
+          uv sync --project apps/backend --locked --python python
+      - name: Backend lint, formatting, types and tests
+        run: |
+          uv run --project apps/backend --locked ruff check apps/backend
+          uv run --project apps/backend --locked ruff format --check apps/backend
+          uv run --project apps/backend --locked mypy --config-file apps/backend/pyproject.toml apps/backend/src
+          uv run --project apps/backend --locked pytest -c apps/backend/pyproject.toml apps/backend/tests
+          uv run --project apps/backend --locked engram-worker --check
+      - name: Audit locked Python dependencies
+        run: |
+          uv export --project apps/backend --locked --no-emit-project --format requirements-txt --output-file "$RUNNER_TEMP/engram-requirements.txt"
+          uvx --from pip-audit==2.10.1 pip-audit --requirement "$RUNNER_TEMP/engram-requirements.txt" --require-hashes --no-deps --disable-pip
+      - name: Install locked frontend
+        working-directory: apps/web
+        run: npm ci --no-fund --no-audit
+      - name: Frontend checks and production build
+        working-directory: apps/web
+        run: |
+          npm run lint
+          npm run typecheck
+          npm run build
+          npm audit --audit-level=high
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITLEAKS_VERSION: '8.30.1'
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'

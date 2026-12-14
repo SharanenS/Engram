@@ -1,0 +1,9 @@
+{
+  "name": "engram", "version": "0.1.0", "private": true,
+  "engines": { "node": "^22.0.0 || ^24.0.0" },
+  "scripts": {
+    "dev:web": "npm --prefix apps/web run dev",
+    "build:web": "npm --prefix apps/web run build",
+    "check:web": "npm --prefix apps/web run typecheck"
+  }
+}
