@@ -43,11 +43,43 @@ Daily limits were initially unreadable in screenshots; the user subsequently sup
 
 ## Supabase setup observations
 
+Current account capacity evidence (14 December 2026): user supplied project-filtered and All projects organization Usage screenshots. Both label the organization Free Plan, cycle 14 December 2026 to 14 January 2027. All projects explicitly reports no exceeded quota. It states overages are not currently billed; exceeding allowances may cause restrictions, and usage can take up to one hour to refresh. Displayed values below are rounded dashboard observations, not exact byte/request measurements.
+
+| Meter | Used / allowance shown |
+| --- | --- |
+| Database size | 0.027 / 0.5 GB (5%) |
+| File storage | 0 / 1 GB |
+| Egress | 0 / 5 GB |
+| Cached egress | 0 / 5 GB |
+| Monthly active users | 3 / 50,000 |
+| Monthly active third-party users | 0 / 50,000 |
+| Realtime messages | 0 / 2,000,000 |
+| Realtime concurrent peak connections | 0 / 200 |
+| Edge Function invocations | 0 / 500,000 |
+| Log ingestion | 0 / 1 GB |
+| Log query | 0 / 100 GB |
+
+Storage image transformations and monthly active SSO users are shown as unavailable in this plan. MAU 3 is a usage meter; it is not a count of currently retained Auth users and does not contradict deletion of synthetic users. No billing settings were changed. Earlier provisioning notes follow.
+
 Latest user screenshot shows the Engram project Healthy, primary database in South Asia (Mumbai), `ap-south-1`, Nano compute, no repository connected and no migrations. Organization was created using the Free-plan flow. Actual plan capacity and access settings still require verification; healthy provisioning does not establish Auth, RLS, Storage, vector or queue correctness.
 
 Prepared `scripts/validation/supabase_inventory.sql` for the project's SQL Editor. It is a read-only SELECT returning PostgreSQL version, database size and vector/PGMQ available/installed versions. User screenshot shows successful execution: PostgreSQL 17.12, database size 11 MB, PGMQ available version 1.5.1 and installed version null. The vector entry is horizontally clipped; its versions are not yet verified. This demonstrates dashboard SQL execution, not local application connectivity. No application tables, extensions or policies have been created by the agent.
 
 ## Validation gates
+
+### Azure reserve observation
+
+Current credit evidence: user Education > Overview screenshot shows Available credits US$100 out of US$100, 365 days until credit expires, expiry 14 December 2027, and December costs US$0.00. These are actual account dashboard readings, not assumed offer allowances. The earlier Sponsorships message remains unexplained but does not negate this displayed Education Hub balance. Credit balance and expiry are now recorded; spending-limit state was not shown and is not claimed independently verified. Preserve Azure as unused reserve; no resource deployment, upgrade or credit consumption is authorized by this observation.
+
+User reports the Sponsorships portal states: "This account does not have an active Sponsorship." This does not establish a remaining balance, credit expiry or the cause of the mismatch with the Active subscription overview. Do not count an assumed $100 as available reserve. Azure credit availability remains unverified and Azure remains unused. Next read-only check is Education Hub > Overview, which Microsoft documents as showing subscription usage and renewal countdown: https://learn.microsoft.com/en-us/azure/education-hub/navigate-costs . No replacement subscription, upgrade, reactivation or resource creation is requested.
+
+User subscription Overview screenshot (14 December 2026) shows subscription named Azure for Students, status Active, role Owner and Plan displayed as Azure Plan. Cost-by-resource panel states no active resource emitted usage yet; this is not proof that no resources exist or that all historical cost is zero. Remaining student credit, credit expiry and spending-limit state are not displayed and remain unverified. No subscription/account identifiers or email addresses are recorded here. No resources created, credits consumed or subscription changes performed by the agent. Microsoft directs Azure for Students users to https://www.microsoftazuresponsorships.com/ for balance and expiry: https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/azurestudents-subscription-disabled . Azure remains reserve only.
+
+### GitHub billing observation
+
+Budget evidence: subsequent user screenshot shows 5 account-scoped budgets for SharanenS, each displaying `$0.00 / $0.00 spent`, `100%` and `Usage blocked`: Codespaces, All AI Credit SKUs, Packages, Actions and Git LFS. Included usage alerts are On. This confirms the displayed zero-dollar budgets and enforced blocked status for these listed scopes; no configuration change was necessary. It does not inspect subscription renewal terms, unlisted products, individual workflow permissions or repository branch protections. The pending budget-inspection statement in the earlier overview note below is superseded.
+
+User screenshot (14 December 2026) shows the personal account billing overview, not budget configuration. Current month is 1-31 December 2026. Gross metered usage is $10.02 and included usage discounts are also $10.02; these displayed amounts offset each other, but this screenshot is not an invoice or verification of every charge category. GitHub Pro is displayed at $0.00/month with an education discount and Copilot Student at $0.00/month. Copilot additional usage is displayed as $0, based on 0 additional AI credits beyond included usage. Actions/Codespaces usage details and budget amounts, scope, enforcement and alerts are not visible. The sidebar contains Budgets and alerts; inspection of that page remains pending. No account settings changed.
 
 ### AuraDB initial observation
 
@@ -171,15 +203,15 @@ These are one-run observations, not retrieval-quality or p95 benchmarks. Use cos
 | Gemini billing | Selected project eligible for free usage; no paid activation | Engram dashboard shows Free tier; no paid activation performed by agent |
 | Gemini models and quotas | Exact generation/embedding model IDs; free eligibility; RPM/TPM/RPD and reset rules from selected project | IDs confirmed by user-run listing; quotas recorded; standard free pricing checked for smoke candidates; those candidates passed live inference; daily reset documented as midnight Pacific by official rate-limit guide |
 | Gemini experiment | Small synthetic structured JSON generation and embedding; schema, vector length and finite numbers checked; usage recorded | Passed per user-run output; measured results above |
-| Supabase plan and capacity | Free organization/project, actual database/storage/egress limits, safe connectivity | Healthy Free Mumbai Nano project, SQL Editor and verified-TLS local client connectivity confirmed; account quota verification pending |
+| Supabase plan and capacity | Free organization/project, actual database/storage/egress limits, safe connectivity | Confirmed Free organization Usage screenshots: database 0.027/0.5 GB, storage 0/1 GB, egress and cached egress each 0/5 GB; no exceeded quota, overages not currently billed. Verified-TLS connectivity passed. |
 | Supabase Auth/RLS/Storage | Synthetic users, denied cross-tenant reads and private object access; session/revocation behavior | Auth, SQL-role RLS capability and real-user private Storage smoke passed; remote fixture deletion user-confirmed, local test-credential removal verified; SSR/email delivery/immediate revocation/final application policies untested |
 | pgvector | Extension/version and isolated vector operation | Passed per screenshots: vector 0.8.2 installed; synthetic 768-dimensional cosine distances 0 and 1 |
 | Queue | PGMQ availability, transactional rollback, retry/visibility behavior; application ownership fencing design | PGMQ 1.5.1 installed; six single-session smoke checks passed; cross-session/recovery/fencing tests pending |
-| Neo4j | Free instance, actual limits/inactivity policy, connectivity, tenant-aware constraints and parameterized query | Pending |
+| Neo4j | Free instance, actual limits/inactivity policy, connectivity, tenant-aware constraints and parameterized query | Free instance recorded; routed home-database graph reads, writes, uniqueness, prototype tenant filters, parameters and cleanup passed. Explicit database routing unresolved; limits/inactivity policy still need recording. |
 | Version matrix | Exact framework/SDK versions resolved and compatibility experiments recorded | Pending |
 | Graph UI | Isolated synthetic 2D/3D experiment on laptop; FPS, memory, reduced motion, inactive rendering and fallback | Pending |
-| GitHub protections | Repository access, metered Actions/Codespaces/Copilot budgets and billing protections | Pending |
-| Azure reserve | Confirm credit status/expiry and protections without creating resources or consuming credits | Pending |
+| GitHub protections | Repository access, metered Actions/Codespaces/Copilot budgets and billing protections | Account budgets confirmed at $0 with Usage blocked for Codespaces, All AI Credit SKUs, Packages, Actions and Git LFS; included usage alerts On. Repository protection/workflow settings and unlisted billing categories not inspected. |
+| Azure reserve | Confirm credit status/expiry and protections without creating resources or consuming credits | Active subscription; Education Hub confirms US$100/US$100 available, expiry 14 December 2027, December cost US$0.00. Spending-limit state not displayed. Azure remains unused reserve; no resource creation or upgrade. |
 
 Use only appropriately licensed public or synthetic data. Any cloud write experiment must be isolated from existing data and have a documented cleanup plan. Account creation and documentation checks do not count as successful live experiments.
 
