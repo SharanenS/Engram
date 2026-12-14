@@ -10,5 +10,6 @@
 - Recorded successful user-run Gemini structured generation and 768-dimensional embedding checks.
 - Supabase inventory, extension setup, vector and isolated queue smoke SQL; six queue behavior checks passed in user-run validation.
 - Local read-only PostgreSQL connectivity check with verified TLS, configurable trusted root certificate and sanitized diagnostics; user-run check passed.
+- Synthetic Auth, SQL-role RLS and private Storage validation scripts with successful user-run results and scoped fixture cleanup checks.
 
 No application features have been implemented or released.
