@@ -6,7 +6,7 @@ Engram is a chat-first GraphRAG platform for software development companies. It 
 
 ## Status
 
-Planning baseline approved. Repository preparation is in progress; no application functionality or infrastructure validation is complete.
+Planning baseline approved. Phase 00 infrastructure validation is in progress; no application functionality or infrastructure validation is complete.
 
 The fixed planning reference is **Engram_Master_Project_Specification(1).docx**, version 1.0, dated 14 December 2026. Approved decisions must not change without explicit user authorization. Unverified provider limits and technical choices must be validated as required by the specification.
 

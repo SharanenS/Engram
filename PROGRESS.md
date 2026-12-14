@@ -11,15 +11,27 @@ Preserve approved scope, architecture, UI, budget, security and acceptance crite
 - Local Git repository initialized on `main` by the user.
 - Origin configured as `https://github.com/SharanenS/Engram.git`.
 - Initial README, ignore rules, progress record and changelog prepared.
-- First commit and push pending manual review and execution.
+- Initial checkpoint committed and pushed by the user: `6d6b177`.
+- Phase 00 branch created by the user: `feature/phase-00-infrastructure-validation`.
 
-Repository preparation does not complete Phase 00 or Phase 01. No live provider validation, application implementation or application tests have been performed.
+Repository preparation does not complete Phase 00 or Phase 01. Local tool checks and the user-run Gemini model-discovery and synthetic smoke experiments have passed. No application functionality has been implemented. See [the validation report](docs/development/INFRASTRUCTURE_VALIDATION.md).
+
+## Phase 00 milestone: local tools and Gemini
+
+- uv 0.13.15 installed and independently verified locally.
+- Engram Free-tier dashboard and model quotas recorded.
+- User-run authenticated model listing passed.
+- User-run gemini-3.1-flash-lite structured JSON test passed: 3.34 seconds, 27 prompt tokens, 35 output tokens, 62 total tokens.
+- User-run gemini-embedding-001 test passed: 768 finite values, nonzero vector, 0.80 seconds, L2 norm 0.586346.
+- Embedding token usage unavailable from the response; not assumed zero. Normalization remains an implementation requirement.
+- These are single smoke observations, not quality or p95 benchmarks. Final production model selection remains pending evaluation.
+- Milestone commit/push pending manual execution. Next: Supabase Free setup and validation; other Phase 00 gates remain open.
 
 ## Phase tracker
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 00 | Infrastructure validation | Not started |
+| 00 | Infrastructure validation | In progress; Gemini smoke passed, remaining infrastructure gates pending |
 | 01 | Engineering foundation | Not started |
 | 02 | Authentication and app shell | Not started |
 | 03 | Document ingestion | Not started |
