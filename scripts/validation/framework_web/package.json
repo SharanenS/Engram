@@ -1,0 +1,33 @@
+{
+  "name": "engram-phase00-web-probe",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node run-next.mjs dev --hostname 127.0.0.1 --port 3015",
+    "build": "node run-next.mjs build --webpack",
+    "start": "node run-next.mjs start --hostname 127.0.0.1 --port 3015",
+    "typecheck": "tsc --noEmit",
+    "postinstall": "node patch-graph-types.mjs"
+  },
+  "engines": { "node": "^22.0.0 || ^24.0.0" },
+  "overrides": {
+    "3d-force-graph": "1.80.3",
+    "three-forcegraph": "1.43.7",
+    "three-render-objects": "1.46.0"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0",
+    "react-force-graph-2d": "1.29.3",
+    "react-force-graph-3d": "1.29.3"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "@types/node": "^24"
+  }
+}

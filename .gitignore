@@ -12,6 +12,7 @@ client_secret*.json
 # JavaScript dependencies and generated output
 node_modules/
 .next/
+.next-agent/
 out/
 dist/
 build/

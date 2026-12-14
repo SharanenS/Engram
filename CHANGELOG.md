@@ -14,5 +14,6 @@
 - Neo4j Aura validation scripts and metadata repair diagnostic; user-run routed home-database connectivity and synthetic graph capability checks passed with verified TLS and fixture cleanup. Explicit configured-database routing remains unresolved.
 - Account dashboard evidence for Supabase Free quotas, five enforced GitHub zero-dollar metered budgets and Azure student reserve credit/expiry; spending-limit and other uninspected settings remain identified as unverified.
 - Public framework metadata inventory and isolated Python compatibility probe with a hashed 111-package lock, seven successful user-run smoke groups, installed dependency consistency check and scoped version matrix. Frontend compatibility/rendering remain pending.
+- Isolated Next.js/React graph probe with reproducible type-only dependency repairs; user-run install/audit, strict typecheck and full production build passed. Recorded six verified renderer runs covering five required workloads and user-confirmed motion, pause/resume and text keyboard checks; benchmark limitations retained.
 
 No application features have been implemented or released.

@@ -39,10 +39,29 @@ declared dependency metadata. This is not proof of every runtime integration.
 The no-cache flag avoids an agent-environment cache permission failure encountered
 on the first check; no dependency changes were needed.
 
-## Frontend candidates: metadata only
+## Frontend experiment: install, typecheck and production build passed
 
-Local tool observations: Node.js 24.15.0; npm 11.5.1. Builds and browser rendering
-remain untested. Registry peer declarations alone do not establish compatibility.
+Initial local tool observations: Node.js 24.15.0; npm 11.5.1. User subsequently
+reported fnm Node 22.23.4/npm 10.9.9. Browser rendering remains untested.
+
+Subsequent frontend install was user-run with fnm Node 22.23.4/npm 10.9.9;
+agent commands use system Node 24.15.0. Installed transitive graph packages:
+3d-force-graph 1.80.3, three-forcegraph 1.43.7, three-render-objects 1.46.0.
+Unmodified declarations failed strict type checks. Temporary version/hash-guarded
+type-only patches and positive/negative compile cases now pass strict typecheck
+on agent Node 24; Next compilation/TypeScript stage passed, but full build was
+blocked by agent filesystem permissions during prerender. User Node 22 full
+build and lock refresh were pending at that stage; browser performance untested. See probe
+README for patch scope/removal conditions. These are locally patched candidates,
+not an upstream compatibility claim or final dependency selection.
+
+Subsequent user rerun passed install/postinstall (patches verified), strict
+typecheck and full production Webpack build, including static prerendering.
+Audit reported 0 vulnerabilities across 93 packages. Refreshed lock metadata and
+versions were independently inspected. Successful build logs do not themselves
+print Node version; the previously reported runtime is recorded above. The full
+build pass supersedes earlier build/lock blockers. Subsequent browser results and
+manual confirmations are recorded below.
 
 | Package | Candidate version |
 | --- | --- |
@@ -55,7 +74,13 @@ remain untested. Registry peer declarations alone do not establish compatibility
 | react-force-graph-3d | 1.29.3 |
 
 Source observations: `FRAMEWORK_INVENTORY.json`, `FRAMEWORK_BACKEND_RESULT.json`
-and user-provided terminal output. Next required evidence: isolated frontend
-resolution, type check/build, actual 2D/3D rendering at defined workloads, frame
-rate/memory observations, reduced motion, inactive pause and textual fallback.
-Phase 00 remains incomplete.
+and user-provided terminal output. Subsequent frontend build, raw graph export
+and manual confirmations complete the scoped probe evidence. Phase 00 final
+review/acceptance remains pending.
+
+Graph throughput update: final raw browser export covers 6 complete runs/62
+samples and all five required configurations at 1150x480 CSS px, DPR 2. All
+sampled windows exceed 30 FPS; lowest 42.88 FPS. See GRAPH_RENDERING_VALIDATION.md
+and GRAPH_PROBE_RESULT.json for measurements and limitations. User confirmed
+manual A-D motion, inactive/background lifecycle and text keyboard checks passed.
+No full production, WCAG or long-duration memory acceptance is implied.
