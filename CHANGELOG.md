@@ -5,5 +5,16 @@
 ### Added
 
 - Initial repository README, ignore rules and progress tracker based on the approved Engram specification.
+- Phase 00 infrastructure validation report with local observations and remaining gates.
+- Safe local Gemini model-discovery and synthetic smoke scripts, plus a key-free environment example.
+- Recorded successful user-run Gemini structured generation and 768-dimensional embedding checks.
+- Supabase inventory, extension setup, vector and isolated queue smoke SQL; six queue behavior checks passed in user-run validation.
+- Local read-only PostgreSQL connectivity check with verified TLS, configurable trusted root certificate and sanitized diagnostics; user-run check passed.
+- Synthetic Auth, SQL-role RLS and private Storage validation scripts with successful user-run results and scoped fixture cleanup checks.
+- Neo4j Aura validation scripts and metadata repair diagnostic; user-run routed home-database connectivity and synthetic graph capability checks passed with verified TLS and fixture cleanup. Explicit configured-database routing remains unresolved.
+- Account dashboard evidence for Supabase Free quotas, five enforced GitHub zero-dollar metered budgets and Azure student reserve credit/expiry; spending-limit and other uninspected settings remain identified as unverified.
+- Public framework metadata inventory and isolated Python compatibility probe with a hashed 111-package lock, seven successful user-run smoke groups, installed dependency consistency check and scoped version matrix. Frontend compatibility/rendering remain pending.
+- Isolated Next.js/React graph probe with reproducible type-only dependency repairs; user-run install/audit, strict typecheck and full production build passed. Recorded six verified renderer runs covering five required workloads and user-confirmed motion, pause/resume and text keyboard checks; benchmark limitations retained.
+- User-accepted Phase 00 review report consolidating observed outcomes, cleanup, Git milestones and operating constraints (14 December 2026); Phase 01 remains unstarted.
 
 No application features have been implemented or released.

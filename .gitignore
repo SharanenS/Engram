@@ -7,10 +7,12 @@
 *.key
 credentials*.json
 client_secret*.json
+.certs/
 
 # JavaScript dependencies and generated output
 node_modules/
 .next/
+.next-agent/
 out/
 dist/
 build/

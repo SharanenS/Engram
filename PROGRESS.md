@@ -8,18 +8,70 @@ Preserve approved scope, architecture, UI, budget, security and acceptance crite
 
 ## Repository preparation
 
+Current status: Phase 00 was accepted with documented constraints on 14 December
+2026; Phase 01 has not started. See docs/development/PHASE_00_REVIEW.md. Entries below
+are chronological; later successful results supersede earlier pending attempts.
+
 - Local Git repository initialized on `main` by the user.
 - Origin configured as `https://github.com/SharanenS/Engram.git`.
 - Initial README, ignore rules, progress record and changelog prepared.
-- First commit and push pending manual review and execution.
+- Initial checkpoint committed and pushed by the user: `6d6b177`.
+- Phase 00 branch created by the user: `feature/phase-00-infrastructure-validation`.
 
-Repository preparation does not complete Phase 00 or Phase 01. No live provider validation, application implementation or application tests have been performed.
+Repository preparation does not complete Phase 00 or Phase 01. Local tool checks and the user-run Gemini model-discovery and synthetic smoke experiments have passed. No application functionality has been implemented. See [the validation report](docs/development/INFRASTRUCTURE_VALIDATION.md).
+
+## Phase 00 milestone: local tools and Gemini
+
+- uv 0.13.15 installed and independently verified locally.
+- Engram Free-tier dashboard and model quotas recorded.
+- User-run authenticated model listing passed.
+- User-run gemini-3.1-flash-lite structured JSON test passed: 3.34 seconds, 27 prompt tokens, 35 output tokens, 62 total tokens.
+- User-run gemini-embedding-001 test passed: 768 finite values, nonzero vector, 0.80 seconds, L2 norm 0.586346.
+- Embedding token usage unavailable from the response; not assumed zero. Normalization remains an implementation requirement.
+- These are single smoke observations, not quality or p95 benchmarks. Final production model selection remains pending evaluation.
+- Milestone committed and pushed by the user: `ad76d85`; working tree was clean afterward.
+- Supabase Free project healthy in South Asia (Mumbai), Nano compute, with no repository connected. User-run inventory confirmed PostgreSQL 17.12; vector 0.8.2 and PGMQ 1.5.1 installed.
+- User-run vector check passed (768 dimensions, cosine distances 0 and 1); six PGMQ single-session checks passed including enqueue rollback, visibility, redelivery, acknowledgement and test queue cleanup.
+- User-run local database check passed in 1.14 seconds: configured root CA, verify-full TLS, PostgreSQL 17.12, read-only transaction on, expected extension versions/schemas.
+- Supabase infrastructure milestone committed and pushed by the user: `cf2f0fa`; working tree was clean afterward.
+- User-run Auth suite passed in 10 requests: both identities, incorrect-password and malformed-JWT rejection, refresh, logout/refresh revocation and session cleanup; no immediate access-JWT invalidation claim.
+- User-run SQL-role RLS capability test passed for both synthetic workspaces: own access, cross-workspace denials, membership revocation and anonymous denial; fixture schema rollback confirmed. Production policies and HTTP/JWT integration for application tables remain untested.
+- User-run private Storage suite passed: both users' own uploads/downloads, bidirectional cross-user download denial, anonymous/public-URL denial and cross-user upload/delete denial. Six Auth and 14 Storage requests; test-file metadata absence and test-policy cleanup confirmed.
+- User confirmed deletion of the empty engram-phase00-private bucket and both synthetic Auth users. Agent verified that all four local test credential entries are absent, without displaying other .env contents. Remote bucket/user deletion is user-confirmed, not independently inspected.
+- Auth/RLS/Storage milestone committed and pushed by the user: `ce755fc`; working tree was clean afterward.
+- Current Engram Aura instance is `7a0b82d2`; earlier instance screenshots are historical. User-run Aura Query returned node_count 0 and SHOW DATABASES confirmed `7a0b82d2`, matching local configuration.
+- User-run direct Neo4j diagnostic passed in 0.93 seconds: DNS/TCP, certificate-verified TLS/authentication and parameterized query against configured database. Normal neo4j+s routing and graph capabilities remain pending; no permanent connection-mode change made.
+- User-run `neo4j_connection.py --home-database-diagnostic` passed in 1.48 seconds with driver 6.4.1: routed neo4j+s, verified TLS/authentication, actual graph MATCH and exact bound parameter results, transaction rollback. No .env change. This is one successful home-database observation; explicit database routing failures remain unexplained. Graph writes/constraints/cleanup are pending via `neo4j_graph_smoke.py --home-database`.
+- User-run `neo4j_graph_smoke.py --home-database` passed (fixture `299c3a016582494a83578f525ee50fef`): composite uniqueness, IDs reused across workspaces, bounded tenant-filtered traversal rejecting a deliberately cross-workspace edge, bound quoted input and duplicate rejection. Node rollback and temporary constraint removal/absence verified. These validate prototype query capabilities, not production authorization, projection recovery or sustained reliability. Neo4j milestone ready for manual Git review; Phase 00 remains in progress.
+- Next: Neo4j and remaining Phase 00 gates. Phase 00 is not complete.
+- Neo4j milestone committed and pushed by the user: `7b4ce22`; working tree was clean afterward.
+- Supabase organization Usage screenshots confirm Free Plan, billing cycle 14 December 2026 to 14 January 2027, no exceeded quota and no overage billing. All-projects usage: database 0.027/0.5 GB, file storage 0/1 GB, egress 0/5 GB, cached egress 0/5 GB, MAU 3/50,000; these are dashboard readings, subject to display rounding and refresh delay.
+- GitHub billing overview screenshot shows GitHub Pro and Copilot Student at $0.00/month, $10.02 gross metered usage matched by $10.02 included usage discounts, and $0 Copilot additional usage. Budget enforcement is not shown; Budgets and alerts inspection remains pending. No billing settings changed.
+- Subsequent GitHub Budgets and alerts screenshot confirms five account-scoped $0 budgets with Usage blocked: Codespaces, All AI Credit SKUs, Packages, Actions and Git LFS. Included usage alerts are On. This supersedes pending budget inspection above; no settings change required. Azure reserve and remaining Phase 00 compatibility/rendering checks remain open.
+- Azure Overview screenshot shows subscription named Azure for Students, Active, Owner role, Plan Azure Plan and no active resource emitted usage yet. Credit balance, expiry and spending-limit state are not visible; reserve validation remains pending those details. No resources created or subscription changes made.
+- User reports Sponsorships portal has no active Sponsorship. Credit reserve is unverified; no assumed balance recorded. Read-only Education Hub Overview check is next; no new subscription, upgrade or Azure usage.
+- Subsequent Education Hub screenshot confirms US$100 out of US$100 available, 365 days to expiry on 14 December 2027 and December costs US$0.00. This supersedes the unknown balance/expiry above. Sponsorships discrepancy remains unexplained; spending-limit state not displayed. Azure remains unused reserve.
+- Account quota/reserve documentation checkpoint committed and pushed by the user: `d1de3bc`; working tree clean afterward. Framework inventory then collected 20/23 public metadata candidates; SQLAlchemy, uv and Ruff blocked by collector validation/size limit. Prepared bounded PyPI info-only parsing and resume of the three blocked entries; no installs or dependency compatibility claim. Offline parser checks passed.
+- User-run inventory resume completed all 23 candidates. Prepared isolated backend dependency inputs and offline runtime smoke probe; candidate pins checked against inventory and syntax validation passed. Actual resolution/install/runtime, frontend compatibility and graph performance remain pending. Root validation environment is not the install target.
+- User resolved/installed 111 backend probe dependencies with hashes and wheels on Python 3.13.5. Five initial smoke groups passed; FastAPI/Pydantic failed because the probe's blanket network guard conflicts with Windows asyncio socketpair setup. Prepared a narrow stdlib-only loopback exception, bounded internal listener and explicit network denial checks. Agent-local denial checks passed; full agent-local run waited at socketpair accept and was stopped. Updated full user-terminal rerun pending; dependency versions unchanged.
+- Updated user-run backend probe passed all seven groups in 3.319 seconds. Agent read result JSON and independently checked dependency consistency: 111 packages, all compatible per uv pip check. Exact experiment versions/scope recorded in docs/development/VERSION_MATRIX.md. Backend milestone ready for manual Git review; frontend build, 2D/3D performance and remaining Phase 00 gates are still pending.
+- Python compatibility milestone committed and pushed by the user: `2686bc6`; working tree clean afterward.
+- Prepared isolated `scripts/validation/framework_web` Next.js/React/TypeScript and lazy-loaded 2D/3D graph probe. Synthetic workloads 100/250 and 200/500 nodes/edges; actual renderer frame samples, optional heap/count metrics, motion/performance/pause controls, text selection and downloadable observations. Launcher/config syntax and 10 candidate pins checked. Agent npm install blocked by DNS ENOTFOUND; no successful frontend install, type check, build or performance result yet. User-terminal install/build is next.
+- User frontend install succeeded with 0 audit vulnerabilities reported under fnm Node 22.23.4/npm 10.9.9, but strict typecheck/build found upstream graph declaration defects. Prepared hash/version-guarded type-only repairs and compile regression cases; no runtime changes or type-check suppression. Strict typecheck passed on agent Node 24.15.0; build TypeScript stage passed but prerender output hit EPERM. Default config restored; user lock refresh/full build on Node 22 remain pending. No Node installation change, final graph-library acceptance or measured FPS claim.
+- User rerun passed install/postinstall, 93-package audit with 0 reported vulnerabilities, strict typecheck and full Next.js production build, including static prerendering. Agent verified refreshed package-lock metadata and versions. This supersedes pending frontend build above. Browser 2D/3D measurements and lifecycle/accessibility checks are next; Phase 00 remains in progress.
+- User browser screenshots show live renderer samples around 60 FPS (60.0 and 59.5), with reported JS heap 21.6 and 18.6 MiB. Full controls/Recorded runs are not shown; these are preliminary observations, not completed workload benchmark evidence. Raw exported runs and lifecycle/accessibility observations remain pending.
+- Read initial graph JSON export: runs=[], blank notes; 30 paused samples all have zero renderer frames/FPS. Retained initial evidence in GRAPH_PROBE_INITIAL_RESULT.json. Additional workload screenshots show live readings around 60 FPS, but no completed benchmark run is recorded. Need a completed 10-second Recorded runs row for each configuration before performance acceptance; captured pause windows are retained.
+- Subsequent screenshot confirms completed 2D 100-node/250-edge run with Performance mode on: average 60.0 FPS, minimum window 59.9 FPS. Recording works; retain this additional run. Requested performance-off baseline/configurations and refreshed raw export remain pending.
+- Final graph JSON verified: 6 complete >=10-second runs, 62 valid raw samples, all 5 required configurations covered, recomputed averages/minima match. Required averages 59.58/60.00 FPS (2D 100/200), 59.35/56.07 FPS (3D 100/200), 60.00 FPS (3D 200 performance mode); lowest window 42.88 FPS. Saved raw data and GRAPH_RENDERING_VALIDATION.md. Throughput target supported for measured workload; remaining manual lifecycle/reduced-motion/keyboard checks and other Phase 00 gates not yet accepted.
+- After motion-test clarification, user confirmed A-D all pass: inactive view stop/resume, background-tab resume, reduced motion/instant focus in both renderers and text-view keyboard relationship access. These are manual user confirmations. Frontend/graph milestone ready for manual Git checkpoint; Phase 00 final review and acceptance are still pending.
+- Frontend/graph milestone committed and pushed manually by the user: `6622183`; working tree clean afterward. Prepared PHASE_00_REVIEW.md with scoped outcomes, evidence, constraints and proposed next-phase boundary. Awaiting explicit Phase 00 acceptance; no Phase 01 implementation.
+- User accepted Phase 00 after the operating constraints were restated and requested staging the review checkpoint. Phase 00 accepted with documented constraints on 14 December 2026. Manual Git checkpoint and branch merge are next; Phase 01 remains unstarted.
 
 ## Phase tracker
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 00 | Infrastructure validation | Not started |
+| 00 | Infrastructure validation | Accepted with documented constraints, 14 December 2026 |
 | 01 | Engineering foundation | Not started |
 | 02 | Authentication and app shell | Not started |
 | 03 | Document ingestion | Not started |

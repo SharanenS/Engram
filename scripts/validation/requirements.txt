@@ -1,0 +1,4 @@
+# Phase 00 experiments only. Record resolved versions; application lockfile is Phase 01.
+psycopg[binary]>=3.2,<4
+certifi
+neo4j>=5.28,<7

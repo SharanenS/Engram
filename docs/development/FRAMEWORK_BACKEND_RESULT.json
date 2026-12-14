@@ -1,0 +1,55 @@
+{
+  "observed_at_utc": "2026-12-14T13:51:50.522149+00:00",
+  "python": "3.13.5",
+  "platform": "Windows",
+  "installed_versions": {
+    "fastapi": "0.168.0",
+    "pydantic": "2.14.4",
+    "SQLAlchemy": "2.1.10",
+    "psycopg": "3.3.10",
+    "psycopg-binary": "3.3.10",
+    "alembic": "1.20.1",
+    "google-genai": "3.9.0",
+    "llama-index-core": "0.14.26",
+    "langgraph": "1.3.3",
+    "neo4j": "6.4.1",
+    "ruff": "0.17.7",
+    "mypy": "2.4.1",
+    "pytest": "9.2.0",
+    "httpx": "0.29.0",
+    "uvicorn": "0.57.0"
+  },
+  "checks": [
+    {
+      "check": "dependency imports",
+      "status": "pass"
+    },
+    {
+      "check": "network guard denies DNS/connect/bind; stdlib socketpair works",
+      "status": "pass"
+    },
+    {
+      "check": "FastAPI/Pydantic valid and invalid in-process requests",
+      "status": "pass"
+    },
+    {
+      "check": "SQLAlchemy binding, Alembic context and psycopg dialect",
+      "status": "pass"
+    },
+    {
+      "check": "Gemini SDK types and Neo4j driver API",
+      "status": "pass"
+    },
+    {
+      "check": "LlamaIndex document/node schema",
+      "status": "pass"
+    },
+    {
+      "check": "bounded deterministic LangGraph workflow",
+      "status": "pass"
+    }
+  ],
+  "passed": true,
+  "elapsed_seconds": 3.319,
+  "limits": "Offline API/import/schema checks only; no server process, PostgreSQL, AI inference, credentials or graph renderer tested."
+}
