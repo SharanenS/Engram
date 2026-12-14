@@ -11,5 +11,6 @@
 - Supabase inventory, extension setup, vector and isolated queue smoke SQL; six queue behavior checks passed in user-run validation.
 - Local read-only PostgreSQL connectivity check with verified TLS, configurable trusted root certificate and sanitized diagnostics; user-run check passed.
 - Synthetic Auth, SQL-role RLS and private Storage validation scripts with successful user-run results and scoped fixture cleanup checks.
+- Neo4j Aura validation scripts and metadata repair diagnostic; user-run routed home-database connectivity and synthetic graph capability checks passed with verified TLS and fixture cleanup. Explicit configured-database routing remains unresolved.
 
 No application features have been implemented or released.

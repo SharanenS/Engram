@@ -34,7 +34,12 @@ Repository preparation does not complete Phase 00 or Phase 01. Local tool checks
 - User-run SQL-role RLS capability test passed for both synthetic workspaces: own access, cross-workspace denials, membership revocation and anonymous denial; fixture schema rollback confirmed. Production policies and HTTP/JWT integration for application tables remain untested.
 - User-run private Storage suite passed: both users' own uploads/downloads, bidirectional cross-user download denial, anonymous/public-URL denial and cross-user upload/delete denial. Six Auth and 14 Storage requests; test-file metadata absence and test-policy cleanup confirmed.
 - User confirmed deletion of the empty engram-phase00-private bucket and both synthetic Auth users. Agent verified that all four local test credential entries are absent, without displaying other .env contents. Remote bucket/user deletion is user-confirmed, not independently inspected.
-- Next: milestone commit; then Neo4j and remaining Phase 00 gates. Phase 00 is not complete.
+- Auth/RLS/Storage milestone committed and pushed by the user: `ce755fc`; working tree was clean afterward.
+- Current Engram Aura instance is `7a0b82d2`; earlier instance screenshots are historical. User-run Aura Query returned node_count 0 and SHOW DATABASES confirmed `7a0b82d2`, matching local configuration.
+- User-run direct Neo4j diagnostic passed in 0.93 seconds: DNS/TCP, certificate-verified TLS/authentication and parameterized query against configured database. Normal neo4j+s routing and graph capabilities remain pending; no permanent connection-mode change made.
+- User-run `neo4j_connection.py --home-database-diagnostic` passed in 1.48 seconds with driver 6.4.1: routed neo4j+s, verified TLS/authentication, actual graph MATCH and exact bound parameter results, transaction rollback. No .env change. This is one successful home-database observation; explicit database routing failures remain unexplained. Graph writes/constraints/cleanup are pending via `neo4j_graph_smoke.py --home-database`.
+- User-run `neo4j_graph_smoke.py --home-database` passed (fixture `299c3a016582494a83578f525ee50fef`): composite uniqueness, IDs reused across workspaces, bounded tenant-filtered traversal rejecting a deliberately cross-workspace edge, bound quoted input and duplicate rejection. Node rollback and temporary constraint removal/absence verified. These validate prototype query capabilities, not production authorization, projection recovery or sustained reliability. Neo4j milestone ready for manual Git review; Phase 00 remains in progress.
+- Next: Neo4j and remaining Phase 00 gates. Phase 00 is not complete.
 
 ## Phase tracker
 
