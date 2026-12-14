@@ -1,0 +1,60 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+credentials*.json
+client_secret*.json
+
+# JavaScript dependencies and generated output
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+.turbo/
+.vercel/
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Test output
+coverage/
+.coverage
+.coverage.*
+htmlcov/
+playwright-report/
+test-results/
+
+# Runtime data and temporary files
+*.log
+*.sqlite
+*.sqlite3
+*.dump
+tmp/
+temp/
+
+# Local editor, operating system and agent files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+AGENTS.md
+AGENTS.local.md
+CLAUDE.md
+.agents/
+.codex/
+.claude/
+.aws/
+.github/copilot-instructions.md
