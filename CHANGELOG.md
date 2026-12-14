@@ -13,5 +13,6 @@
 - Synthetic Auth, SQL-role RLS and private Storage validation scripts with successful user-run results and scoped fixture cleanup checks.
 - Neo4j Aura validation scripts and metadata repair diagnostic; user-run routed home-database connectivity and synthetic graph capability checks passed with verified TLS and fixture cleanup. Explicit configured-database routing remains unresolved.
 - Account dashboard evidence for Supabase Free quotas, five enforced GitHub zero-dollar metered budgets and Azure student reserve credit/expiry; spending-limit and other uninspected settings remain identified as unverified.
+- Public framework metadata inventory and isolated Python compatibility probe with a hashed 111-package lock, seven successful user-run smoke groups, installed dependency consistency check and scoped version matrix. Frontend compatibility/rendering remain pending.
 
 No application features have been implemented or released.

@@ -1,0 +1,17 @@
+# Phase 00 experiment candidates from the recorded registry inventory.
+# These are not the production application's dependency decisions.
+fastapi==0.168.0
+pydantic==2.14.4
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
+alembic==1.20.1
+google-genai==3.9.0
+llama-index-core==0.14.26
+langgraph==1.3.3
+neo4j==6.4.1
+ruff==0.17.7
+mypy==2.4.1
+pytest==9.2.0
+# Test transport and local ASGI server; exact transitive versions go in the lock.
+httpx>=0.28.1,<1
+uvicorn>=0.30,<1
