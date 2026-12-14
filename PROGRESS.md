@@ -25,7 +25,11 @@ Repository preparation does not complete Phase 00 or Phase 01. Local tool checks
 - User-run gemini-embedding-001 test passed: 768 finite values, nonzero vector, 0.80 seconds, L2 norm 0.586346.
 - Embedding token usage unavailable from the response; not assumed zero. Normalization remains an implementation requirement.
 - These are single smoke observations, not quality or p95 benchmarks. Final production model selection remains pending evaluation.
-- Milestone commit/push pending manual execution. Next: Supabase Free setup and validation; other Phase 00 gates remain open.
+- Milestone committed and pushed by the user: `ad76d85`; working tree was clean afterward.
+- Supabase Free project healthy in South Asia (Mumbai), Nano compute, with no repository connected. User-run inventory confirmed PostgreSQL 17.12; vector 0.8.2 and PGMQ 1.5.1 installed.
+- User-run vector check passed (768 dimensions, cosine distances 0 and 1); six PGMQ single-session checks passed including enqueue rollback, visibility, redelivery, acknowledgement and test queue cleanup.
+- User-run local database check passed in 1.14 seconds: configured root CA, verify-full TLS, PostgreSQL 17.12, read-only transaction on, expected extension versions/schemas.
+- Supabase infrastructure milestone ready for manual commit/push. Next: Auth/RLS/Storage and remaining Phase 00 gates. Supabase validation is not complete.
 
 ## Phase tracker
 

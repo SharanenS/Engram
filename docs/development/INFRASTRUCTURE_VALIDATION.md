@@ -41,7 +41,39 @@ These are dashboard display names and readable quota limits, not verified API mo
 
 Daily limits were initially unreadable in screenshots; the user subsequently supplied exact dashboard readings: 0/500, 0/500, 0/20, 0/1K and 0/1K respectively. The numerator is displayed usage, not additional capacity. Exact API IDs, current pricing eligibility, embedding dimensionality, structured-output support and live behavior remain to be checked before model selection. Zero-quota rows must not be treated as usable models. Audio, image and grounding rows do not establish the required text/embedding capabilities. No model selection or architecture change has been made.
 
+## Supabase setup observations
+
+Latest user screenshot shows the Engram project Healthy, primary database in South Asia (Mumbai), `ap-south-1`, Nano compute, no repository connected and no migrations. Organization was created using the Free-plan flow. Actual plan capacity and access settings still require verification; healthy provisioning does not establish Auth, RLS, Storage, vector or queue correctness.
+
+Prepared `scripts/validation/supabase_inventory.sql` for the project's SQL Editor. It is a read-only SELECT returning PostgreSQL version, database size and vector/PGMQ available/installed versions. User screenshot shows successful execution: PostgreSQL 17.12, database size 11 MB, PGMQ available version 1.5.1 and installed version null. The vector entry is horizontally clipped; its versions are not yet verified. This demonstrates dashboard SQL execution, not local application connectivity. No application tables, extensions or policies have been created by the agent.
+
 ## Validation gates
+
+### Local connection result - passed in user terminal
+
+Latest user-run `supabase_connection.py` output confirms verify-full TLS with the configured dashboard root certificate, authentication and read-only transaction on. Elapsed connection-and-inspection time: 1.14 seconds (one observation, not a benchmark). Server PostgreSQL 17.12; pgmq 1.5.1 in pgmq schema; vector 0.8.2 in extensions schema. Client psycopg 3.3.10, certifi 2026.11.20 and libpq 180004. No successful Auth, RLS or Storage validation is implied by privileged setup connectivity.
+
+The following troubleshooting/preparation notes describe earlier attempts; their pending reruns have been superseded by this successful result.
+
+After configuring the downloaded certificate, the user's connection reached the metadata query but failed the guard `Read-only transaction was not active.` This confirms TLS with verify-full and authentication progressed, but not successful validation. The startup read-only setting was not reflected on the backend; its precise pooler handling is not established. Updated the script to remove reliance on startup options: autocommit connection, explicit `BEGIN READ ONLY`, then transaction-local 5-second statement timeout, guard inspection, metadata reads and rollback. The guard remains mandatory. Offline mocked on/off tests passed: transaction ordering, verify-full retained, no startup options, rollback in both cases, no metadata inspection after guard failure, and no placeholder password output. Compilation passed. Live rerun pending; no production settings or credentials changed.
+
+The user's diagnostic rerun classified the failure at connection establishment as TLS certificate trust or hostname verification. Authentication remains unverified. Official Supabase connection documentation directs clients to download the server root certificate from Database settings and configure verify-full/sslrootcert. Added optional `SUPABASE_DB_SSLROOTCERT` support; relative paths resolve from repository root. The default remains certifi when no override is supplied. Added `.certs/` to ignore rules for local certificate files. Next user action: download the Engram certificate from its authenticated dashboard, save as `.certs/supabase-ca.crt`, set the optional path in `.env`, and run one connection test. No insecure SSL fallback is enabled. The category alone does not distinguish a missing CA from hostname mismatch or prove the root cause.
+
+User installed certifi 2026.11.20, psycopg 3.3.10, psycopg-binary 3.3.10 and tzdata 2026.6. Client reported libpq 180004. User-run connection script returned `BLOCKED: Database connection/query failed; SQLSTATE unavailable.` This does not establish the root cause or successful TLS/authentication. Added fixed-label local error classification and connection-vs-query stage reporting; raw exception text remains suppressed. Seven offline classification/secret-suppression checks and compilation passed. One diagnostic user rerun is pending. Certificate validation has not been weakened and no password reset or billing change is requested.
+
+### Local database connection preparation
+
+User screenshots show Session pooler selected, URI mode, port 5432 and database postgres. Full pooler host and project-specific user must be copied from dashboard Connection parameters; do not reconstruct cropped values. Added separate database fields to `.env.example`; actual values/password belong only in ignored `.env`. Keeping the password separate avoids URI encoding mistakes. User confirms fields saved.
+
+Prepared `scripts/validation/supabase_connection.py` and validation-only `requirements.txt`. The script restricts configuration to a Supabase pooler hostname, session port 5432, database postgres and setup user format; connects with certificate/hostname verification using a CA bundle, 10-second connection timeout, read-only default and 5-second statement timeout. Only server version, read-only setting, extension metadata and dependency versions are printed. Errors suppress connection details and passwords. No automatic retries. Compilation passed; local execution correctly stopped for missing psycopg/certifi. Install and live user-terminal execution pending; no local database connection is confirmed yet. Setup credentials are privileged and are not approved as production runtime credentials; restricted application roles and RLS remain required.
+
+### Extension inventory and enablement preparation
+
+The user's second SQL result confirmed PGMQ 1.5.1 and vector 0.8.2 available but initially uninstalled. Added `scripts/validation/supabase_enable_extensions.sql` for manual execution in the dedicated Engram database: transactional extension enablement, then installed-version/schema inspection. The user's subsequent screenshot confirms PGMQ 1.5.1 installed in schema `pgmq`, and vector 0.8.2 installed in schema `extensions`. No application tables or queues were requested. These Phase 00 scripts are experiment/setup records, not a second application migration history; Phase 01 Alembic setup must reconcile existing extensions.
+
+Prepared `scripts/validation/supabase_vector_smoke.sql`: read-only synthetic 768-dimensional vectors with assertions for dimensions, identical cosine distance 0 and orthogonal cosine distance 1. The user executed the chat-provided version (same vectors and distances, without the extra passed column); screenshot confirms dimensions 768, identical distance 0 and orthogonal distance 1. Core operation passed; the saved file's extra boolean column was not shown as executed.
+
+Prepared `scripts/validation/supabase_queue_smoke.sql` for manual SQL Editor execution. A session-temporary invoker function creates a UUID-named synthetic queue and checks enqueue subtransaction rollback, payload delivery, hidden-message behavior, redelivery after explicit visibility reset, acknowledgement and cleanup. Only the queue created by that invocation is removed. An unhandled assertion failure rolls back the invocation's writes. User screenshot confirms all six checks returned true: enqueue_rollback, send_and_read, hidden_during_visibility_timeout, redelivery_after_visibility_reset, acknowledgement_removes_message and test_queue_cleanup. This does not test cross-session concurrency, natural timeout expiry, restart durability, application job/outbox atomicity, ownership fencing or stale-worker settlement; those remain open gates.
 
 ### Model discovery attempt
 
@@ -85,10 +117,10 @@ These are one-run observations, not retrieval-quality or p95 benchmarks. Use cos
 | Gemini billing | Selected project eligible for free usage; no paid activation | Engram dashboard shows Free tier; no paid activation performed by agent |
 | Gemini models and quotas | Exact generation/embedding model IDs; free eligibility; RPM/TPM/RPD and reset rules from selected project | IDs confirmed by user-run listing; quotas recorded; standard free pricing checked for smoke candidates; those candidates passed live inference; daily reset documented as midnight Pacific by official rate-limit guide |
 | Gemini experiment | Small synthetic structured JSON generation and embedding; schema, vector length and finite numbers checked; usage recorded | Passed per user-run output; measured results above |
-| Supabase plan and capacity | Free organization/project, actual database/storage/egress limits, safe connectivity | Pending |
+| Supabase plan and capacity | Free organization/project, actual database/storage/egress limits, safe connectivity | Healthy Free Mumbai Nano project, SQL Editor and verified-TLS local client connectivity confirmed; account quota verification pending |
 | Supabase Auth/RLS/Storage | Synthetic users, denied cross-tenant reads and private object access; session/revocation behavior | Pending |
-| pgvector | Extension/version and isolated vector operation | Pending |
-| Queue | PGMQ availability, transactional rollback, retry/visibility behavior; application ownership fencing design | Pending |
+| pgvector | Extension/version and isolated vector operation | Passed per screenshots: vector 0.8.2 installed; synthetic 768-dimensional cosine distances 0 and 1 |
+| Queue | PGMQ availability, transactional rollback, retry/visibility behavior; application ownership fencing design | PGMQ 1.5.1 installed; six single-session smoke checks passed; cross-session/recovery/fencing tests pending |
 | Neo4j | Free instance, actual limits/inactivity policy, connectivity, tenant-aware constraints and parameterized query | Pending |
 | Version matrix | Exact framework/SDK versions resolved and compatibility experiments recorded | Pending |
 | Graph UI | Isolated synthetic 2D/3D experiment on laptop; FPS, memory, reduced motion, inactive rendering and fallback | Pending |
