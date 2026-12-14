@@ -77,4 +77,5 @@ chat confirmation supplies the manual evidence above. Rendering throughput and
 these scoped lifecycle/reduced-motion/keyboard checks are complete for this probe.
 OS preference-change events, forced WebGL context failure, full WCAG auditing,
 long-duration memory behavior and final production Second Brain acceptance are
-not claimed. The overall Phase 00 gate still requires final review.
+not claimed. Phase 00 was subsequently accepted with documented constraints on
+14 December 2026; see PHASE_00_REVIEW.md.

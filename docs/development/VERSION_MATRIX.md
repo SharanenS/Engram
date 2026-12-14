@@ -42,7 +42,7 @@ on the first check; no dependency changes were needed.
 ## Frontend experiment: install, typecheck and production build passed
 
 Initial local tool observations: Node.js 24.15.0; npm 11.5.1. User subsequently
-reported fnm Node 22.23.4/npm 10.9.9. Browser rendering remains untested.
+reported fnm Node 22.23.4/npm 10.9.9. Subsequent browser evidence is recorded below.
 
 Subsequent frontend install was user-run with fnm Node 22.23.4/npm 10.9.9;
 agent commands use system Node 24.15.0. Installed transitive graph packages:
@@ -75,8 +75,8 @@ manual confirmations are recorded below.
 
 Source observations: `FRAMEWORK_INVENTORY.json`, `FRAMEWORK_BACKEND_RESULT.json`
 and user-provided terminal output. Subsequent frontend build, raw graph export
-and manual confirmations complete the scoped probe evidence. Phase 00 final
-review/acceptance remains pending.
+and manual confirmations complete the scoped probe evidence. Phase 00 was
+accepted with documented constraints on 14 December 2026; Phase 01 is unstarted.
 
 Graph throughput update: final raw browser export covers 6 complete runs/62
 samples and all five required configurations at 1150x480 CSS px, DPR 2. All

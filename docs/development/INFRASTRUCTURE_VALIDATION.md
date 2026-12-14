@@ -1,6 +1,8 @@
 # Phase 00 - Infrastructure validation
 
-Started: 14 December 2026. Status: **IN PROGRESS**.
+Started and accepted: 14 December 2026. Status: **ACCEPTED WITH DOCUMENTED CONSTRAINTS**.
+
+Current decision summary: [PHASE_00_REVIEW.md](PHASE_00_REVIEW.md). Detailed notes below retain the investigation history; later results supersede earlier pending attempts.
 
 Baseline: Engram_Master_Project_Specification(1).docx, v1.0. This report records observations; it does not change approved decisions. Phase 01 must wait for Phase 00 completion and user acceptance.
 
@@ -280,4 +282,4 @@ Documentation is guidance, not proof of account configuration. Quota observation
 
 ## Completion gate
 
-Final review/acceptance is still pending. Core provider, framework and scoped graph experiments are recorded; do not repeat completed checks merely because historical notes above say pending. Review remaining infrastructure documentation and exceptions, including explicit Neo4j database routing (home-database path demonstrated), temporary graph declaration patches and the unobserved Azure spending-limit state before using that reserve. Distinguish later production authorization, job recovery/fencing, migrations, integration and security acceptance from Phase 00 capability probes. Keep Azure unused and preserve the approved baseline. The graph milestone is ready for manual Git review; no automatic Git operation or Phase 01 start is claimed.
+User accepted the scoped Phase 00 validation with documented constraints on 14 December 2026. Core provider, framework and graph experiments are recorded; historical pending statements are superseded by later results. Carry forward explicit Neo4j database-routing uncertainty, the demonstrated home-database path, temporary graph declaration patches and the unobserved Azure spending-limit state. Keep Azure unused until protection verification and explicit approval. Production authorization, job recovery/fencing, migrations, integrations and release acceptance remain later-phase work. The accepted review checkpoint is ready for manual Git operations; no Phase 01 implementation is included.

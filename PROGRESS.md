@@ -8,6 +8,10 @@ Preserve approved scope, architecture, UI, budget, security and acceptance crite
 
 ## Repository preparation
 
+Current status: Phase 00 was accepted with documented constraints on 14 December
+2026; Phase 01 has not started. See docs/development/PHASE_00_REVIEW.md. Entries below
+are chronological; later successful results supersede earlier pending attempts.
+
 - Local Git repository initialized on `main` by the user.
 - Origin configured as `https://github.com/SharanenS/Engram.git`.
 - Initial README, ignore rules, progress record and changelog prepared.
@@ -60,12 +64,14 @@ Repository preparation does not complete Phase 00 or Phase 01. Local tool checks
 - Subsequent screenshot confirms completed 2D 100-node/250-edge run with Performance mode on: average 60.0 FPS, minimum window 59.9 FPS. Recording works; retain this additional run. Requested performance-off baseline/configurations and refreshed raw export remain pending.
 - Final graph JSON verified: 6 complete >=10-second runs, 62 valid raw samples, all 5 required configurations covered, recomputed averages/minima match. Required averages 59.58/60.00 FPS (2D 100/200), 59.35/56.07 FPS (3D 100/200), 60.00 FPS (3D 200 performance mode); lowest window 42.88 FPS. Saved raw data and GRAPH_RENDERING_VALIDATION.md. Throughput target supported for measured workload; remaining manual lifecycle/reduced-motion/keyboard checks and other Phase 00 gates not yet accepted.
 - After motion-test clarification, user confirmed A-D all pass: inactive view stop/resume, background-tab resume, reduced motion/instant focus in both renderers and text-view keyboard relationship access. These are manual user confirmations. Frontend/graph milestone ready for manual Git checkpoint; Phase 00 final review and acceptance are still pending.
+- Frontend/graph milestone committed and pushed manually by the user: `6622183`; working tree clean afterward. Prepared PHASE_00_REVIEW.md with scoped outcomes, evidence, constraints and proposed next-phase boundary. Awaiting explicit Phase 00 acceptance; no Phase 01 implementation.
+- User accepted Phase 00 after the operating constraints were restated and requested staging the review checkpoint. Phase 00 accepted with documented constraints on 14 December 2026. Manual Git checkpoint and branch merge are next; Phase 01 remains unstarted.
 
 ## Phase tracker
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 00 | Infrastructure validation | In progress; Gemini smoke passed, remaining infrastructure gates pending |
+| 00 | Infrastructure validation | Accepted with documented constraints, 14 December 2026 |
 | 01 | Engineering foundation | Not started |
 | 02 | Authentication and app shell | Not started |
 | 03 | Document ingestion | Not started |
