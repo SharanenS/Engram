@@ -1,0 +1,68 @@
+# Local development
+
+The approved specification remains unchanged. Implement within each approved
+phase, run commands and fixes autonomously, and hand over for manual browser
+review at the phase boundary. Git staging, commits and pushes remain manual.
+
+## Processes and configuration
+
+- apps/web: independent Next.js frontend, default 127.0.0.1:3000.
+- apps/backend: shared Python package with separate engram-api and engram-worker
+  entry points, API default 127.0.0.1:8000.
+- scripts/validation: retained Phase 00 experiments; these are not application
+  entry points or an alternative schema-migration authority.
+
+See each app README for setup and run commands. No Docker, cloud deployment,
+Gemini calls or infrastructure changes are needed for Phase 01 checks. The worker
+is intentionally idle; it is not a durable queue processor yet.
+
+Application configuration is read explicitly from ENGRAM_* process variables.
+The repository .env used for privileged Phase 00 validation is not loaded.
+The environment example documents safe defaults; copying it does not itself
+activate those settings. Never put database owner/service secrets into browser
+variables. Credentials stay outside Git, logs and screenshots.
+
+When a local agent sandbox cannot write its default tool cache, point that tool
+at a writable task folder under the user's Temp directory. No global cache,
+profile, permissions or Node-installation change is necessary. A Windows sandbox
+build restriction required precreated output directories and temporarily disabled
+Next output cleanup for the observed local production build; the committed
+configuration retains normal cleanup. Hosted CI still needs its first run.
+
+## Checks
+
+Backend: locked uv sync; Ruff lint including security rules; Ruff formatting;
+strict mypy on application source; pytest including health/error/CORS/config and
+single-head Alembic lifecycle tests; installed worker --check. Test assertions
+alone are exempt from Ruff S101; application source is not exempt.
+
+Frontend: locked npm ci; Biome source checks; Next typegen plus strict tsc;
+production Next webpack build; npm audit. Review audit findings rather than
+using force upgrades or type-check suppression to obtain a green result.
+
+Python dependencies: export the uv lock without the local project, then run
+pip-audit 2.10.1 with --require-hashes --no-deps --disable-pip on that export.
+This reads public advisory metadata; it does not send application data or secrets.
+Gitleaks 8.30.1 checks Git history and a copy of Git-visible current files, with
+all findings redacted. Ignored credentials/environments are never copied for this
+scan. Local scans do not replace future security/tenant-isolation testing.
+
+## Continuous integration
+
+.github/workflows/ci.yml configures backend/frontend checks, dependency audits and
+Gitleaks, with read-only repository permissions and no provider credentials.
+It runs on PRs to main, pushes to main, or explicit manual dispatch. Feature
+pushes alone do not duplicate the PR build; superseded checks are cancelled.
+Jobs have time limits and no schedules, deployment, AI calls, PR comments or
+artifact uploads. The foundation job pins Ubuntu 24.04 to support the validated
+Python 3.13.5 artifact; the first run on Ubuntu 26.04 failed at interpreter setup.
+The hosted secret scan passed; foundation checks await the fix checkpoint/rerun.
+Do not mark CI as passed based on local checks alone.
+
+## Review and checkpoint
+
+Check the phase review document, open the local web page and API health/docs,
+and record user acceptance. Inspect git status/diff, manually stage explicit
+application/docs/CI paths, inspect the staged diff, commit and push. Review hosted
+checks before merging. Preserve the approved phase acceptance gate before moving
+to the next phase. Do not stage dependencies, local secrets or build output.

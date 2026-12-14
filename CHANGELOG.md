@@ -4,6 +4,7 @@
 
 ### Added
 
+- Phase 01 initial backend package: explicit configuration, local startup/health checks, correlation IDs, sanitized errors, restricted CORS, independent idle worker and focused foundation tests. Project lock/install and the remaining phase foundation work are pending.
 - Initial repository README, ignore rules and progress tracker based on the approved Engram specification.
 - Phase 00 infrastructure validation report with local observations and remaining gates.
 - Safe local Gemini model-discovery and synthetic smoke scripts, plus a key-free environment example.
@@ -18,3 +19,19 @@
 - User-accepted Phase 00 review report consolidating observed outcomes, cleanup, Git milestones and operating constraints (14 December 2026); Phase 01 remains unstarted.
 
 No application features have been implemented or released.
+
+### Engineering foundation (browser review passed; hosted CI pending)
+
+- Added independent Next.js web, FastAPI API and idle worker entry points with
+  app-specific locks and explicit configuration that does not load setup secrets.
+- Added health/error/request-ID contracts, exact CORS settings, one Alembic
+  baseline and 12 passing local tests; strict types, lint/security and dependency
+  audits passed. Redacted Git-history/current-file secret scans found no leaks.
+- Added minimal foundation landing page, local development/decision/review docs
+  and bounded read-only CI. Hosted clean-checkout checks and user acceptance
+  remain pending; the local Windows build workaround is documented.
+- User confirmed all requested Phase 01 browser checks matched expectations and
+  authorized the manual Git checkpoint on 14 December 2026.
+- Pinned the foundation CI runner to Ubuntu 24.04 after the first hosted run
+  failed to install Python 3.13.5 on Ubuntu 26.04. Hosted secret scan passed;
+  foundation checks await the manual fix checkpoint and rerun.

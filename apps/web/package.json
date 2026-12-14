@@ -1,0 +1,28 @@
+{
+  "name": "@engram/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node run-next.mjs dev --hostname 127.0.0.1 --port 3000",
+    "build": "node run-next.mjs build --webpack",
+    "start": "node run-next.mjs start --hostname 127.0.0.1 --port 3000",
+    "typecheck": "node run-next.mjs typegen && tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome format --write ."
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "^24",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0"
+  }
+}

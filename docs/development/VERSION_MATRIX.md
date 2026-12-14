@@ -76,7 +76,9 @@ manual confirmations are recorded below.
 Source observations: `FRAMEWORK_INVENTORY.json`, `FRAMEWORK_BACKEND_RESULT.json`
 and user-provided terminal output. Subsequent frontend build, raw graph export
 and manual confirmations complete the scoped probe evidence. Phase 00 was
-accepted with documented constraints on 14 December 2026; Phase 01 is unstarted.
+accepted with documented constraints on 14 December 2026. Subsequent Phase 01
+foundation versions and local checks are recorded in PHASE_01_REVIEW.md and the
+application locks; hosted checks and user acceptance remain pending.
 
 Graph throughput update: final raw browser export covers 6 complete runs/62
 samples and all five required configurations at 1150x480 CSS px, DPR 2. All
