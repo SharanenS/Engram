@@ -2,7 +2,7 @@
 
 Status: user confirmed all requested browser checks matched expectations on
 14 December 2026 and authorized the Git checkpoint. Manual staging/commit/push
-and hosted CI remain pending. Phase 02 has not started.
+and successful hosted foundation checks remain pending. Phase 02 has not started.
 
 ## Delivered
 
@@ -61,8 +61,13 @@ real data, remote migrations, deployments or Git writes occurred in this phase.
 Phase 00 operating constraints still apply.
 
 CI is configured for PRs/main/manual dispatch with read-only permissions, no
-provider secrets, no schedules and limited job time. It is unexecuted until the
-manual Git checkpoint; a local pass is not a hosted CI pass.
+provider secrets, no schedules and limited job time. First hosted run 49350939243
+passed the secrets job but failed during Python setup: ubuntu-latest selected
+Ubuntu 26.04, which has no official Python 3.13.5 artifact. No application checks
+ran. Verified the official actions/python-versions manifest lists Linux x64
+22.04/24.04 for 3.13.5 and pinned the foundation runner to ubuntu-24.04 without
+changing Python or dependency versions. Manual fix commit/push and hosted rerun
+remain pending; a local pass is not a hosted CI pass.
 
 ## Manual browser review
 

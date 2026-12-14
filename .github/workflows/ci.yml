@@ -16,7 +16,8 @@ concurrency:
 
 jobs:
   foundation:
-    runs-on: ubuntu-latest
+    # Python 3.13.5 has official artifacts for 24.04, not the latest 26.04 image.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: '1'

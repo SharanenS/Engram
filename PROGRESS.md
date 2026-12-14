@@ -83,6 +83,13 @@ remote migrations, deployment or Git writes. User confirmed all requested browse
 checks matched expectations and authorized the Git checkpoint on 14 December
 2026. Manual Git checkpoint and hosted checks remain pending. Phase 02 unstarted.
 
+Phase 01 milestone committed/pushed manually as d39473a. First hosted run
+49350939243 passed secrets but foundation failed before application checks:
+ubuntu-latest selected Ubuntu 26.04 without a Python 3.13.5 artifact. Official
+actions/python-versions manifest confirms 24.04 support. Foundation runner pinned
+to ubuntu-24.04; Python/dependency versions unchanged. Workflow YAML and diff
+checks passed locally. Fix commit/push and successful hosted checks pending.
+
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 00 | Infrastructure validation | Accepted with documented constraints, 14 December 2026 |

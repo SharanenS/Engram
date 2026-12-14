@@ -32,3 +32,6 @@ No application features have been implemented or released.
   remain pending; the local Windows build workaround is documented.
 - User confirmed all requested Phase 01 browser checks matched expectations and
   authorized the manual Git checkpoint on 14 December 2026.
+- Pinned the foundation CI runner to Ubuntu 24.04 after the first hosted run
+  failed to install Python 3.13.5 on Ubuntu 26.04. Hosted secret scan passed;
+  foundation checks await the manual fix checkpoint and rerun.

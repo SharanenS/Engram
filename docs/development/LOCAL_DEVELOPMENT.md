@@ -54,7 +54,9 @@ Gitleaks, with read-only repository permissions and no provider credentials.
 It runs on PRs to main, pushes to main, or explicit manual dispatch. Feature
 pushes alone do not duplicate the PR build; superseded checks are cancelled.
 Jobs have time limits and no schedules, deployment, AI calls, PR comments or
-artifact uploads. A hosted run is pending the user's manual Git checkpoint/PR.
+artifact uploads. The foundation job pins Ubuntu 24.04 to support the validated
+Python 3.13.5 artifact; the first run on Ubuntu 26.04 failed at interpreter setup.
+The hosted secret scan passed; foundation checks await the fix checkpoint/rerun.
 Do not mark CI as passed based on local checks alone.
 
 ## Review and checkpoint
