@@ -1,0 +1,143 @@
+"""Real PostgreSQL role/RLS contract. Claim injection is test-harness-only."""
+
+import hashlib
+import json
+import os
+import time
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import create_engine, text
+from sqlalchemy.exc import DBAPIError
+
+
+def exercise(connection):
+    users = [str(uuid4()) for _ in range(3)]
+    sessions = {u: str(uuid4()) for u in users}
+    issued = int(time.time())
+    emails = {u: f"phase02-{u}@example.com" for u in users}
+    for user in users:
+        connection.execute(
+            text("INSERT INTO auth.users(id,email,email_confirmed_at) VALUES (:id,:email,now())"),
+            {"id": user, "email": emails[user]},
+        )
+
+    def as_user(user):
+        connection.exec_driver_sql("RESET ROLE")
+        claims = {
+            "sub": user,
+            "session_id": sessions[user],
+            "role": "authenticated",
+            "iat": issued,
+            "email": emails[user],
+        }
+        connection.execute(
+            text("SELECT set_config('request.jwt.claims',:claims,true)"),
+            {"claims": json.dumps(claims)},
+        )
+        connection.exec_driver_sql("SET LOCAL ROLE authenticated")
+
+    def rpc(action, body=None):
+        return connection.execute(
+            text("SELECT public.engram_workspace(:action,cast(:body as jsonb))"),
+            {"action": action, "body": json.dumps(body or {})},
+        ).scalar_one()
+
+    def denied(action, body):
+        with pytest.raises(DBAPIError):
+            with connection.begin_nested():
+                rpc(action, body)
+
+    a, b, c = users
+    as_user(a)
+    empty = rpc("snapshot")
+    assert empty["workspaces"] == []
+    assert empty["profile"]["theme"] == "dark"
+    wa = rpc("create", {"name": "Synthetic A"})["id"]
+    own = rpc("snapshot")
+    assert own["workspaces"][0]["id"] == wa
+    assert own["workspaces"][0]["name"] == "Synthetic A"
+    assert own["workspaces"][0]["owner_id"] == a
+    rpc("profile", {"display_name": "Synthetic A", "theme": "light"})
+    assert rpc("snapshot")["profile"]["theme"] == "light"
+    as_user(b)
+    wb = rpc("create", {"name": "Synthetic B"})["id"]
+    assert [w["id"] for w in rpc("snapshot")["workspaces"]] == [wb]
+    assert connection.execute(text("SELECT id FROM workspace.workspaces")).scalars().all() == [
+        __import__("uuid").UUID(wb)
+    ]
+    denied("rename", {"workspace_id": wa, "name": "Attack"})
+    denied("members", {"workspace_id": wa})
+    with pytest.raises(DBAPIError):
+        with connection.begin_nested():
+            connection.execute(
+                text("INSERT INTO workspace.memberships(workspace_id,user_id) VALUES (:w,:u)"),
+                {"w": wa, "u": b},
+            )
+    as_user(a)
+    secret = hashlib.sha256(uuid4().bytes).hexdigest()
+    rpc("invite", {"workspace_id": wa, "email": emails[b], "token_hash": secret})
+    as_user(c)
+    denied("accept", {"token_hash": secret})
+    as_user(b)
+    assert rpc("accept", {"token_hash": secret})["id"] == wa
+    denied("accept", {"token_hash": secret})
+    denied("invite", {"workspace_id": wa, "email": emails[c], "token_hash": "a" * 64})
+    as_user(a)
+    invitations = rpc("invitations", {"workspace_id": wa})
+    assert len(invitations) == 1 and "token_hash" not in invitations[0]
+    denied("remove_member", {"workspace_id": wa, "user_id": a})
+    rpc("remove_member", {"workspace_id": wa, "user_id": b})
+    as_user(b)
+    denied("members", {"workspace_id": wa})
+    assert len(rpc("snapshot")["workspaces"]) == 1
+    rpc("revoke_session")
+    denied("snapshot", {})
+    as_user(a)
+    rpc("revoke_all")
+    denied("snapshot", {})
+    connection.exec_driver_sql("RESET ROLE")
+    connection.exec_driver_sql("SET LOCAL ROLE anon")
+    with pytest.raises(DBAPIError):
+        with connection.begin_nested():
+            rpc("snapshot")
+    connection.exec_driver_sql("RESET ROLE")
+    return (
+        "RLS reads/direct writes, tenant isolation, invite recipient/replay/owner, "
+        "live membership and session revocation"
+    )
+
+
+def test_postgresql_tenant_contract():
+    url = os.environ.get("ENGRAM_TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("Set an isolated local PostgreSQL test URL")
+    engine = create_engine(url)
+    if engine.url.host not in ("localhost", "127.0.0.1") or engine.url.database != "engram_test":
+        raise ValueError("Only the isolated local engram_test database is allowed")
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        try:
+            connection.exec_driver_sql(
+                "CREATE SCHEMA auth; CREATE ROLE anon; CREATE ROLE authenticated;"
+            )
+            connection.exec_driver_sql(
+                "CREATE TABLE auth.users("
+                "id uuid PRIMARY KEY,email text,email_confirmed_at timestamptz);"
+            )
+            connection.exec_driver_sql("""
+              CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS
+              $$ SELECT coalesce(nullif(current_setting('request.jwt.claims',true),''),
+                '{}')::jsonb $$;
+              CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
+              $$ SELECT (auth.jwt()->>'sub')::uuid $$;""")
+            config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+            config.attributes["connection"] = connection
+            command.upgrade(config, "head")
+            exercise(connection)
+        finally:
+            transaction.rollback()
+    engine.dispose()

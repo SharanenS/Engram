@@ -1,0 +1,48 @@
+"""Explicit local launcher: export only public Supabase settings, never setup secrets."""
+
+import argparse
+import os
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("service", choices=("api", "web", "build"))
+    parser.add_argument("--api-port", type=int, default=8001)
+    parser.add_argument("--web-port", type=int, default=58240)
+    args = parser.parse_args()
+    values = {}
+    for line in (ROOT / ".env").read_text(encoding="utf-8-sig").splitlines():
+        key, separator, value = line.partition("=")
+        allowed = ("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY") + (
+            ("ENGRAM_SMTP_HOST", "ENGRAM_SMTP_PORT", "ENGRAM_SMTP_USERNAME",
+             "ENGRAM_SMTP_PASSWORD", "ENGRAM_SMTP_FROM") if args.service == "api" else ())
+        if separator and key.strip() in allowed:
+            values[key.strip()] = value.strip().strip("\"'")
+    environment = {key: value for key, value in os.environ.items()
+                   if not key.startswith(("SUPABASE_", "GEMINI_", "NEO4J_", "ENGRAM_MIGRATION_"))
+                   and (args.service == "api" or not key.startswith("ENGRAM_SMTP_"))}
+    environment.update({"ENGRAM_SUPABASE_URL": values["SUPABASE_URL"],
+                        "ENGRAM_SUPABASE_PUBLISHABLE_KEY": values["SUPABASE_PUBLISHABLE_KEY"],
+                        "ENGRAM_PORT": str(args.api_port),
+                        "ENGRAM_WEB_ORIGIN": f"http://localhost:{args.web_port}",
+                        "ENGRAM_API_ORIGIN": f"http://127.0.0.1:{args.api_port}"})
+    if args.service == "api":
+        environment.update({key: value for key, value in values.items() if key.startswith("ENGRAM_SMTP_")})
+    bypass = environment.get("NO_PROXY", environment.get("no_proxy", ""))
+    environment["NO_PROXY"] = environment["no_proxy"] = bypass + ",localhost,127.0.0.1"
+    if args.service == "api":
+        command = [str(ROOT / "apps/backend/.venv/Scripts/engram-api.exe")]
+        cwd = ROOT
+    else:
+        command = ["node", "run-next.mjs", "build", "--webpack"] if args.service == "build" else [
+            "node", "run-next.mjs", "start", "--hostname", "127.0.0.1", "--port", str(args.web_port)]
+        cwd = ROOT / "apps/web"
+    raise SystemExit(subprocess.call(command, cwd=cwd, env=environment))
+
+
+if __name__ == "__main__":
+    main()

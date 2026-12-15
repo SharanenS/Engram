@@ -1,5 +1,11 @@
 # Engram progress
 
+Latest Phase 02 correction: workspace snapshot ambiguity reproduced as SQLSTATE
+42702 in isolated PostgreSQL/WASM. Exact forward revision 0003_workspace_snapshot
+and expanded happy-path/tenant SQL contract passed locally. User-side migration
+application and refreshed browser review remain pending. No historical migration,
+stored user data, permissions or authentication checks were weakened or removed.
+
 ## Authoritative baseline
 
 Engram_Master_Project_Specification(1).docx — version 1.0, 14 December 2026.
@@ -8,9 +14,9 @@ Preserve approved scope, architecture, UI, budget, security and acceptance crite
 
 ## Repository preparation
 
-Current status: Phase 00 was accepted with documented constraints on 14 December
-2026; Phase 01 browser review passed; Git checkpoint and hosted CI are pending.
-See docs/development/PHASE_01_REVIEW.md. Entries below
+Current status: Phases 00–01 are merged with successful Phase 01 PR/main CI.
+Phase 02 is prepared for manual authentication/browser review and hosted checks.
+See docs/development/PHASE_02_REVIEW.md. Entries below
 are chronological; later successful results supersede earlier pending attempts.
 
 - Local Git repository initialized on `main` by the user.
@@ -93,8 +99,8 @@ checks passed locally. Fix commit/push and successful hosted checks pending.
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 00 | Infrastructure validation | Accepted with documented constraints, 14 December 2026 |
-| 01 | Engineering foundation | Browser review passed; manual Git checkpoint and hosted CI pending |
-| 02 | Authentication and app shell | Not started |
+| 01 | Engineering foundation | Accepted/merged; PR and main CI passed |
+| 02 | Authentication and app shell | Implementation prepared; manual Auth/browser review and hosted CI pending |
 | 03 | Document ingestion | Not started |
 | 04 | Traditional RAG | Not started |
 | 05 | Hybrid RAG | Not started |
@@ -119,3 +125,40 @@ For each important working milestone and completed phase:
 5. Obtain phase acceptance before beginning the next phase. A milestone commit alone does not complete a phase.
 
 Use focused commit messages describing actual changes, for example `feat(ingestion): add document validation` or `docs: record phase 00 validation results`. Keep `main` stable; use `feature/phase-XX` branches as needed. Do not weaken tests or claim unmeasured results.
+
+## Phase 02 implementation checkpoint — 15 December 2026
+
+Phase 01 PR #2 merged at 75e080f; corrected PR run 49351812612 and main run
+49352105598 succeeded. User created clean feature/phase-02-authentication-app-shell.
+Added Supabase SSR email/password flows, verified FastAPI identity, user-JWT
+PostgREST commands, workspace RLS/invitations/revocation and responsive shell.
+26 backend tests and 4 frontend security tests passed; one local PostgreSQL test
+was skipped because native connections are denied in the agent environment.
+The full equivalent SQL contract passed on Supabase PostgreSQL 17.12 with rollback
+confirmed. Canonical Alembic revision 0002_identity_workspace was then applied;
+five RLS tables and the revision were verified. No fixture users/workspaces persist.
+Exact local callback URLs added; confirmation enabled and anonymous/social login
+disabled were verified. No emails, AI calls, paid resources or Git writes.
+Strict types, lint, production build and dependency audits passed; final secret
+scan and browser checks are recorded in PHASE_02_REVIEW.md. Actual mail delivery,
+authenticated browser/JWT-to-RLS integration, refresh/revocation UX, user phase
+acceptance and hosted CI remain pending. Phase 03 has not started.
+
+
+### Phase 02 review checkpoint - 15 December 2026
+
+User confirms recovery email arrives and reports the other reviewed features are
+okay. Settings navigation still feels delayed; user explicitly carries the fix
+into the beginning of the next phase. Added loading/streaming and batched live
+settings reads, themed workspace switching, viewport-constrained chat, accurate
+callback/email errors, refreshed invitation lists and optional guarded SMTP.
+Custom SMTP was observed disabled during authorized read-only inspection;
+automatic invitation delivery remains unconfigured/unverified. No email, AI,
+paid resource, Git staging, commit or push was performed by the agent.
+Ready for a manual checkpoint after local checks; hosted CI and merge acceptance
+remain pending. See PHASE_02_REVIEW.md. Phase 03 has not started.
+
+Final checkpoint checks passed: 33 backend tests (one native PostgreSQL check
+skipped locally), 9 frontend tests, strict types, lint/security checks, production
+webpack build and a 133-file secret scan. Five existing CSS specificity warnings
+remain non-blocking. Hosted PostgreSQL/CI must pass before merge.

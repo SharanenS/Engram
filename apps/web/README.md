@@ -1,8 +1,9 @@
-# Engram web foundation
+# Engram web
 
-Next.js/React landing page in the approved dark neutral/indigo direction. This is
-the Phase 01 scaffold; sign-in, chat, navigation, graph and source integrations
-are not implemented here. It makes no provider requests and loads no remote fonts.
+Next.js/React authentication and workspace shell in the approved dark neutral and
+indigo direction. Phase 02 adds email/password auth, workspaces, navigation and
+settings. Chat, graph, ingestion and integrations remain unavailable. Fonts are
+self-hosted; no remote font service or AI provider is called.
 
 From this directory with Node 24.15.0 (agent validation) or the Phase 00 validated
 Node 22.23.4 installed:
@@ -24,8 +25,22 @@ The launcher disables Next telemetry for the child process without changing
 global machine settings. `typecheck` generates Next route declarations before
 strict tsc, including on a fresh checkout. Biome checks source lint and formatting.
 The package lock is authoritative for this app; no root dependency install or
-workspace symlink is required.
+workspace symlink is required. Postinstall verifies a version/hash-guarded
+auth-js declaration-only repair for TypeScript 7; runtime JavaScript is unchanged.
 
 Production headers disable framing and MIME sniffing and restrict unused device
 permissions. These are baseline headers, not a completed authentication or CSP
-design. Phase 02 introduces the approved application shell and authorization.
+design. See the Phase 02 review for authorization boundaries and pending live checks.
+
+From the repository root, serve the configured local production build with:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/development/run_phase02.py web
+```
+
+Open http://localhost:58240 with API 8001 running separately. Use localhost
+consistently; CSRF checks and callbacks require that exact origin. The launcher
+exports only public Supabase configuration. Manual setup uses server-only
+ENGRAM_SUPABASE_URL, ENGRAM_SUPABASE_PUBLISHABLE_KEY, ENGRAM_WEB_ORIGIN and
+ENGRAM_API_ORIGIN. Never supply database owner/service-role credentials to this
+app. Authentication/protected pages render dynamically; private data is not cached.

@@ -13,14 +13,15 @@ def configuration():
 
 def test_one_head_and_postgres_offline_sql():
     config = configuration()
-    assert ScriptDirectory.from_config(config).get_heads() == ["0001_foundation"]
+    assert ScriptDirectory.from_config(config).get_heads() == ["0003_workspace_snapshot"]
     output = io.StringIO()
     config.output_buffer = output
     command.upgrade(config, "head", sql=True)
     sql = output.getvalue()
     assert "0001_foundation" in sql
     assert "CREATE TABLE alembic_version" in sql
-    assert "auth.users" not in sql
+    assert "ENABLE ROW LEVEL SECURITY" in sql
+    assert "public.engram_workspace" in sql
 
 
 def test_local_upgrade_downgrade_and_repeat():
@@ -29,8 +30,8 @@ def test_local_upgrade_downgrade_and_repeat():
         with engine.begin() as connection:
             config = configuration()
             config.attributes["connection"] = connection
-            command.upgrade(config, "head")
-            command.upgrade(config, "head")
+            command.upgrade(config, "0001_foundation")
+            command.upgrade(config, "0001_foundation")
             assert (
                 connection.execute(text("select version_num from alembic_version")).scalar_one()
                 == "0001_foundation"

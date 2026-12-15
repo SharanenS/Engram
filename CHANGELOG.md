@@ -1,5 +1,21 @@
 # Changelog
 
+## Phase 02 — awaiting browser review
+
+- Fixed workspace snapshot SQL's variable/row-alias collision in forward revision
+  0003_workspace_snapshot. Reproduced SQLSTATE 42702 with synthetic embedded
+  PostgreSQL, then verified the exact fix and expanded successful-load/tenant tests.
+  Applying the forward migration to Supabase remains a manual runtime step.
+
+- Added Supabase SSR email/password flows, session revocation, workspace
+  onboarding/switching/invitations, membership controls, profile and theme settings.
+- Added the responsive chat-first shell with approved tokens/self-hosted fonts
+  and explicit unavailable states for later features.
+- Added canonical identity/workspace migration and RLS controls; rollback-only
+  Supabase tenant contract passed and migration revision/RLS status verified.
+- Added authentication/security tests, scoped local launchers and PostgreSQL CI
+  coverage. Manual Auth/email/browser integration and hosted checks remain pending.
+
 ## Unreleased
 
 ### Added
