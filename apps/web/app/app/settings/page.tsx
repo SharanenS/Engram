@@ -1,18 +1,31 @@
 import { Suspense } from "react";
+import { SettingsLoading } from "../../../components/settings-loading";
 import { SignOut, WorkspaceForm } from "../../../components/workspace-form";
 import { InvitationForm } from "../../../components/workspace-settings";
-import type { Workspace } from "../../../lib/context";
+import type { SettingsData, Workspace } from "../../../lib/context";
 import { loadContext } from "../../../lib/context";
-import { workspace } from "../../../lib/supabase";
-export default async function Settings() {
-  const context = await loadContext();
-  const active = context.active;
-  const owner = active.owner_id === context.user.id;
+export default function Settings() {
   return (
     <div className="section-page settings-page">
-      <p className="eyebrow">MAKE IT YOURS</p>
-      <h1>Settings</h1>
-      <p className="muted">Your account, workspace and preferences.</p>
+      <SettingsHeading />
+      <Suspense fallback={<SettingsLoading />}>
+        <SettingsContent />
+      </Suspense>
+    </div>
+  );
+}
+
+async function SettingsContent() {
+  const context = await loadContext();
+  const active = context.active;
+  if (!active) return null;
+  if (!context.settings)
+    throw new Error(
+      "Settings context unavailable. Check the migration and proxy configuration.",
+    );
+  const owner = active.owner_id === context.user.id;
+  return (
+    <>
       <section className="panel">
         <h2>Account & appearance</h2>
         <p className="muted">Signed in as {context.user.email}</p>
@@ -36,16 +49,7 @@ export default async function Settings() {
         </WorkspaceForm>
         <a href="/forgot-password">Reset password by email</a>
       </section>
-      <Suspense
-        fallback={
-          <section className="panel" role="status">
-            <h2>Workspace</h2>
-            <p className="muted">Loading people and invitations…</p>
-          </section>
-        }
-      >
-        <WorkspacePeople active={active} owner={owner} />
-      </Suspense>
+      <WorkspacePeople active={active} owner={owner} data={context.settings} />
       <section className="panel">
         <h2>Privacy & sessions</h2>
         <p className="muted">
@@ -62,33 +66,30 @@ export default async function Settings() {
           fallback remains disabled.
         </p>
       </section>
-    </div>
+    </>
   );
 }
 
-async function WorkspacePeople({
+function SettingsHeading() {
+  return (
+    <>
+      <p className="eyebrow">MAKE IT YOURS</p>
+      <h1>Settings</h1>
+      <p className="muted">Your account, workspace and preferences.</p>
+    </>
+  );
+}
+
+function WorkspacePeople({
   active,
   owner,
+  data,
 }: {
   active: Workspace;
   owner: boolean;
+  data: SettingsData;
 }) {
-  const {
-    members,
-    invitations,
-  }: {
-    members: { user_id: string; display_name: string; owner: boolean }[];
-    invitations: {
-      id: string;
-      email: string;
-      consumed_at: string | null;
-      revoked_at: string | null;
-      expires_at: string;
-    }[];
-  } = await workspace("settings", {
-    workspace_id: active.id,
-    include_invitations: owner,
-  });
+  const { members, invitations } = data;
   return (
     <section className="panel">
       <h2>Workspace</h2>

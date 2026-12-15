@@ -21,6 +21,8 @@ class Settings(BaseModel):
     smtp_username: str = ""
     smtp_password: SecretStr = SecretStr("")
     smtp_from: str = ""
+    worker_email: str = ""
+    worker_password: SecretStr = SecretStr("")
     cors_origins: tuple[str, ...] = ("http://localhost:3000", "http://127.0.0.1:3000")
 
     @field_validator("smtp_port")
@@ -123,6 +125,8 @@ class Settings(BaseModel):
             "smtp_username",
             "smtp_password",
             "smtp_from",
+            "worker_email",
+            "worker_password",
         ):
             value = os.environ.get("ENGRAM_" + field.upper())
             if value is not None:

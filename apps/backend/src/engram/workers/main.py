@@ -1,19 +1,26 @@
-"""Idle foundation worker: validates config but does not claim or process jobs."""
+"""Bounded local ingestion worker; no AI calls or privileged setup credentials."""
 
 import argparse
 import signal
 from threading import Event
 
 from engram.core.config import Settings
+from engram.identity import close_provider_client
+from engram.workers.ingestion import IngestionWorker
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Validate config and exit")
+    parser.add_argument("--once", action="store_true", help="Process at most one durable job")
+    parser.add_argument("--retry-cleanup", help="Requeue one failed cleanup job UUID after repair")
     args = parser.parse_args()
-    Settings.from_environment()
+    config = Settings.from_environment()
     if args.check:
-        print("Status: configuration valid; job processing is not implemented.")
+        print(
+            "Status: configuration valid. Ingestion requires a dedicated granted worker identity; "
+            "no network check performed."
+        )
         return
     stopping = Event()
 
@@ -22,9 +29,40 @@ def main() -> None:
 
     for name in (signal.SIGINT, signal.SIGTERM):
         signal.signal(name, stop)
-    print("Worker started idle; no queue polling or cloud calls.", flush=True)
-    stopping.wait()
-    print("Worker stopped.", flush=True)
+    try:
+        worker = IngestionWorker(config)
+        if args.retry_cleanup:
+            from uuid import UUID
+
+            worker.rpc("retry_cleanup", {"job_id": str(UUID(args.retry_cleanup))})
+            print("Failed cleanup requeued; no object access before a new lease.")
+            return
+        delay = 5
+        failures = 0
+        print("Ingestion worker started. No AI calls; one job at a time.", flush=True)
+        while not stopping.is_set():
+            try:
+                worked = worker.once()
+                failures = 0
+                delay = 1 if worked else min(60, max(15, delay * 2))
+            except Exception:
+                failures += 1
+                delay = 60
+                print("Worker service unavailable; durable jobs remain recoverable.", flush=True)
+                if args.once or failures >= 3:
+                    raise RuntimeError("Worker stopped after three service failures") from None
+            if args.once:
+                break
+            stopping.wait(delay)
+    except Exception:
+        print(
+            "Worker stopped safely. Check identity/grant/service configuration; "
+            "no provider detail printed.",
+            flush=True,
+        )
+        raise SystemExit(1) from None
+    finally:
+        close_provider_client()
 
 
 if __name__ == "__main__":

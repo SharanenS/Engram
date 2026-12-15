@@ -45,7 +45,7 @@ def main():
                 present = connection.execute(text("SELECT to_regnamespace('iam') IS NOT NULL OR to_regnamespace('workspace') IS NOT NULL")).scalar_one()
                 version_table = connection.execute(text("SELECT to_regclass('public.alembic_version') IS NOT NULL")).scalar_one()
                 version = connection.execute(text("SELECT version_num FROM public.alembic_version")).scalar_one_or_none() if version_table else None
-                if present and version not in ("0002_identity_workspace", "0003_workspace_snapshot"):
+                if present and version not in ("0002_identity_workspace", "0003_workspace_snapshot", "0004_settings_context", "0005_document_ingestion"):
                     raise RuntimeError("Existing schemas without matching migration history; manual inspection required")
                 config = Config(str(ROOT / "apps/backend/alembic.ini"))
                 config.attributes["connection"] = connection

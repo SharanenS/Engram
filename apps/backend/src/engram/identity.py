@@ -6,12 +6,13 @@ import json
 import secrets
 import time
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from threading import Lock
 from typing import Any, Literal
 from uuid import UUID
 
 import httpx2
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, Header, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from engram.core.config import Settings
@@ -42,6 +43,7 @@ class RequestGate:
 
 Action = Literal[
     "snapshot",
+    "settings_context",
     "settings",
     "profile",
     "create",
@@ -79,36 +81,55 @@ class User(BaseModel):
     email_confirmed_at: str | None = None
 
 
+@lru_cache(maxsize=1)
+def provider_client() -> httpx2.Client:
+    # Connection pooling contains no user headers/tokens or authorization cache.
+    return httpx2.Client(
+        timeout=10,
+        follow_redirects=False,
+        limits=httpx2.Limits(max_connections=10, max_keepalive_connections=5),
+    )
+
+
+def close_provider_client() -> None:
+    if provider_client.cache_info().currsize:
+        provider_client().close()
+        provider_client.cache_clear()
+
+
 def provider(config: Settings, path: str, token: str, body: object | None = None) -> Any:
     """Fixed HTTPS provider, bounded body/time, no application retry or raw errors."""
     if not config.supabase_url or not config.supabase_publishable_key:
         raise HTTPException(503, "Identity configuration is unavailable.")
     try:
-        with httpx2.Client(timeout=10, follow_redirects=False) as client:
-            with client.stream(
-                "POST" if body is not None else "GET",
-                config.supabase_url + path,
-                content=json.dumps(body).encode() if body is not None else None,
-                headers={
-                    "apikey": config.supabase_publishable_key,
-                    "Authorization": "Bearer " + token,
-                    "Content-Type": "application/json",
-                },
-            ) as response:
-                if response.status_code >= 300:
-                    status = (
-                        401
-                        if response.status_code == 401
-                        else 403
-                        if response.status_code in (400, 403, 404, 409)
-                        else 503
-                    )
-                    raise HTTPException(status, "Identity or workspace request was rejected.")
-                raw = bytearray()
-                for chunk in response.iter_bytes():
-                    raw.extend(chunk)
-                    if len(raw) > 1_000_000:
-                        raise HTTPException(502, "Provider response too large.")
+        client = provider_client()
+        with client.stream(
+            "POST" if body is not None else "GET",
+            config.supabase_url + path,
+            content=json.dumps(body, ensure_ascii=False).encode() if body is not None else None,
+            headers={
+                "apikey": config.supabase_publishable_key,
+                **({"Authorization": "Bearer " + token} if token else {}),
+                "Content-Type": "application/json",
+                "Cookie": "",
+            },
+        ) as response:
+            if response.status_code >= 300:
+                status = (
+                    401
+                    if response.status_code == 401
+                    else 403
+                    if response.status_code in (400, 403, 404, 409)
+                    else 429
+                    if response.status_code == 429
+                    else 503
+                )
+                raise HTTPException(status, "Identity or workspace request was rejected.")
+            raw = bytearray()
+            for chunk in response.iter_bytes():
+                raw.extend(chunk)
+                if len(raw) > 1_000_000:
+                    raise HTTPException(502, "Provider response too large.")
         return json.loads(raw)
     except (httpx2.HTTPError, TimeoutError, OSError, ValueError):
         raise HTTPException(503, "Identity service unavailable.") from None
@@ -155,12 +176,15 @@ def workspace_command(
     action: Action,
     payload: Command,
     request: Request,
+    response: Response,
     authorization: str | None = Header(default=None),
 ) -> Any:
     if not request.app.state.identity_gate.allow():
         raise HTTPException(429, "Too many identity requests.", headers={"Retry-After": "60"})
     config = request.app.state.settings
+    started = time.perf_counter()
     token, _user = authenticate(config, authorization)
+    authenticated = time.perf_counter()
     body = dict(payload.body)
     if action == "settings":
         include_invitations = body.get("include_invitations", False)
@@ -194,9 +218,18 @@ def workspace_command(
             raise HTTPException(400, "Invalid invitation.")
         body["token_hash"] = hashlib.sha256(supplied.encode()).hexdigest()
     result = provider(
-        config, "/rest/v1/rpc/engram_workspace", token, {"command": action, "body": body}
+        config,
+        "/rest/v1/rpc/engram_settings_context"
+        if action == "settings_context"
+        else "/rest/v1/rpc/engram_workspace",
+        token,
+        {"body": body} if action == "settings_context" else {"command": action, "body": body},
     )
-    if action == "snapshot" and isinstance(result, dict):
+    response.headers["Server-Timing"] = (
+        f"identity;dur={(authenticated - started) * 1000:.1f},"
+        f"database;dur={(time.perf_counter() - authenticated) * 1000:.1f}"
+    )
+    if action in ("snapshot", "settings_context") and isinstance(result, dict):
         result["user"] = _user.model_dump(mode="json")
     if invitation_token is not None:
         email = body.get("email")

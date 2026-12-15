@@ -92,3 +92,11 @@ and record user acceptance. Inspect git status/diff, manually stage explicit
 application/docs/CI paths, inspect the staged diff, commit and push. Review hosted
 checks before merging. Preserve the approved phase acceptance gate before moving
 to the next phase. Do not stage dependencies, local secrets or build output.
+
+
+## Phase 03
+
+Use docs/development/PHASE_03_REVIEW.md for the private bucket and dedicated worker
+setup. run_phase03.py accepts api, web, build and worker; --once processes at most
+one worker job. Worker credentials stay out of API/web environments. Never run the
+isolated phase03_documents.sql test stub against managed Storage metadata.

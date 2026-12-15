@@ -1,5 +1,15 @@
 # Changelog
 
+## Phase 03 - implementation prepared
+
+- Added private document uploads, versioned source/chunk inspection, visibility,
+  deduplication, durable fenced jobs, safe retry and deferred original cleanup.
+- Added bounded PDF/DOCX/Markdown/TXT parsing and a restricted worker identity;
+  no model calls. Added Knowledge library, setup helper and security/recovery tests.
+- Consolidated Settings context reads and reused transport connections while
+  retaining live identity/source authorization. Actual browser latency is pending.
+- Hosted bucket/worker/migration setup and browser acceptance remain pending.
+
 ## Phase 02 — awaiting browser review
 
 - Fixed workspace snapshot SQL's variable/row-alias collision in forward revision
@@ -51,3 +61,7 @@ No application features have been implemented or released.
 - Pinned the foundation CI runner to Ubuntu 24.04 after the first hosted run
   failed to install Python 3.13.5 on Ubuntu 26.04. Hosted secret scan passed;
   foundation checks await the manual fix checkpoint and rerun.
+
+- Refined Knowledge library cards, buttons, upload file selection and privacy controls; centred the responsive upload dialog within the existing theme.
+
+- Stream the Settings heading and section placeholders while current authorized settings load; retain fresh identity and membership checks.

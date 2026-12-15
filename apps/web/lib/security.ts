@@ -20,7 +20,7 @@ export function sameOrigin(request: Request, origin: string) {
   );
 }
 
-export async function readJson(request: Request) {
+export async function readBytes(request: Request, maximum = 8192) {
   const reader = request.body?.getReader();
   if (!reader) throw new Error("Missing body");
   const chunks: Uint8Array[] = [];
@@ -30,7 +30,7 @@ export async function readJson(request: Request) {
       const part = await reader.read();
       if (part.done) break;
       size += part.value.byteLength;
-      if (size > 8192) throw new Error("Request too large");
+      if (size > maximum) throw new Error("Request too large");
       chunks.push(part.value);
     }
   } finally {
@@ -42,5 +42,9 @@ export async function readJson(request: Request) {
     joined.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  return JSON.parse(new TextDecoder().decode(joined));
+  return joined;
+}
+
+export async function readJson(request: Request) {
+  return JSON.parse(new TextDecoder().decode(await readBytes(request)));
 }

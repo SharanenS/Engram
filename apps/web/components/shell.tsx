@@ -109,7 +109,7 @@ export function Shell({
         aria-label="Main navigation"
       >
         <div className="sidebar-brand">
-          <Link className="wordmark" href="/app">
+          <Link prefetch={false} className="wordmark" href="/app">
             engram<span>.</span>
           </Link>
           <button
@@ -123,6 +123,7 @@ export function Shell({
         </div>
         <WorkspaceSwitcher active={active} workspaces={snapshot.workspaces} />
         <Link
+          prefetch={false}
           href="/onboarding"
           className="new-workspace"
           title="Create or join a workspace"
@@ -133,6 +134,7 @@ export function Shell({
         <nav>
           {links.map(([href, label, Icon]) => (
             <Link
+              prefetch={false}
               key={href}
               href={href}
               title={label}

@@ -100,8 +100,8 @@ checks passed locally. Fix commit/push and successful hosted checks pending.
 | --- | --- | --- |
 | 00 | Infrastructure validation | Accepted with documented constraints, 14 December 2026 |
 | 01 | Engineering foundation | Accepted/merged; PR and main CI passed |
-| 02 | Authentication and app shell | Implementation prepared; manual Auth/browser review and hosted CI pending |
-| 03 | Document ingestion | Not started |
+| 02 | Authentication and app shell | Accepted/merged at ff7ed4d; invitation SMTP remains a documented limitation |
+| 03 | Document ingestion | User accepted functional/UI review, 15 December 2026; manual Git checkpoint and CI pending |
 | 04 | Traditional RAG | Not started |
 | 05 | Hybrid RAG | Not started |
 | 06 | Canonical knowledge graph | Not started |
@@ -162,3 +162,64 @@ Final checkpoint checks passed: 33 backend tests (one native PostgreSQL check
 skipped locally), 9 frontend tests, strict types, lint/security checks, production
 webpack build and a 133-file secret scan. Five existing CSS specificity warnings
 remain non-blocking. Hosted PostgreSQL/CI must pass before merge.
+
+
+## Phase 03 implementation checkpoint - 15 December 2026
+
+User merged Phase 02 at ff7ed4d and created a clean
+feature/phase-03-document-ingestion branch. Added forward migrations
+0004_settings_context and 0005_document_ingestion; private sources, versions,
+chunks, restricted Storage policies and fenced durable PostgreSQL jobs. Added
+four-format bounded parser, dedicated-identity worker, source API/BFF and the
+Knowledge library with visibility, original inspection, retry and deletion.
+Settings now uses one verified identity plus one canonical context RPC, pooled
+transport and no speculative sidebar prefetch. Live navigation timing remains
+unmeasured; do not claim the user's latency defect resolved until browser review.
+
+Local checks: 61 backend tests passed, one native PostgreSQL-service check skipped;
+exact isolated PostgreSQL/WASM role/RLS contracts passed for Phase 02 and Phase 03.
+Strict Python/frontend types, lint and 10 frontend tests passed; Python dependency
+audit found no known vulnerabilities. Production build and final scan are recorded
+in PHASE_03_REVIEW.md after completion. No AI, email, paid resources or Git writes.
+
+The hosted private bucket, synthetic worker identity/grant, forward migration
+application, actual Storage lifecycle, final browser checks and CI are pending.
+See docs/development/PHASE_03_REVIEW.md for bundled setup and manual checks.
+Phase 03 is not accepted or merged; Phase 04 has not started.
+
+Final local build passed. Gitleaks: 149 Git-visible files, no leaks. Windows/Linux
+strict type checks passed. Pending credential/setup/browser gates remain unchanged.
+
+User-run Phase 03 setup reported PASS for migrations/private bucket/worker grant.
+Locked uv sync passed; API readiness and public web login returned HTTP 200.
+A real worker authentication/queue check exited 0. API/web/worker started for
+manual browser testing. No live document lifecycle or Settings performance pass
+is claimed yet; no AI calls or Git staging/commit/push.
+
+
+Runtime correction: agent-launched web and worker later terminated when outbound
+Supabase HTTPS was blocked by execution-environment policy. Earlier HTTP 200 and
+worker-exit-0 results were startup observations, not sustained availability.
+User-owned PowerShell launchers are needed for the live review. No network/TLS
+restriction was bypassed, and no end-to-end import success is claimed.
+
+
+User review update (15 December 2026): all eight Phase 03 functional browser
+checks reported working. Settings navigation still waits several seconds for
+authorized context; performance remains open. Knowledge library visual refinement
+requested: themed document cards, upload controls and a viewport-centred dialog.
+
+
+Settings loading refinement (15 December 2026): synchronous Settings page
+structure with a Suspense boundary and route-specific section placeholders
+replaces the generic workspace loader during in-app navigation. Forms and
+membership data still render only after the existing fresh authorization checks.
+No cross-request data cache, speculative provider calls or new dependencies.
+This improves rendering feedback; provider latency has not been measured or
+claimed eliminated. User repeat-navigation and refresh verification is pending.
+
+
+Phase 03 final acceptance (15 December 2026): user reports all eight functional
+checks passed and accepts Knowledge redesign plus revised Settings loading.
+Ready for manual staging/commit/push; hosted CI and merge pending. No measured
+provider-latency claim. Phase 04 has not started.

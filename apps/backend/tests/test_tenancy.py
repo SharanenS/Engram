@@ -128,6 +128,16 @@ def test_postgresql_tenant_contract():
                 "CREATE TABLE auth.users("
                 "id uuid PRIMARY KEY,email text,email_confirmed_at timestamptz);"
             )
+            connection.exec_driver_sql(
+                "CREATE SCHEMA storage; "
+                "CREATE TABLE storage.buckets(id text PRIMARY KEY,public boolean); "
+                "INSERT INTO storage.buckets VALUES ('engram-documents',false); "
+                "CREATE TABLE storage.objects("
+                "id uuid DEFAULT gen_random_uuid(),bucket_id text,name text); "
+                "ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY; "
+                "GRANT USAGE ON SCHEMA storage TO authenticated; "
+                "GRANT SELECT,INSERT,DELETE ON storage.objects TO authenticated;"
+            )
             connection.exec_driver_sql("""
               CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS
               $$ SELECT coalesce(nullif(current_setting('request.jwt.claims',true),''),
@@ -138,6 +148,10 @@ def test_postgresql_tenant_contract():
             config.attributes["connection"] = connection
             command.upgrade(config, "head")
             exercise(connection)
+            contract = (
+                Path(__file__).resolve().parents[3] / "scripts/validation/phase03_documents.sql"
+            )
+            connection.exec_driver_sql(contract.read_text(encoding="utf-8"))
         finally:
             transaction.rollback()
     engine.dispose()

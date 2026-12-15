@@ -6,7 +6,7 @@ Engram is a chat-first GraphRAG platform for software development companies. It 
 
 ## Status
 
-Planning baseline approved. Phases 00–01 are merged; Phase 01 PR/main CI passed. Phase 02 authentication, workspaces and app shell are ready for a manual review checkpoint and hosted checks. Settings latency is deferred to the next phase; automatic invitation emails still require SMTP setup. See [the Phase 02 review](docs/development/PHASE_02_REVIEW.md), [local development](docs/development/LOCAL_DEVELOPMENT.md), [backend setup](apps/backend/README.md) and [web setup](apps/web/README.md). Retrieval and other later-phase features are not implemented.
+Planning baseline approved. Phases 00-02 are merged. Phase 03 document ingestion, Knowledge design and Settings loading have passed user review. Private bucket/worker setup is complete; manual Git checkpoint, hosted CI and merge remain pending. See [Phase 03 setup and review](docs/development/PHASE_03_REVIEW.md). AI indexing and retrieval begin in Phase 04; no model calls are made by document parsing.
 
 The fixed planning reference is **Engram_Master_Project_Specification(1).docx**, version 1.0, dated 14 December 2026. Approved decisions must not change without explicit user authorization. Unverified provider limits and technical choices must be validated as required by the specification.
 

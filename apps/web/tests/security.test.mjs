@@ -2,10 +2,28 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   allowRequest,
+  readBytes,
   readJson,
   safeNext,
   sameOrigin,
 } from "../lib/security.ts";
+
+test("binary upload limits also apply without content-length", async () => {
+  const valid = new Request("http://localhost", {
+    method: "POST",
+    body: new Uint8Array([1, 2, 3]),
+  });
+  assert.deepEqual(Array.from(await readBytes(valid, 3)), [1, 2, 3]);
+  await assert.rejects(
+    readBytes(
+      new Request("http://localhost", {
+        method: "POST",
+        body: new Uint8Array(5),
+      }),
+      4,
+    ),
+  );
+});
 
 test("callback redirect rejects external and protocol-relative targets", () => {
   for (const value of [
