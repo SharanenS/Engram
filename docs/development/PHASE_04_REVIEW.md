@@ -267,3 +267,16 @@ checks and user-hosted validation passed at their documented scope. No claim tha
 the provisional chunk-level precision/groundedness targets are met. Preserve the
 raw vector baseline for Phase 05 comparisons; do not tune the holdout labels.
 Manual staging/commit/push and hosted CI remain pending. No agent Git writes.
+
+
+## Phase 04 CI follow-up - 16 December 2026
+
+User checkpoint db1b7b8 reached hosted CI. Lint, formatting, types and 94 tests
+passed; the native PostgreSQL contract failed before executing phase04_rag.sql:
+psycopg interpreted its literal LIKE percent sign as a parameter marker because
+SQLAlchemy supplied an empty parameter mapping. Static repository SQL fixtures
+now use per-call no_parameters=True, preserving their exact SQL and assertions.
+A local regression forces the no-parameters driver path and verifies literal
+percent and modulo handling. Production bound queries, migrations and policies
+are unchanged. Native hosted CI rerun remains required before merge. No AI calls
+or automatic Git writes were made for this fix.

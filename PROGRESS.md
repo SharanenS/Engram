@@ -282,3 +282,16 @@ Phase 04 baseline accepted by user on 16 December 2026 after reviewing live
 isolation/deletion/usage results, ranking metrics and 22.5% source-precision
 limitation. Ready for manual Git checkpoint after final checks; hosted CI and
 merge remain pending. Broader quality targets unproven; Phase 05 unstarted.
+
+
+## Phase 04 CI follow-up - 16 December 2026
+
+User checkpoint db1b7b8 reached hosted CI. Lint, formatting, types and 94 tests
+passed; the native PostgreSQL contract failed before executing phase04_rag.sql:
+psycopg interpreted its literal LIKE percent sign as a parameter marker because
+SQLAlchemy supplied an empty parameter mapping. Static repository SQL fixtures
+now use per-call no_parameters=True, preserving their exact SQL and assertions.
+A local regression forces the no-parameters driver path and verifies literal
+percent and modulo handling. Production bound queries, migrations and policies
+are unchanged. Native hosted CI rerun remains required before merge. No AI calls
+or automatic Git writes were made for this fix.

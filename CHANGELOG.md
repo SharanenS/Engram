@@ -69,3 +69,5 @@ No application features have been implemented or released.
 - Phase 04 Traditional RAG implementation: default-off privacy/quota gateway, leased embeddings, exact authorized vector search, cited extractive chat, evidence drawer, usage and ten-case pilot tooling. Live validation/acceptance pending.
 
 - Recorded user-hosted Phase 04 validation and pilot results; user accepted the vector baseline with documented quality limits on 16 December 2026. Manual Git/CI/merge pending.
+
+- Fix native PostgreSQL CI fixture execution so psycopg preserves literal percent signs; retain authorization assertions and add a no-parameters regression check.
