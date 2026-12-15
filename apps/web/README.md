@@ -49,3 +49,7 @@ app. Authentication/protected pages render dynamically; private data is not cach
 Phase 03 Knowledge supports private document import and inspection. Configure
 the private bucket/worker/migrations before starting the updated app; follow
 ../../docs/development/PHASE_03_REVIEW.md. Parsed is not AI-indexed.
+
+
+Phase 04 adds explicit AI activation, embeddings, vector retrieval and cited single-turn
+answers. See [Phase 04 review and setup](../../docs/development/PHASE_04_REVIEW.md). The gateway defaults off; never pass the Gemini key to the web.

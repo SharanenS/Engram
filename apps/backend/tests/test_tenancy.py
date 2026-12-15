@@ -152,6 +152,9 @@ def test_postgresql_tenant_contract():
                 Path(__file__).resolve().parents[3] / "scripts/validation/phase03_documents.sql"
             )
             connection.exec_driver_sql(contract.read_text(encoding="utf-8"))
+            connection.exec_driver_sql(
+                (contract.parent / "phase04_rag.sql").read_text(encoding="utf-8")
+            )
         finally:
             transaction.rollback()
     engine.dispose()

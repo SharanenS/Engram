@@ -15,6 +15,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from engram.core.config import Settings
 from engram.identity import RequestGate, close_provider_client
 from engram.identity import router as identity_router
+from engram.rag import router as rag_router
 from engram.source_api import router as source_router
 
 
@@ -89,6 +90,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.invitation_gate = RequestGate(limit=5, seconds=3600)
     app.include_router(identity_router)
     app.include_router(source_router)
+    app.include_router(rag_router)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(config.cors_origins),

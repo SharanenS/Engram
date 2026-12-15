@@ -100,3 +100,7 @@ Use docs/development/PHASE_03_REVIEW.md for the private bucket and dedicated wor
 setup. run_phase03.py accepts api, web, build and worker; --once processes at most
 one worker job. Worker credentials stay out of API/web environments. Never run the
 isolated phase03_documents.sql test stub against managed Storage metadata.
+
+
+Phase 04 adds explicit AI activation, embeddings, vector retrieval and cited single-turn
+answers. See [Phase 04 review and setup](PHASE_04_REVIEW.md). The gateway defaults off; never pass the Gemini key to the web.

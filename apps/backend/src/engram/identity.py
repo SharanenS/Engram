@@ -130,7 +130,7 @@ def provider(config: Settings, path: str, token: str, body: object | None = None
                 raw.extend(chunk)
                 if len(raw) > 1_000_000:
                     raise HTTPException(502, "Provider response too large.")
-        return json.loads(raw)
+        return json.loads(raw) if raw else {}
     except (httpx2.HTTPError, TimeoutError, OSError, ValueError):
         raise HTTPException(503, "Identity service unavailable.") from None
 

@@ -21,6 +21,9 @@ class Settings(BaseModel):
     smtp_username: str = ""
     smtp_password: SecretStr = SecretStr("")
     smtp_from: str = ""
+    ai_enabled: bool = False
+    ai_free_tier_confirmed: bool = False
+    gemini_api_key: SecretStr = SecretStr("")
     worker_email: str = ""
     worker_password: SecretStr = SecretStr("")
     cors_origins: tuple[str, ...] = ("http://localhost:3000", "http://127.0.0.1:3000")
@@ -125,6 +128,9 @@ class Settings(BaseModel):
             "smtp_username",
             "smtp_password",
             "smtp_from",
+            "ai_enabled",
+            "ai_free_tier_confirmed",
+            "gemini_api_key",
             "worker_email",
             "worker_password",
         ):

@@ -65,3 +65,7 @@ No application features have been implemented or released.
 - Refined Knowledge library cards, buttons, upload file selection and privacy controls; centred the responsive upload dialog within the existing theme.
 
 - Stream the Settings heading and section placeholders while current authorized settings load; retain fresh identity and membership checks.
+
+- Phase 04 Traditional RAG implementation: default-off privacy/quota gateway, leased embeddings, exact authorized vector search, cited extractive chat, evidence drawer, usage and ten-case pilot tooling. Live validation/acceptance pending.
+
+- Recorded user-hosted Phase 04 validation and pilot results; user accepted the vector baseline with documented quality limits on 16 December 2026. Manual Git/CI/merge pending.

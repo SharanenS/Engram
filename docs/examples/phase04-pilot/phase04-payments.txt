@@ -1,0 +1,1 @@
+Synthetic payment incident: retrying a charge after a timeout created duplicate payments. The resolution was to require the same idempotency key on every retry and to persist the first result.

@@ -100,3 +100,9 @@ defusedxml 0.7.1 (PSF) and locked lxml 6.2.1 (BSD). Versions resolved from PyPI;
 strict app types and parser tests passed. Third-party defusedxml lacks shipped
 stubs; only its import boundary is excluded from missing-import diagnostics.
 No application type checks, runtime validation or security tests were disabled.
+
+
+Phase 04 adds llama-index-core 0.14.26 to the backend app lock (90 resolved packages
+including the editable app; 89 installed distributions). Gateway uses existing
+httpx2 REST rather than an extra SDK. CI PostgreSQL 17 image includes pgvector
+0.8.2. No frontend package changes. See Phase 04 review for actual checks.

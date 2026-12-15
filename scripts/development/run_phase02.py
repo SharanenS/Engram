@@ -22,6 +22,8 @@ def main():
         allowed = ("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY") + (
             ("ENGRAM_SMTP_HOST", "ENGRAM_SMTP_PORT", "ENGRAM_SMTP_USERNAME",
              "ENGRAM_SMTP_PASSWORD", "ENGRAM_SMTP_FROM") if args.service == "api" else ())
+        if args.service in ("api", "worker"):
+            allowed += ("GEMINI_API_KEY", "ENGRAM_AI_ENABLED", "ENGRAM_AI_FREE_TIER_CONFIRMED")
         if args.service == "worker":
             allowed += ("ENGRAM_WORKER_EMAIL", "ENGRAM_WORKER_PASSWORD")
         if separator and key.strip() in allowed:
@@ -33,11 +35,22 @@ def main():
                    if not key.startswith(("SUPABASE_", "GEMINI_", "NEO4J_", "ENGRAM_MIGRATION_"))
                    and (args.service == "api" or not key.startswith("ENGRAM_SMTP_"))
                    and (args.service == "worker" or not key.startswith("ENGRAM_WORKER_"))}
+    # Keep unrelated shell tracing hooks/credentials out of application processes.
+    for key in list(environment):
+        if key.startswith(("OTEL_", "LANGSMITH_", "LANGCHAIN_")) or key in ("PYTHONPATH", "PYTHONSTARTUP"):
+            environment.pop(key, None)
+    environment.update({"OTEL_SDK_DISABLED": "true", "LANGSMITH_TRACING": "false", "LANGCHAIN_TRACING_V2": "false"})
     environment.update({"ENGRAM_SUPABASE_URL": values["SUPABASE_URL"],
                         "ENGRAM_SUPABASE_PUBLISHABLE_KEY": values["SUPABASE_PUBLISHABLE_KEY"],
                         "ENGRAM_PORT": str(args.api_port),
                         "ENGRAM_WEB_ORIGIN": f"http://localhost:{args.web_port}",
                         "ENGRAM_API_ORIGIN": f"http://127.0.0.1:{args.api_port}"})
+    if args.service in ("api", "worker"):
+        environment.update({key: value for key, value in values.items() if key.startswith("ENGRAM_AI_")})
+        environment["ENGRAM_GEMINI_API_KEY"] = values.get("GEMINI_API_KEY", "")
+    else:
+        for key in ("ENGRAM_GEMINI_API_KEY", "ENGRAM_AI_ENABLED", "ENGRAM_AI_FREE_TIER_CONFIRMED"):
+            environment.pop(key, None)
     if args.service == "api":
         environment.update({key: value for key, value in values.items() if key.startswith("ENGRAM_SMTP_")})
     if args.service == "worker":

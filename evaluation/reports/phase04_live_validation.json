@@ -1,0 +1,40 @@
+{
+  "run_id": "4fcf422a-2c22-4ef7-b27a-bfee95c005fd",
+  "complete": true,
+  "checks": [
+    "Five exact synthetic pilot sources parsed",
+    "Five sources indexed in the approved model space",
+    "Source owner retrieves all five private fixture sources",
+    "Workspace member cannot retrieve private source vectors",
+    "Cross-workspace vector retrieval denied",
+    "Private evidence API returns no member evidence",
+    "Explicit sharing exposes only the chosen source",
+    "Shared evidence API resolves the authorized version",
+    "Making a source private invalidates member evidence",
+    "Revoked member evidence API access denied",
+    "Ten-case source-level live retrieval pilot recorded",
+    "Usage separates reservations from nullable provider reports",
+    "No generation reservations created in the fixture workspace",
+    "Deleted fixture sources no longer appear in vector retrieval",
+    "Deleted evidence is immediately inaccessible",
+    "Deleted original API access denied"
+  ],
+  "generation_requests": 0,
+  "scope": "synthetic fixtures only",
+  "quality_review": "Pending review of actual pilot metrics; execution completion is not an overall AI-quality pass.",
+  "usage": [
+    {
+      "model": "gemini-embedding-001",
+      "requests": 15,
+      "reported_input_tokens": null,
+      "reported_output_tokens": null,
+      "input_reporting_requests": 0,
+      "output_reporting_requests": 0,
+      "reserved_token_upper_bound": 34152
+    }
+  ],
+  "checks_complete": true,
+  "recorded_at": "2026-12-15T18:08:53.764755+00:00",
+  "cleanup": "Five synthetic sources soft-deleted; originals queued for the normal worker. Two small synthetic workspaces remain; no new Auth users created.",
+  "session_cleanup_confirmed": true
+}

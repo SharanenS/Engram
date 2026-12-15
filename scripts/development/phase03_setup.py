@@ -52,6 +52,7 @@ def main():
                 "0003_workspace_snapshot",
                 "0004_settings_context",
                 "0005_document_ingestion",
+                "0006_traditional_rag",
             ):
                 raise ValueError("Unknown migration history")
             config = Config(str(ROOT / "apps/backend/alembic.ini"))

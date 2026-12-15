@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:17
+        image: pgvector/pgvector:0.8.2-pg17
         env:
           POSTGRES_DB: engram_test
           POSTGRES_USER: postgres

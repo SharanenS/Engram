@@ -6,6 +6,7 @@ from threading import Event
 
 from engram.core.config import Settings
 from engram.identity import close_provider_client
+from engram.workers.embedding import EmbeddingWorker
 from engram.workers.ingestion import IngestionWorker
 
 
@@ -37,12 +38,15 @@ def main() -> None:
             worker.rpc("retry_cleanup", {"job_id": str(UUID(args.retry_cleanup))})
             print("Failed cleanup requeued; no object access before a new lease.")
             return
+        embeddings = EmbeddingWorker(worker)
         delay = 5
         failures = 0
-        print("Ingestion worker started. No AI calls; one job at a time.", flush=True)
+        print("Worker started. AI is off unless explicitly enabled; one job at a time.", flush=True)
         while not stopping.is_set():
             try:
                 worked = worker.once()
+                if not worked:
+                    worked = embeddings.once()
                 failures = 0
                 delay = 1 if worked else min(60, max(15, delay * 2))
             except Exception:

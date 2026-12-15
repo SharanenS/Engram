@@ -1486,3 +1486,114 @@ details[open] > .workspace-switch {
   width: 160px;
   margin-top: 24px;
 }
+
+/* Traditional RAG: evidence remains readable, bounded and visibly attributed. */
+.rag-assistant.has-answer {
+  justify-content: flex-start;
+  gap: 20px;
+}
+.rag-response {
+  width: 100%;
+  max-width: 800px;
+  margin-bottom: auto;
+}
+.rag-question {
+  padding: 20px;
+  background: var(--sidebar);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-bottom: 28px;
+}
+.rag-question > p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.rag-claim {
+  margin: 20px 0;
+}
+.rag-claim blockquote {
+  margin: 0 0 12px;
+  border-left: 2px solid var(--accent);
+  padding-left: 18px;
+  line-height: 1.8;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.citation-reference {
+  border: 1px solid var(--border);
+  color: var(--accent);
+  background: var(--sidebar);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.citation-reference:hover {
+  background: var(--raised);
+}
+.rag-composer {
+  display: grid;
+  gap: 15px;
+  margin-top: 0;
+}
+.rag-composer .checkbox-label {
+  font-size: 10px;
+}
+.evidence-dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(420px, 100vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: 100vw;
+  padding: 28px;
+  background: var(--sidebar);
+  color: var(--text);
+  border: 0;
+  border-left: 1px solid var(--border);
+  overflow: auto;
+  box-shadow: -12px 0 60px #0004;
+}
+.evidence-dialog::backdrop {
+  background: #0007;
+}
+.evidence-dialog h2 {
+  margin: 24px 0 10px;
+  overflow-wrap: anywhere;
+}
+.evidence-dialog .notice {
+  margin: 20px 0;
+}
+.evidence-dialog pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  line-height: 1.8;
+  margin-bottom: 24px;
+}
+.index-panel {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 24px 0;
+  background: var(--bg);
+}
+.index-panel > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+}
+.index-panel h3 {
+  margin: 0;
+}
+.index-panel > p,
+.index-panel > label,
+.index-panel > .button {
+  margin-top: 14px;
+}
