@@ -1,5 +1,9 @@
 # Phase 01 engineering foundation review
 
+Closeout: user merged PR #2 on 14 December 2026 at 75e080f. Corrected PR run
+49351812612 and main run 49352105598 both succeeded. The pending entries below
+describe the earlier review chronology and are superseded by this closeout.
+
 Status: user confirmed all requested browser checks matched expectations on
 14 December 2026 and authorized the Git checkpoint. Manual staging/commit/push
 and successful hosted foundation checks remain pending. Phase 02 has not started.

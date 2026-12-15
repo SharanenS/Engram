@@ -6,7 +6,7 @@ Engram is a chat-first GraphRAG platform for software development companies. It 
 
 ## Status
 
-Planning baseline approved. Phase 00 infrastructure validation was accepted with documented constraints on 14 December 2026. Phase 01 engineering foundation passed user browser review; the manual Git checkpoint and hosted CI remain pending. No business features are implemented. See [the Phase 01 review](docs/development/PHASE_01_REVIEW.md), [local development](docs/development/LOCAL_DEVELOPMENT.md), [backend setup](apps/backend/README.md) and [web setup](apps/web/README.md).
+Planning baseline approved. Phases 00–01 are merged; Phase 01 PR/main CI passed. Phase 02 authentication, workspaces and app shell are ready for a manual review checkpoint and hosted checks. Settings latency is deferred to the next phase; automatic invitation emails still require SMTP setup. See [the Phase 02 review](docs/development/PHASE_02_REVIEW.md), [local development](docs/development/LOCAL_DEVELOPMENT.md), [backend setup](apps/backend/README.md) and [web setup](apps/web/README.md). Retrieval and other later-phase features are not implemented.
 
 The fixed planning reference is **Engram_Master_Project_Specification(1).docx**, version 1.0, dated 14 December 2026. Approved decisions must not change without explicit user authorization. Unverified provider limits and technical choices must be validated as required by the specification.
 

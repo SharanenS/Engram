@@ -19,9 +19,20 @@ jobs:
     # Python 3.13.5 has official artifacts for 24.04, not the latest 26.04 image.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: engram_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       NEXT_TELEMETRY_DISABLED: '1'
       UV_PYTHON_DOWNLOADS: never
+      ENGRAM_TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/engram_test
     steps:
       - uses: actions/checkout@v7
         with:
@@ -56,6 +67,7 @@ jobs:
         run: |
           npm run lint
           npm run typecheck
+          npm test
           npm run build
           npm audit --audit-level=high
   secrets:

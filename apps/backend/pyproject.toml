@@ -8,14 +8,15 @@ version = "0.1.0"
 description = "Engram API and lightweight worker"
 requires-python = ">=3.13,<3.14"
 dependencies = ["fastapi==0.168.0", "pydantic==2.14.4", "uvicorn==0.57.0",
-                "SQLAlchemy==2.1.10", "alembic==1.20.1", "psycopg[binary]==3.3.10"]
+                "SQLAlchemy==2.1.10", "alembic==1.20.1", "psycopg[binary]==3.3.10",
+                "httpx2[socks]==2.18.1"]
 
 [project.scripts]
 engram-api = "engram.main:serve"
 engram-worker = "engram.workers.main:main"
 
 [dependency-groups]
-dev = ["httpx2==2.18.1", "pytest==9.2.0", "ruff==0.17.7", "mypy==2.4.1"]
+dev = ["pytest==9.2.0", "ruff==0.17.7", "mypy==2.4.1"]
 
 [tool.uv.build-backend]
 module-name = "engram"

@@ -1,8 +1,8 @@
-# Engram backend foundation
+# Engram backend
 
-API and worker are independent entry points sharing
-the engram package. No business routes, queue processing, cloud clients, app
-schema or production authorization are implemented in this first milestone.
+API and worker share the engram package through independent entry points.
+Phase 02 adds verified Supabase identity and user-scoped workspace commands.
+The worker remains idle; ingestion and queue processing belong to later phases.
 
 From the repository root in PowerShell, run each command separately and stop on
 failure. The root uv executable is the validation tool; installation targets the
@@ -30,8 +30,9 @@ API defaults to 127.0.0.1:8000; local docs at /docs. Ctrl+C stops each process.
 Use engram-worker --check to validate configuration and exit without a persistent
 worker. The idle worker does not claim, process, acknowledge or retry jobs.
 
-Settings read only ENGRAM_ENVIRONMENT, ENGRAM_HOST, ENGRAM_PORT and
-ENGRAM_CORS_ORIGINS from the process environment. No .env file is automatically
+Settings read ENGRAM_ENVIRONMENT, ENGRAM_HOST, ENGRAM_PORT, ENGRAM_CORS_ORIGINS,
+ENGRAM_SUPABASE_URL and ENGRAM_SUPABASE_PUBLISHABLE_KEY from the process environment.
+No .env file is automatically
 loaded, and privileged Phase 00 setup credentials are not runtime configuration.
 Production disables docs/OpenAPI and requires HTTPS CORS origins. Browser access
 is limited to configured exact origins; CORS is not authentication/authorization.
@@ -44,11 +45,11 @@ is limited to configured exact origins; CORS is not authentication/authorization
   exception details are not echoed. Correlation IDs are generated server-side.
   Access logging is disabled to avoid logging arbitrary query strings by default.
 
-One authoritative Alembic history lives in migrations/. The first revision is an
-empty foundation marker. Tests cover one head, generated PostgreSQL SQL, and a
-local SQLite upgrade/repeat/downgrade. PostgreSQL is the production database;
-the local test does not establish Supabase integration or production migration
-permissions. No remote migration has been applied.
+One authoritative Alembic history lives in migrations/. Revision 0001 is an empty
+marker; 0002_identity_workspace adds application schema/RLS/RPC. Tests cover one
+head, offline SQL, baseline SQLite history and isolated PostgreSQL tenant behavior
+in CI. The equivalent rollback-only SQL contract passed on Supabase, then the
+canonical migration was applied and verified. SQLite is not the production backend.
 
 From apps/backend after sync, inspect migration history or SQL without credentials:
 
@@ -63,4 +64,25 @@ Never reuse application runtime credentials with schema-owner privileges. Do not
 run online upgrade/downgrade against Supabase as part of a local smoke check.
 
 See ../../docs/development/LOCAL_DEVELOPMENT.md for the full local workflow and
-../../docs/development/PHASE_01_REVIEW.md for measured checks and remaining gates.
+../../docs/development/PHASE_02_REVIEW.md for measured checks and remaining gates.
+
+For the current review, from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/development/run_phase02.py api
+```
+
+The explicit launcher copies public Supabase settings and, when configured,
+application SMTP settings only to the backend. It starts port 8001.
+The setup-only phase02_database.py defaults to a rollback-only contract; --apply
+commits canonical migrations explicitly. Native database transport was denied in
+the agent sandbox, so the signed-in SQL editor was used with exact offline Alembic
+output. No credentials or TLS bypass was used. Never automatically downgrade the
+configured remote database. Stop processes before uv sync on Windows.
+
+
+Optional invitations: configure ENGRAM_SMTP_HOST, PORT (465 or 587), USERNAME,
+PASSWORD and FROM in the ignored local configuration. Never commit credentials.
+The mailer requires verified TLS, limits local sends to five attempts/hour and
+has no retry/paid fallback. Configure Supabase Auth SMTP separately for account
+emails. SMTP acceptance is distinct from recipient inbox delivery.

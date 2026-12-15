@@ -1,7 +1,15 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "files": {
-    "includes": ["app/**", "*.mjs", "!next-env.d.ts"]
+    "includes": [
+      "app/**",
+      "components/**",
+      "lib/**",
+      "tests/**",
+      "*.ts",
+      "*.mjs",
+      "!next-env.d.ts"
+    ]
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2 },
   "linter": { "enabled": true, "rules": { "preset": "recommended" } }

@@ -1,5 +1,12 @@
 # Phase 00 version matrix
 
+Phase 02 extension (15 December 2026): application base versions remain pinned.
+Added Supabase SSR 0.12.7/client 2.120.0, Tailwind/PostCSS 4.3.5, Lucide 1.91.0,
+Zod 4.6.7, React Hook Form 7.93.0 and self-hosted fonts. Exact/transitive versions
+are in apps/web/package-lock.json. Backend HTTPX2 2.18.1 moved into runtime with
+SOCKS transport support; apps/backend/uv.lock is authoritative. See ADR 0002 for
+the guarded auth-js declaration repair and PHASE_02_REVIEW.md for scoped checks.
+
 Baseline: Engram Master Project Specification v1.0. Observed 14 December 2026.
 These are experiment versions, not final Phase 01 dependency selections.
 

@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 export default {
   outputFileTracingRoot: fileURLToPath(new URL("../../", import.meta.url)),
   reactStrictMode: true,
+  experimental: { cpus: 2 },
   poweredByHeader: false,
   async headers() {
     return [

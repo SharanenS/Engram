@@ -13,6 +13,8 @@ from starlette.exceptions import HTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from engram.core.config import Settings
+from engram.identity import RequestGate
+from engram.identity import router as identity_router
 
 
 class RequestContext:
@@ -70,6 +72,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = config
     app.state.started = False
+    app.state.identity_gate = RequestGate()
+    app.state.invitation_gate = RequestGate(limit=5, seconds=3600)
+    app.include_router(identity_router)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(config.cors_origins),

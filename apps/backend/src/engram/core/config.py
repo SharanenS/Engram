@@ -4,16 +4,83 @@ import os
 from typing import Literal, Self
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 
 
 class Settings(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
 
     environment: Literal["development", "test", "production"] = "development"
     host: str = "127.0.0.1"
     port: int = Field(default=8000, ge=1024, le=65535)
+    supabase_url: str = ""
+    supabase_publishable_key: str = ""
+    web_origin: str = "http://localhost:58240"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    smtp_from: str = ""
     cors_origins: tuple[str, ...] = ("http://localhost:3000", "http://127.0.0.1:3000")
+
+    @field_validator("smtp_port")
+    @classmethod
+    def validate_smtp_port(cls, value: int) -> int:
+        if value not in {465, 587}:
+            raise ValueError("SMTP requires TLS on port 465 or STARTTLS on port 587")
+        return value
+
+    @field_validator("supabase_url")
+    @classmethod
+    def validate_supabase_url(cls, value: str) -> str:
+        if not value:
+            return value
+        parsed = urlsplit(value)
+        if (
+            parsed.scheme != "https"
+            or not parsed.hostname
+            or not parsed.hostname.endswith(".supabase.co")
+            or parsed.path
+            or parsed.username
+            or parsed.password
+            or parsed.query
+            or parsed.fragment
+            or parsed.port
+        ):
+            raise ValueError("Supabase URL must be the exact HTTPS project origin")
+        return value
+
+    @field_validator("supabase_publishable_key")
+    @classmethod
+    def reject_privileged_key(cls, value: str) -> str:
+        if value and not value.startswith("sb_publishable_"):
+            raise ValueError("Use a Supabase publishable key, never a secret/service-role key")
+        return value
+
+    @field_validator("web_origin")
+    @classmethod
+    def validate_web_origin(cls, value: str) -> str:
+        cls.validate_origins((value,))
+        parsed = urlsplit(value)
+        if parsed.scheme != "https" and parsed.hostname not in {"localhost", "127.0.0.1"}:
+            raise ValueError("Public web origin requires HTTPS")
+        return value
+
+    @model_validator(mode="after")
+    def smtp_configuration(self) -> Self:
+        configured = (
+            self.smtp_host,
+            self.smtp_username,
+            self.smtp_password.get_secret_value(),
+            self.smtp_from,
+        )
+        if any(configured) and not all(configured):
+            raise ValueError("SMTP configuration must be complete before email sending is enabled")
+        if any("\r" in value or "\n" in value for value in configured):
+            raise ValueError("Invalid SMTP configuration")
+        if self.smtp_from and ("@" not in self.smtp_from or " " in self.smtp_from):
+            raise ValueError("SMTP sender must be an email address")
+        return self
 
     @field_validator("cors_origins")
     @classmethod
@@ -44,7 +111,19 @@ class Settings(BaseModel):
     @classmethod
     def from_environment(cls) -> Self:
         values: dict[str, object] = {}
-        for field in ("environment", "host", "port"):
+        for field in (
+            "environment",
+            "host",
+            "port",
+            "supabase_url",
+            "supabase_publishable_key",
+            "web_origin",
+            "smtp_host",
+            "smtp_port",
+            "smtp_username",
+            "smtp_password",
+            "smtp_from",
+        ):
             value = os.environ.get("ENGRAM_" + field.upper())
             if value is not None:
                 values[field] = value

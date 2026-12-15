@@ -1,5 +1,31 @@
 # Local development
 
+## Phase 02 local review
+
+Phase 01 merged with successful PR/main CI. See PHASE_02_REVIEW.md for current
+checks and limitations. From the root, independently start API and web:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/development/run_phase02.py api
+.\.venv\Scripts\python.exe scripts/development/run_phase02.py web
+```
+
+These are separate long-running processes. Open http://localhost:58240; API uses
+127.0.0.1:8001. The explicit launcher exports only the public Supabase URL/key,
+removing setup secrets from child variables. Stop processes before uv sync on
+Windows to avoid locking installed executable entry points.
+
+Email confirmation and exact callbacks were configured/verified. Built-in Auth
+email supports organization-team addresses and two messages/hour; no automated
+email test was sent. Preserve the allowance for verification/recovery. No external
+SMTP provider or paid resource was provisioned.
+
+The migration is already applied at 0002_identity_workspace. Don't rerun
+base-to-head offline SQL against an existing version table. Normal Alembic
+upgrade uses current history; the setup contract defaults to rollback. CI uses
+isolated PostgreSQL fixtures without live-provider keys. The earlier foundation
+details below remain relevant, with Phase 02 extensions taking precedence.
+
 The approved specification remains unchanged. Implement within each approved
 phase, run commands and fixes autonomously, and hand over for manual browser
 review at the phase boundary. Git staging, commits and pushes remain manual.
