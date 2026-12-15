@@ -101,8 +101,8 @@ checks passed locally. Fix commit/push and successful hosted checks pending.
 | 00 | Infrastructure validation | Accepted with documented constraints, 14 December 2026 |
 | 01 | Engineering foundation | Accepted/merged; PR and main CI passed |
 | 02 | Authentication and app shell | Accepted/merged at ff7ed4d; invitation SMTP remains a documented limitation |
-| 03 | Document ingestion | User accepted functional/UI review, 15 December 2026; manual Git checkpoint and CI pending |
-| 04 | Traditional RAG | Not started |
+| 03 | Document ingestion | User accepted and merged at 8b37ef9 |
+| 04 | Traditional RAG | User accepted baseline with documented quality limits, 16 December 2026; manual Git/CI/merge pending |
 | 05 | Hybrid RAG | Not started |
 | 06 | Canonical knowledge graph | Not started |
 | 07 | GraphRAG and Second Brain | Not started |
@@ -223,3 +223,75 @@ Phase 03 final acceptance (15 December 2026): user reports all eight functional
 checks passed and accepts Knowledge redesign plus revised Settings loading.
 Ready for manual staging/commit/push; hosted CI and merge pending. No measured
 provider-latency claim. Phase 04 has not started.
+
+
+## Phase 04 implementation checkpoint - 15 December 2026
+
+User merged Phase 03 at 8b37ef9 and created a clean feature/phase-04-traditional-rag.
+Added default-off privacy/quota gateway, approved 768-dimensional embedding space,
+fenced durable index jobs, exact ACL-filtered cosine retrieval, LlamaIndex retriever,
+quoted cited answers, evidence drawer and nullable usage figures. One forward
+migration 0006; no keyword/hybrid/graph or multi-turn history yet.
+
+Network-denied suite: 88 passed/one native PostgreSQL skipped. Three exact isolated
+PostgreSQL/WASM role contracts passed with pgvector. Strict types, Ruff, frontend
+checks/10 tests and production build passed. Regular Python tests/audit encountered
+unverified telemetry and were rejected; offline tests passed under an audit guard.
+Final audit/scan evidence is recorded in PHASE_04_REVIEW.md. No Gemini requests,
+Azure, email or Git writes. Hosted migration, free-tier confirmation, project-env
+sync (Windows API executable lock), live pilot and user acceptance remain pending.
+
+Final Phase 04 local evidence: build passed; full Biome check passes with 17 CSS
+specificity warnings after safe formatting fixes. Gitleaks: 175 files, no leaks.
+Isolated metadata-only OSV audit: 89 locked public packages, no known advisories
+returned (lock fingerprint saved); no unverified telemetry sent by that audit.
+Hosted setup, runtime sync, live pilot and user acceptance remain pending.
+
+Final targeted additions verified cached embedding reuse and secret blocking make
+zero model calls, and empty logout responses do not break synthetic-session
+cleanup. Full suite now 88 passed/one native PostgreSQL test skipped. Launchers
+also strip inherited tracing hooks/credentials and disable optional SDK tracing
+for their child application processes. Telemetry origin was not conclusively
+attributed; no claim that a specific dependency caused it.
+
+
+Phase 04 hosted setup reported PASS after successful user-run locked sync; user
+started all three runtimes. User screenshot showed the expected payment-cause
+quote and citation; user confirmed the evidence drawer and weather abstention
+both correct. Added a resumable synthetic-only live validation runner for the
+remaining isolation/deletion/usage checks and existing ten-case retrieval pilot.
+Runner tests: full socket-denied suite 94 passed/one skipped. Hosted runner/pilot
+results remain pending. No agent AI requests or Git writes.
+
+
+User-run controlled validation completed successfully. Read both raw JSON reports
+and verified dataset fingerprint and every recorded ranking metric. Relevant
+source first in 8/8 answerable cases; all five files were returned, yielding
+22.5% mean source precision (not the specification's chunk-level target).
+The run recorded 15 embedding reservations, no generation reservations, and
+unknown actual token counts. Hosted isolation/deletion/usage and session cleanup
+checks passed. Five fixture sources were soft-deleted, originals queued for
+cleanup, two small synthetic workspaces remain. See
+evaluation/reports/PHASE_04_PILOT_REVIEW.md for metrics and limits. Functional
+baseline is ready for user acceptance with documented quality constraints;
+no overall production-quality pass or physical original purge is claimed.
+Hosted CI and manual Git checkpoint remain pending; Phase 05 is unstarted.
+
+
+Phase 04 baseline accepted by user on 16 December 2026 after reviewing live
+isolation/deletion/usage results, ranking metrics and 22.5% source-precision
+limitation. Ready for manual Git checkpoint after final checks; hosted CI and
+merge remain pending. Broader quality targets unproven; Phase 05 unstarted.
+
+
+## Phase 04 CI follow-up - 16 December 2026
+
+User checkpoint db1b7b8 reached hosted CI. Lint, formatting, types and 94 tests
+passed; the native PostgreSQL contract failed before executing phase04_rag.sql:
+psycopg interpreted its literal LIKE percent sign as a parameter marker because
+SQLAlchemy supplied an empty parameter mapping. Static repository SQL fixtures
+now use per-call no_parameters=True, preserving their exact SQL and assertions.
+A local regression forces the no-parameters driver path and verifies literal
+percent and modulo handling. Production bound queries, migrations and policies
+are unchanged. Native hosted CI rerun remains required before merge. No AI calls
+or automatic Git writes were made for this fix.

@@ -1,0 +1,1 @@
+Synthetic release guide: releases require a peer review, passing automated tests and a rollback plan. Canary traffic starts at five percent before manual promotion.

@@ -13,7 +13,7 @@ def configuration():
 
 def test_one_head_and_postgres_offline_sql():
     config = configuration()
-    assert ScriptDirectory.from_config(config).get_heads() == ["0005_document_ingestion"]
+    assert ScriptDirectory.from_config(config).get_heads() == ["0006_traditional_rag"]
     output = io.StringIO()
     config.output_buffer = output
     command.upgrade(config, "head", sql=True)

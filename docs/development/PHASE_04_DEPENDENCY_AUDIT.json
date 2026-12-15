@@ -1,0 +1,9 @@
+{
+  "packages": 89,
+  "known_vulnerabilities": [],
+  "requests": 1,
+  "source": "OSV querybatch; public package names and versions only; isolated process and TLS destination restricted",
+  "checked_on": "2026-12-15",
+  "lock_sha256": "56bf514c17c47b94c4f57775576d5b8e08491a7cf82c0563a3e86be6f945e835",
+  "limitations": "OSV known-vulnerability metadata, not a security guarantee or a successful pip-audit invocation."
+}

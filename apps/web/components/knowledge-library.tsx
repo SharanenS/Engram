@@ -25,6 +25,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { DocumentIndexing } from "./document-indexing";
 import { Button } from "./ui/button";
 
 type Source = {
@@ -387,7 +388,7 @@ export function KnowledgeLibrary({
               : "Shared with this workspace"}{" "}
             ·{" "}
             {detail.version.status === "ready"
-              ? "Parsed · AI indexing starts in Phase 04"
+              ? "Parsed · Semantic indexing is a separate step"
               : detail.version.status}
           </p>
           {detail.version.error_code && (
@@ -481,6 +482,15 @@ export function KnowledgeLibrary({
               </Button>
             )}
           </div>
+          {detail.version.status === "ready" &&
+            detail.version.number === detail.source.latest_version && (
+              <DocumentIndexing
+                key={detail.source.id}
+                workspaceId={workspaceId}
+                sourceId={detail.source.id}
+                canManage={detail.can_manage}
+              />
+            )}
           <h3>Extracted chunks · {detail.chunk_count}</h3>
           <p className="fine">
             Locations refer to normalized text within each page or section.

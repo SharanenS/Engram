@@ -6,7 +6,7 @@ Engram is a chat-first GraphRAG platform for software development companies. It 
 
 ## Status
 
-Planning baseline approved. Phases 00-02 are merged. Phase 03 document ingestion, Knowledge design and Settings loading have passed user review. Private bucket/worker setup is complete; manual Git checkpoint, hosted CI and merge remain pending. See [Phase 03 setup and review](docs/development/PHASE_03_REVIEW.md). AI indexing and retrieval begin in Phase 04; no model calls are made by document parsing.
+Planning baseline approved. Phases 00–03 are merged. Phase 04 Traditional RAG passed scoped local and live validation; the user accepted the vector baseline with documented retrieval-quality limitations on 16 December 2026. Manual Git checkpoint, hosted CI and merge remain pending. See [Phase 04 review](docs/development/PHASE_04_REVIEW.md) and [live pilot findings](evaluation/reports/PHASE_04_PILOT_REVIEW.md).
 
 The fixed planning reference is **Engram_Master_Project_Specification(1).docx**, version 1.0, dated 14 December 2026. Approved decisions must not change without explicit user authorization. Unverified provider limits and technical choices must be validated as required by the specification.
 

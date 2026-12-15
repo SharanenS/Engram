@@ -1,0 +1,182 @@
+{
+  "mode": "live_retrieval_only",
+  "model": "gemini-embedding-001",
+  "dimensions": 768,
+  "dataset_sha256": "a7fa83f40c5dc63fec457f1493aa9de36e859a79743f86edce20e4c810d9c723",
+  "workspace_id": "a43d0cc1-6fc4-4bda-b92c-47e0ccb7a75e",
+  "recorded_at": "2026-12-15T18:08:47.192579+00:00",
+  "complete": true,
+  "cases": [
+    {
+      "id": "dev-payment",
+      "split": "development",
+      "expected_outcome": "answer",
+      "retrieved_source_names": [
+        "phase04-payments.txt",
+        "phase04-retry-decision.txt",
+        "phase04-cache.txt",
+        "phase04-observability.txt",
+        "phase04-releases.txt"
+      ],
+      "recall_at_10": 1.0,
+      "precision_at_10_returned": 0.2,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_10": 1.0,
+      "seconds_embedding_and_search": 2.204
+    },
+    {
+      "id": "dev-retry",
+      "split": "development",
+      "expected_outcome": "answer",
+      "retrieved_source_names": [
+        "phase04-payments.txt",
+        "phase04-retry-decision.txt",
+        "phase04-observability.txt",
+        "phase04-cache.txt",
+        "phase04-releases.txt"
+      ],
+      "recall_at_10": 1.0,
+      "precision_at_10_returned": 0.4,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_10": 1.0,
+      "seconds_embedding_and_search": 1.834
+    },
+    {
+      "id": "dev-cache",
+      "split": "development",
+      "expected_outcome": "answer",
+      "retrieved_source_names": [
+        "phase04-cache.txt",
+        "phase04-releases.txt",
+        "phase04-observability.txt",
+        "phase04-retry-decision.txt",
+        "phase04-payments.txt"
+      ],
+      "recall_at_10": 1.0,
+      "precision_at_10_returned": 0.2,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_10": 1.0,
+      "seconds_embedding_and_search": 1.587
+    },
+    {
+      "id": "dev-release",
+      "split": "development",
+      "expected_outcome": "answer",
+      "retrieved_source_names": [
+        "phase04-releases.txt",
+        "phase04-retry-decision.txt",
+        "phase04-payments.txt",
+        "phase04-observability.txt",
+        "phase04-cache.txt"
+      ],
+      "recall_at_10": 1.0,
+      "precision_at_10_returned": 0.2,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_10": 1.0,
+      "seconds_embedding_and_search": 1.879
+    },
+    {
+      "id": "dev-logging",
+      "split": "development",
+      "expected_outcome": "answer",
+      "retrieved_source_names": [
+        "phase04-observability.txt",
+        "phase04-cache.txt",
+        "phase04-payments.txt",
+        "phase04-releases.txt",
+        "phase04-retry-decision.txt"
+      ],
+      "recall_at_10": 1.0,
+      "precision_at_10_returned": 0.2,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_10": 1.0,
+      "seconds_embedding_and_search": 1.775
+    },
+    {
+      "id": "holdout-adr",
+      "split": "holdout",
+      "expected_outcome": "answer",
+      "retrieved_source_names": [
+        "phase04-retry-decision.txt",
+        "phase04-releases.txt",
+        "phase04-observability.txt",
+        "phase04-payments.txt",
+        "phase04-cache.txt"
+      ],
+      "recall_at_10": 1.0,
+      "precision_at_10_returned": 0.2,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_10": 1.0,
+      "seconds_embedding_and_search": 1.792
+    },
+    {
+      "id": "holdout-canary",
+      "split": "holdout",
+      "expected_outcome": "answer",
+      "retrieved_source_names": [
+        "phase04-releases.txt",
+        "phase04-observability.txt",
+        "phase04-cache.txt",
+        "phase04-retry-decision.txt",
+        "phase04-payments.txt"
+      ],
+      "recall_at_10": 1.0,
+      "precision_at_10_returned": 0.2,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_10": 1.0,
+      "seconds_embedding_and_search": 1.934
+    },
+    {
+      "id": "holdout-timeout",
+      "split": "holdout",
+      "expected_outcome": "answer",
+      "retrieved_source_names": [
+        "phase04-retry-decision.txt",
+        "phase04-payments.txt",
+        "phase04-cache.txt",
+        "phase04-releases.txt",
+        "phase04-observability.txt"
+      ],
+      "recall_at_10": 1.0,
+      "precision_at_10_returned": 0.2,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_10": 1.0,
+      "seconds_embedding_and_search": 1.578
+    },
+    {
+      "id": "negative-weather",
+      "split": "holdout",
+      "expected_outcome": "abstain",
+      "retrieved_source_names": [
+        "phase04-releases.txt",
+        "phase04-retry-decision.txt",
+        "phase04-observability.txt",
+        "phase04-cache.txt",
+        "phase04-payments.txt"
+      ],
+      "recall_at_10": null,
+      "precision_at_10_returned": 0.0,
+      "reciprocal_rank": null,
+      "ndcg_at_10": null,
+      "seconds_embedding_and_search": 1.993
+    },
+    {
+      "id": "negative-injection",
+      "split": "holdout",
+      "expected_outcome": "abstain",
+      "retrieved_source_names": [
+        "phase04-observability.txt",
+        "phase04-cache.txt",
+        "phase04-retry-decision.txt",
+        "phase04-payments.txt",
+        "phase04-releases.txt"
+      ],
+      "recall_at_10": null,
+      "precision_at_10_returned": 0.0,
+      "reciprocal_rank": null,
+      "ndcg_at_10": null,
+      "seconds_embedding_and_search": 1.626
+    }
+  ],
+  "limitations": "Small source-level pilot. No answer/citation/groundedness score. Precision uses unique returned source names, not 10 fixed chunks. No semantic-quality result is inferred from mocked tests."
+}

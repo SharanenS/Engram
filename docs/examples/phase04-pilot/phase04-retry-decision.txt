@@ -1,0 +1,1 @@
+Synthetic retry decision ADR-017: payment retries must reuse a stable idempotency key. A timeout alone does not prove the first charge failed. Reviewers must preserve this safeguard.

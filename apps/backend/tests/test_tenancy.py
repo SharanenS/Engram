@@ -14,6 +14,28 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.exc import DBAPIError
 
 
+def execute_static_contract(connection, statement):
+    # Trusted repository SQL has no bind arguments. Passing even an empty
+    # parameter map makes psycopg parse literal LIKE '%' as a placeholder.
+    # Keep this option local to the fixture call; application queries stay bound.
+    return connection.exec_driver_sql(statement, execution_options={"no_parameters": True})
+
+
+def test_static_contract_preserves_percent_literals_without_driver_parameters(monkeypatch):
+    engine = create_engine("sqlite://")
+    try:
+        with engine.connect() as connection:
+
+            def reject_parameterized_execution(*args, **kwargs):
+                raise AssertionError("Static fixture must use the no-parameters driver path")
+
+            monkeypatch.setattr(engine.dialect, "do_execute", reject_parameterized_execution)
+            result = execute_static_contract(connection, "SELECT 'The synthetic%', 7 % 4")
+            assert tuple(result.one()) == ("The synthetic%", 3)
+    finally:
+        engine.dispose()
+
+
 def exercise(connection):
     users = [str(uuid4()) for _ in range(3)]
     sessions = {u: str(uuid4()) for u in users}
@@ -151,7 +173,10 @@ def test_postgresql_tenant_contract():
             contract = (
                 Path(__file__).resolve().parents[3] / "scripts/validation/phase03_documents.sql"
             )
-            connection.exec_driver_sql(contract.read_text(encoding="utf-8"))
+            execute_static_contract(connection, contract.read_text(encoding="utf-8"))
+            execute_static_contract(
+                connection, (contract.parent / "phase04_rag.sql").read_text(encoding="utf-8")
+            )
         finally:
             transaction.rollback()
     engine.dispose()

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AIUsage } from "../../../components/ai-usage";
 import { SettingsLoading } from "../../../components/settings-loading";
 import { SignOut, WorkspaceForm } from "../../../components/workspace-form";
 import { InvitationForm } from "../../../components/workspace-settings";
@@ -60,11 +61,7 @@ async function SettingsContent() {
       </section>
       <section className="panel">
         <h2>Usage & notifications</h2>
-        <p className="muted">
-          No AI requests are made by this phase. Usage metrics and product
-          notifications will appear with their respective features. Paid
-          fallback remains disabled.
-        </p>
+        <AIUsage workspaceId={active.id} />
       </section>
     </>
   );

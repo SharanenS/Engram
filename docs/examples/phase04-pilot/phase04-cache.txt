@@ -1,0 +1,1 @@
+Synthetic cache policy: product catalog entries have a five-minute time to live. Cache failures fall back to the database. Account permissions must never be cached across users.

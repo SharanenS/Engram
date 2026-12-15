@@ -92,3 +92,7 @@ Phase 03 adds the real ingestion worker and source API. See
 ../../docs/development/PHASE_03_REVIEW.md for private setup, launchers and checks.
 The foundation idle-worker description above is historical; current --check
 validates configuration without contacting the provider.
+
+
+Phase 04 adds explicit AI activation, embeddings, vector retrieval and cited single-turn
+answers. See [Phase 04 review and setup](../../docs/development/PHASE_04_REVIEW.md). The gateway defaults off; never pass the Gemini key to the web.
