@@ -13,8 +13,9 @@ from starlette.exceptions import HTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from engram.core.config import Settings
-from engram.identity import RequestGate
+from engram.identity import RequestGate, close_provider_client
 from engram.identity import router as identity_router
+from engram.source_api import router as source_router
 
 
 class RequestContext:
@@ -27,6 +28,17 @@ class RequestContext:
             return
         request_id = uuid4().hex
         scope.setdefault("state", {})["request_id"] = request_id
+        maximum = 10485760 if scope.get("path") == "/api/v1/documents/upload" else 8192
+        received = 0
+
+        async def limited_receive() -> Message:
+            nonlocal received
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > maximum:
+                    raise HTTPException(413, "Request too large")
+            return message
 
         async def contextual_send(message: Message) -> None:
             if message["type"] == "http.response.start":
@@ -38,7 +50,7 @@ class RequestContext:
                 message["headers"] = [*headers, (b"x-request-id", request_id.encode())]
             await send(message)
 
-        await self.app(scope, receive, contextual_send)
+        await self.app(scope, limited_receive, contextual_send)
 
 
 def error_response(request: Request, status: int, code: str, message: str) -> JSONResponse:
@@ -60,6 +72,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             yield
         finally:
             application.state.started = False
+            close_provider_client()
 
     app = FastAPI(
         title="Engram API",
@@ -75,6 +88,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.identity_gate = RequestGate()
     app.state.invitation_gate = RequestGate(limit=5, seconds=3600)
     app.include_router(identity_router)
+    app.include_router(source_router)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(config.cors_origins),

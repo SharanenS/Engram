@@ -5,6 +5,11 @@ import { configuration } from "./lib/supabase";
 export async function proxy(request: NextRequest) {
   const config = configuration();
   if (!config) return NextResponse.next();
+  // Overwrite the caller's value: this selects a query shape, never grants access.
+  request.headers.set(
+    "x-engram-page",
+    request.nextUrl.pathname === "/app/settings" ? "settings" : "default",
+  );
   let response = NextResponse.next({ request });
   const client = createServerClient(config.url, config.key, {
     cookieOptions: {
@@ -24,7 +29,9 @@ export async function proxy(request: NextRequest) {
     },
   });
   try {
-    await client.auth.getClaims();
+    // Refresh transport credentials only. FastAPI verifies identity and SQL
+    // checks live membership/revocation before any protected data is returned.
+    await client.auth.getSession();
   } catch {
     /* Protected data still fails closed in FastAPI. */
   }

@@ -181,3 +181,47 @@ def test_invitation_authorization_failure_never_sends_email(monkeypatch):
             json={"body": {"workspace_id": str(uuid4()), "email": "other@example.com"}},
         )
     assert result.status_code == 403
+
+
+def test_settings_context_needs_one_identity_and_one_database_request(monkeypatch):
+    user_id = uuid4()
+    calls = []
+
+    def provider(config, path, access, body=None):
+        calls.append(path)
+        if path == "/auth/v1/user":
+            return {
+                "id": str(user_id),
+                "email": "synthetic@example.com",
+                "email_confirmed_at": "2026-01-01",
+            }
+        return {"profile": {}, "workspaces": [], "settings": {"members": [], "invitations": []}}
+
+    monkeypatch.setattr(identity, "provider", provider)
+    with TestClient(create_app(CONFIG)) as client:
+        result = client.post(
+            "/api/v1/workspace/settings_context",
+            headers={"Authorization": "Bearer " + token(user_id)},
+            json={"body": {}},
+        )
+    assert result.status_code == 200
+    assert calls == ["/auth/v1/user", "/rest/v1/rpc/engram_settings_context"]
+    assert "identity;dur=" in result.headers["server-timing"]
+
+
+def test_pooled_transport_does_not_share_authorization_or_provider_cookies(monkeypatch):
+    import httpx2
+
+    seen = []
+
+    def handle(request):
+        seen.append((request.headers.get("Authorization"), request.headers.get("Cookie")))
+        return httpx2.Response(
+            200, json={"ok": True}, headers={"Set-Cookie": "private=synthetic; Path=/"}
+        )
+
+    with httpx2.Client(transport=httpx2.MockTransport(handle)) as client:
+        monkeypatch.setattr(identity, "provider_client", lambda: client)
+        identity.provider(CONFIG, "/auth/v1/user", "synthetic-a")
+        identity.provider(CONFIG, "/auth/v1/user", "synthetic-b")
+    assert seen == [("Bearer synthetic-a", ""), ("Bearer synthetic-b", "")]

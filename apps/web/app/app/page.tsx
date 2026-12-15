@@ -14,14 +14,16 @@ export default async function Assistant() {
         <p className="muted">
           One place to understand what your team knows.
           <br />
-          Your workspace, <strong>{active.name}</strong>, is ready for its first
-          source.
+          Your workspace, <strong>{active.name}</strong>, is ready.
         </p>
         <div className="suggestion-grid">
           <div>
             <BookOpen size={20} />
             <h2>Build your knowledge</h2>
-            <p>Add documents when ingestion becomes available in Phase 03.</p>
+            <p>
+              Upload and inspect documents from Knowledge. AI indexing starts in
+              Phase 04.
+            </p>
           </div>
           <div>
             <ShieldCheck size={20} />

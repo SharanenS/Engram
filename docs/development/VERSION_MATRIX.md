@@ -93,3 +93,10 @@ sampled windows exceed 30 FPS; lowest 42.88 FPS. See GRAPH_RENDERING_VALIDATION.
 and GRAPH_PROBE_RESULT.json for measurements and limitations. User confirmed
 manual A-D motion, inactive/background lifecycle and text keyboard checks passed.
 No full production, WCAG or long-duration memory acceptance is implied.
+
+
+Phase 03 parser additions: pypdf 7.4.0 (BSD-3-Clause), python-docx 1.2.0 (MIT),
+defusedxml 0.7.1 (PSF) and locked lxml 6.2.1 (BSD). Versions resolved from PyPI;
+strict app types and parser tests passed. Third-party defusedxml lacks shipped
+stubs; only its import boundary is excluded from missing-import diagnostics.
+No application type checks, runtime validation or security tests were disabled.

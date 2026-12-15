@@ -86,3 +86,9 @@ PASSWORD and FROM in the ignored local configuration. Never commit credentials.
 The mailer requires verified TLS, limits local sends to five attempts/hour and
 has no retry/paid fallback. Configure Supabase Auth SMTP separately for account
 emails. SMTP acceptance is distinct from recipient inbox delivery.
+
+
+Phase 03 adds the real ingestion worker and source API. See
+../../docs/development/PHASE_03_REVIEW.md for private setup, launchers and checks.
+The foundation idle-worker description above is historical; current --check
+validates configuration without contacting the provider.

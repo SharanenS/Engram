@@ -44,3 +44,8 @@ exports only public Supabase configuration. Manual setup uses server-only
 ENGRAM_SUPABASE_URL, ENGRAM_SUPABASE_PUBLISHABLE_KEY, ENGRAM_WEB_ORIGIN and
 ENGRAM_API_ORIGIN. Never supply database owner/service-role credentials to this
 app. Authentication/protected pages render dynamically; private data is not cached.
+
+
+Phase 03 Knowledge supports private document import and inspection. Configure
+the private bucket/worker/migrations before starting the updated app; follow
+../../docs/development/PHASE_03_REVIEW.md. Parsed is not AI-indexed.

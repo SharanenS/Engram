@@ -9,7 +9,8 @@ description = "Engram API and lightweight worker"
 requires-python = ">=3.13,<3.14"
 dependencies = ["fastapi==0.168.0", "pydantic==2.14.4", "uvicorn==0.57.0",
                 "SQLAlchemy==2.1.10", "alembic==1.20.1", "psycopg[binary]==3.3.10",
-                "httpx2[socks]==2.18.1"]
+                "httpx2[socks]==2.18.1", "pypdf==7.4.0", "python-docx==1.2.0",
+                "defusedxml==0.7.1"]
 
 [project.scripts]
 engram-api = "engram.main:serve"
@@ -40,3 +41,7 @@ select = ["E", "F", "I", "UP", "B", "S"]
 python_version = "3.13"
 strict = true
 files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["defusedxml.*"]
+ignore_missing_imports = true
