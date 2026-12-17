@@ -1488,14 +1488,38 @@ details[open] > .workspace-switch {
 }
 
 /* Traditional RAG: evidence remains readable, bounded and visibly attributed. */
-.rag-assistant.has-answer {
+.rag-assistant {
+  overflow: hidden;
   justify-content: flex-start;
-  gap: 20px;
+  gap: 16px;
+}
+.rag-scroll-region {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 4px;
+}
+.rag-scroll-region > .assistant-welcome {
+  flex-shrink: 0;
+}
+.rag-assistant > .rag-composer {
+  flex-shrink: 0;
+  margin: 0;
+}
+.rag-assistant > .composer-note {
+  flex-shrink: 0;
+  margin: 0;
 }
 .rag-response {
   width: 100%;
   max-width: 800px;
-  margin-bottom: auto;
+  flex-shrink: 0;
 }
 .rag-question {
   padding: 20px;
@@ -1596,4 +1620,142 @@ details[open] > .workspace-switch {
 .index-panel > label,
 .index-panel > .button {
   margin-top: 14px;
+}
+
+/* Hybrid retrieval scope and model-free document search. */
+.composer > .retrieval-mode {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: flex-start;
+  gap: 6px;
+}
+.retrieval-mode > button {
+  width: auto;
+  height: 32px;
+  padding: 6px 10px;
+  font-size: 12px;
+  background: transparent;
+  color: var(--muted);
+}
+.retrieval-mode > button[aria-pressed="true"] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.retrieval-filters > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  list-style: none;
+  width: fit-content;
+}
+.retrieval-filters > summary::-webkit-details-marker {
+  display: none;
+}
+.retrieval-filters {
+  position: relative;
+}
+.retrieval-filter-panel {
+  position: absolute;
+  z-index: 20;
+  bottom: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  padding: 16px;
+  background: var(--sidebar);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px #0003;
+  display: grid;
+  gap: 12px;
+  max-height: min(360px, 50dvh);
+  overflow: auto;
+}
+.retrieval-filter-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.retrieval-filter-row label {
+  font-size: 12px;
+}
+.retrieval-filter-row input,
+.retrieval-filter-row select {
+  font-size: 12px;
+  padding: 9px;
+}
+.retrieval-source-options {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  margin: 0;
+}
+.retrieval-source-options legend {
+  font-size: 12px;
+}
+.retrieval-source-options label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 0;
+  font-size: 12px;
+}
+.retrieval-source-options input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.retrieval-source-options span {
+  overflow-wrap: anywhere;
+}
+.retrieval-filter-panel .button {
+  width: fit-content;
+  height: auto;
+  min-height: 30px;
+  font-size: 12px;
+}
+.search-evidence-card {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 20px;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--sidebar);
+  color: var(--text);
+}
+.search-evidence-card:hover {
+  background: var(--raised);
+}
+.search-evidence-card strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.search-evidence-card small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.search-evidence-card > span {
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.rag-composer .checkbox-label {
+  font-size: 12px;
+}
+@media (max-width: 639px) {
+  .retrieval-filter-row {
+    grid-template-columns: 1fr;
+  }
 }

@@ -2,7 +2,8 @@
 
 Status: user accepted the functional vector baseline with documented retrieval
 quality limitations on 16 December 2026. Hosted setup, live pilot and requested
-browser review completed. Manual Git checkpoint, hosted CI and merge are pending.
+browser review completed. Subsequently merged by the user at 1f67572. Specific hosted CI run details were
+not independently inspected during Phase 05.
 Earlier entries are chronological; final acceptance supersedes pending notes. Phase 03 merged at 8b37ef9. Work is on
 `feature/phase-04-traditional-rag`; no automatic Git writes.
 

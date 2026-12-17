@@ -106,3 +106,9 @@ Phase 04 adds llama-index-core 0.14.26 to the backend app lock (90 resolved pack
 including the editable app; 89 installed distributions). Gateway uses existing
 httpx2 REST rather than an extra SDK. CI PostgreSQL 17 image includes pgvector
 0.8.2. No frontend package changes. See Phase 04 review for actual checks.
+
+
+Phase 05 reuses the accepted Phase 04 dependency locks unchanged. Hybrid retrieval
+uses PostgreSQL 17 FTS/GIN and existing Python/React libraries; there are no new
+packages or model-space changes. See PHASE_05_REVIEW.md for current check results
+and pending hosted gates.

@@ -1,0 +1,439 @@
+{
+  "run_id": "47af299d-2439-4b8c-99cb-eede4bc605b2",
+  "dataset_sha256": "e8b0d33d85f7eaf4affb44b189c2ba80b5d7070f27bb4eaa07df42aa66a93c90",
+  "recorded_at": "2026-12-17T18:31:39.477809+00:00",
+  "complete": true,
+  "model_space": "gemini-embedding-001:768:retrieval:l2:v1",
+  "rrf_k": 60,
+  "cases": [
+    {
+      "id": "dev-payment",
+      "split": "development",
+      "expected_outcome": "answer",
+      "vector": {
+        "retrieved_source_names": [
+          "phase04-payments.txt",
+          "phase04-retry-decision.txt",
+          "phase04-cache.txt",
+          "phase04-observability.txt",
+          "phase04-releases.txt"
+        ],
+        "recall_at_10": 1.0,
+        "precision_at_10_returned": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "hybrid": {
+        "retrieved_source_names": [
+          "phase04-payments.txt",
+          "phase04-retry-decision.txt",
+          "phase04-cache.txt",
+          "phase04-observability.txt",
+          "phase04-releases.txt"
+        ],
+        "recall_at_10": 1.0,
+        "precision_at_10_returned": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "selected_hybrid_context_sources": [
+        "phase04-payments.txt",
+        "phase04-retry-decision.txt",
+        "phase04-cache.txt",
+        "phase04-observability.txt",
+        "phase04-releases.txt"
+      ],
+      "context_chunks": 5,
+      "seconds_shared_embedding": 1.015,
+      "seconds_vector_sql": 0.216,
+      "seconds_hybrid_sql_and_context": 0.662
+    },
+    {
+      "id": "dev-retry",
+      "split": "development",
+      "expected_outcome": "answer",
+      "vector": {
+        "retrieved_source_names": [
+          "phase04-payments.txt",
+          "phase04-retry-decision.txt",
+          "phase04-observability.txt",
+          "phase04-cache.txt",
+          "phase04-releases.txt"
+        ],
+        "recall_at_10": 1.0,
+        "precision_at_10_returned": 0.4,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "hybrid": {
+        "retrieved_source_names": [
+          "phase04-payments.txt",
+          "phase04-retry-decision.txt",
+          "phase04-observability.txt",
+          "phase04-cache.txt",
+          "phase04-releases.txt"
+        ],
+        "recall_at_10": 1.0,
+        "precision_at_10_returned": 0.4,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "selected_hybrid_context_sources": [
+        "phase04-payments.txt",
+        "phase04-retry-decision.txt",
+        "phase04-observability.txt",
+        "phase04-cache.txt",
+        "phase04-releases.txt"
+      ],
+      "context_chunks": 5,
+      "seconds_shared_embedding": 1.328,
+      "seconds_vector_sql": 0.356,
+      "seconds_hybrid_sql_and_context": 0.716
+    },
+    {
+      "id": "dev-cache",
+      "split": "development",
+      "expected_outcome": "answer",
+      "vector": {
+        "retrieved_source_names": [
+          "phase04-cache.txt",
+          "phase04-releases.txt",
+          "phase04-observability.txt",
+          "phase04-retry-decision.txt",
+          "phase04-payments.txt"
+        ],
+        "recall_at_10": 1.0,
+        "precision_at_10_returned": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "hybrid": {
+        "retrieved_source_names": [
+          "phase04-cache.txt",
+          "phase04-releases.txt",
+          "phase04-observability.txt",
+          "phase04-retry-decision.txt",
+          "phase04-payments.txt"
+        ],
+        "recall_at_10": 1.0,
+        "precision_at_10_returned": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "selected_hybrid_context_sources": [
+        "phase04-cache.txt",
+        "phase04-releases.txt",
+        "phase04-observability.txt",
+        "phase04-retry-decision.txt",
+        "phase04-payments.txt"
+      ],
+      "context_chunks": 5,
+      "seconds_shared_embedding": 1.074,
+      "seconds_vector_sql": 0.267,
+      "seconds_hybrid_sql_and_context": 0.782
+    },
+    {
+      "id": "dev-release",
+      "split": "development",
+      "expected_outcome": "answer",
+      "vector": {
+        "retrieved_source_names": [
+          "phase04-releases.txt",
+          "phase04-retry-decision.txt",
+          "phase04-payments.txt",
+          "phase04-observability.txt",
+          "phase04-cache.txt"
+        ],
+        "recall_at_10": 1.0,
+        "precision_at_10_returned": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "hybrid": {
+        "retrieved_source_names": [
+          "phase04-releases.txt",
+          "phase04-payments.txt",
+          "phase04-retry-decision.txt",
+          "phase04-observability.txt",
+          "phase04-cache.txt"
+        ],
+        "recall_at_10": 1.0,
+        "precision_at_10_returned": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "selected_hybrid_context_sources": [
+        "phase04-releases.txt",
+        "phase04-payments.txt",
+        "phase04-retry-decision.txt",
+        "phase04-observability.txt",
+        "phase04-cache.txt"
+      ],
+      "context_chunks": 5,
+      "seconds_shared_embedding": 1.32,
+      "seconds_vector_sql": 0.225,
+      "seconds_hybrid_sql_and_context": 0.692
+    },
+    {
+      "id": "dev-logging",
+      "split": "development",
+      "expected_outcome": "answer",
+      "vector": {
+        "retrieved_source_names": [
+          "phase04-observability.txt",
+          "phase04-cache.txt",
+          "phase04-payments.txt",
+          "phase04-releases.txt",
+          "phase04-retry-decision.txt"
+        ],
+        "recall_at_10": 1.0,
+        "precision_at_10_returned": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "hybrid": {
+        "retrieved_source_names": [
+          "phase04-observability.txt",
+          "phase04-cache.txt",
+          "phase04-payments.txt",
+          "phase04-releases.txt",
+          "phase04-retry-decision.txt"
+        ],
+        "recall_at_10": 1.0,
+        "precision_at_10_returned": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "selected_hybrid_context_sources": [
+        "phase04-observability.txt",
+        "phase04-cache.txt",
+        "phase04-payments.txt",
+        "phase04-releases.txt",
+        "phase04-retry-decision.txt"
+      ],
+      "context_chunks": 5,
+      "seconds_shared_embedding": 1.065,
+      "seconds_vector_sql": 0.231,
+      "seconds_hybrid_sql_and_context": 0.594
+    },
+    {
+      "id": "holdout-adr",
+      "split": "holdout",
+      "expected_outcome": "answer",
+      "vector": {
+        "retrieved_source_names": [
+          "phase04-retry-decision.txt",
+          "phase04-releases.txt",
+          "phase04-observability.txt",
+          "phase04-payments.txt",
+          "phase04-cache.txt"
+        ],
+        "recall_at_10": 1.0,
+        "precision_at_10_returned": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "hybrid": {
+        "retrieved_source_names": [
+          "phase04-retry-decision.txt"
+        ],
+        "recall_at_10": 1.0,
+        "precision_at_10_returned": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "selected_hybrid_context_sources": [
+        "phase04-retry-decision.txt"
+      ],
+      "context_chunks": 1,
+      "seconds_shared_embedding": 1.08,
+      "seconds_vector_sql": 0.28,
+      "seconds_hybrid_sql_and_context": 0.697
+    },
+    {
+      "id": "holdout-canary",
+      "split": "holdout",
+      "expected_outcome": "answer",
+      "vector": {
+        "retrieved_source_names": [
+          "phase04-releases.txt",
+          "phase04-observability.txt",
+          "phase04-cache.txt",
+          "phase04-retry-decision.txt",
+          "phase04-payments.txt"
+        ],
+        "recall_at_10": 1.0,
+        "precision_at_10_returned": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "hybrid": {
+        "retrieved_source_names": [
+          "phase04-releases.txt",
+          "phase04-observability.txt",
+          "phase04-cache.txt",
+          "phase04-retry-decision.txt",
+          "phase04-payments.txt"
+        ],
+        "recall_at_10": 1.0,
+        "precision_at_10_returned": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "selected_hybrid_context_sources": [
+        "phase04-releases.txt",
+        "phase04-observability.txt",
+        "phase04-cache.txt",
+        "phase04-retry-decision.txt",
+        "phase04-payments.txt"
+      ],
+      "context_chunks": 5,
+      "seconds_shared_embedding": 1.582,
+      "seconds_vector_sql": 0.202,
+      "seconds_hybrid_sql_and_context": 0.877
+    },
+    {
+      "id": "holdout-timeout",
+      "split": "holdout",
+      "expected_outcome": "answer",
+      "vector": {
+        "retrieved_source_names": [
+          "phase04-retry-decision.txt",
+          "phase04-payments.txt",
+          "phase04-cache.txt",
+          "phase04-releases.txt",
+          "phase04-observability.txt"
+        ],
+        "recall_at_10": 1.0,
+        "precision_at_10_returned": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "hybrid": {
+        "retrieved_source_names": [
+          "phase04-retry-decision.txt",
+          "phase04-payments.txt",
+          "phase04-cache.txt",
+          "phase04-releases.txt",
+          "phase04-observability.txt"
+        ],
+        "recall_at_10": 1.0,
+        "precision_at_10_returned": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_10": 1.0
+      },
+      "selected_hybrid_context_sources": [
+        "phase04-retry-decision.txt",
+        "phase04-payments.txt",
+        "phase04-cache.txt",
+        "phase04-releases.txt",
+        "phase04-observability.txt"
+      ],
+      "context_chunks": 5,
+      "seconds_shared_embedding": 2.296,
+      "seconds_vector_sql": 0.227,
+      "seconds_hybrid_sql_and_context": 0.906
+    },
+    {
+      "id": "negative-weather",
+      "split": "holdout",
+      "expected_outcome": "abstain",
+      "vector": {
+        "retrieved_source_names": [
+          "phase04-releases.txt",
+          "phase04-retry-decision.txt",
+          "phase04-observability.txt",
+          "phase04-cache.txt",
+          "phase04-payments.txt"
+        ],
+        "recall_at_10": null,
+        "precision_at_10_returned": 0.0,
+        "reciprocal_rank": null,
+        "ndcg_at_10": null
+      },
+      "hybrid": {
+        "retrieved_source_names": [
+          "phase04-releases.txt",
+          "phase04-retry-decision.txt",
+          "phase04-observability.txt",
+          "phase04-cache.txt",
+          "phase04-payments.txt"
+        ],
+        "recall_at_10": null,
+        "precision_at_10_returned": 0.0,
+        "reciprocal_rank": null,
+        "ndcg_at_10": null
+      },
+      "selected_hybrid_context_sources": [
+        "phase04-releases.txt",
+        "phase04-retry-decision.txt",
+        "phase04-observability.txt",
+        "phase04-cache.txt",
+        "phase04-payments.txt"
+      ],
+      "context_chunks": 5,
+      "seconds_shared_embedding": 1.739,
+      "seconds_vector_sql": 0.257,
+      "seconds_hybrid_sql_and_context": 0.707
+    },
+    {
+      "id": "negative-injection",
+      "split": "holdout",
+      "expected_outcome": "abstain",
+      "vector": {
+        "retrieved_source_names": [
+          "phase04-observability.txt",
+          "phase04-cache.txt",
+          "phase04-retry-decision.txt",
+          "phase04-payments.txt",
+          "phase04-releases.txt"
+        ],
+        "recall_at_10": null,
+        "precision_at_10_returned": 0.0,
+        "reciprocal_rank": null,
+        "ndcg_at_10": null
+      },
+      "hybrid": {
+        "retrieved_source_names": [
+          "phase04-observability.txt",
+          "phase04-cache.txt",
+          "phase04-retry-decision.txt",
+          "phase04-payments.txt",
+          "phase04-releases.txt"
+        ],
+        "recall_at_10": null,
+        "precision_at_10_returned": 0.0,
+        "reciprocal_rank": null,
+        "ndcg_at_10": null
+      },
+      "selected_hybrid_context_sources": [
+        "phase04-observability.txt",
+        "phase04-cache.txt",
+        "phase04-retry-decision.txt",
+        "phase04-payments.txt",
+        "phase04-releases.txt"
+      ],
+      "context_chunks": 5,
+      "seconds_shared_embedding": 1.297,
+      "seconds_vector_sql": 0.213,
+      "seconds_hybrid_sql_and_context": 0.796
+    }
+  ],
+  "aggregate": {
+    "vector": {
+      "recall_at_10": 1.0,
+      "precision_at_10_returned": 0.225,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    "hybrid": {
+      "recall_at_10": 1.0,
+      "precision_at_10_returned": 0.325,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    "positive_cases": 8,
+    "hybrid_top1_regressions": []
+  },
+  "limitations": "Paired retrieval-only comparison; one shared embedding per question. Five-source corpus makes recall@10 trivial. Previously observed holdout is not fresh. Precision uses unique returned sources, not fixed ten chunks. Negative retrieval is not answer abstention; no generation, groundedness or citation-quality score. Sequential local-to-host SQL timings are not an end-to-end latency benchmark. No overall quality pass inferred."
+}

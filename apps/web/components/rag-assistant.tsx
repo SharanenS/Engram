@@ -13,6 +13,11 @@ import {
 import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { rag, ragFeedback } from "../lib/rag";
+import {
+  emptyFilters,
+  RetrievalFilterPicker,
+  type RetrievalFilters,
+} from "./retrieval-filters";
 import { Button } from "./ui/button";
 
 type Evidence = {
@@ -27,6 +32,8 @@ type Evidence = {
 };
 type Reply = {
   state: string;
+  reason?: string;
+  retrieval?: string;
   claims: { evidence_id: number; quote: string }[];
   evidence: Evidence[];
 };
@@ -37,6 +44,8 @@ export function RagAssistant({
   workspaceId: string;
   workspaceName: string;
 }) {
+  const [mode, setMode] = useState<"ask" | "search">("ask");
+  const [filters, setFilters] = useState<RetrievalFilters>(emptyFilters);
   const [draft, setDraft] = useState("");
   const [question, setQuestion] = useState("");
   const [consent, setConsent] = useState(false);
@@ -47,6 +56,7 @@ export function RagAssistant({
   const [copied, setCopied] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const generation = useRef(0);
+  const results = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (evidence) dialog.current?.showModal();
@@ -98,167 +108,259 @@ export function RagAssistant({
       window.removeEventListener("focus", revalidate);
     };
   }, [reply, workspaceId]);
+  async function openEvidence(item: Evidence) {
+    try {
+      const current = await rag("evidence", {
+        workspace_id: workspaceId,
+        references: [
+          {
+            version_id: item.version_id,
+            ordinal: item.ordinal,
+            sha256: item.sha256,
+          },
+        ],
+      });
+      if (current.length !== 1)
+        throw new Error("Evidence no longer accessible.");
+      setEvidence(current[0]);
+    } catch {
+      setReply(null);
+      setEvidence(null);
+      setError(
+        "This evidence is no longer accessible. Ask again using current sources.",
+      );
+    }
+  }
   async function send(event: FormEvent) {
     event.preventDefault();
-    if (!draft.trim() || !consent || busy) return;
+    if (!draft.trim() || (mode === "ask" && !consent) || busy) return;
+    if (
+      filters.created_after &&
+      filters.created_before &&
+      filters.created_after >= filters.created_before
+    ) {
+      setError("Choose an upload end date later than the start date.");
+      return;
+    }
     const current = ++generation.current;
+    const submitted = draft;
     const abort = new AbortController();
     controller.current = abort;
     setBusy(true);
     setError("");
     setReply(null);
     setQuestion(draft);
+    setDraft("");
+    results.current?.scrollTo({ top: 0 });
     setCopied(false);
     try {
       const result = await rag(
-        "ask",
+        mode,
         {
           workspace_id: workspaceId,
           question: draft.trim(),
-          development_data: true,
+          development_data: consent,
+          filters,
         },
         abort.signal,
       );
-      if (current === generation.current) setReply(result);
+      if (current === generation.current) {
+        setReply(result);
+        if (
+          !["answered", "search_results", "insufficient_evidence"].includes(
+            result.state,
+          )
+        )
+          setDraft(submitted);
+      }
     } catch (e) {
-      if (current === generation.current)
+      if (current === generation.current) {
+        setDraft(submitted);
         setError(
           e instanceof Error
             ? e.message
             : "Request failed. Your draft is preserved.",
         );
+      }
     } finally {
       if (current === generation.current) setBusy(false);
     }
   }
   return (
     <div className={`assistant rag-assistant${question ? " has-answer" : ""}`}>
-      {!question ? (
-        <div className="assistant-welcome">
-          <span className="sparkle">
-            <Sparkles size={27} />
-          </span>
-          <p className="eyebrow">INTELLIGENCE THROUGH EXPERIENCE</p>
-          <h1>What will you connect today?</h1>
-          <p className="muted">
-            Ask what your team knows.
-            <br />
-            Search evidence in <strong>{workspaceName}</strong>.
-          </p>
-          <div className="suggestion-grid">
-            <div>
-              <BookOpen size={20} />
-              <h2>Start with your knowledge</h2>
-              <p>
-                Upload a document, then choose Index for AI search in Knowledge.
-              </p>
-              <Link href="/app/knowledge" className="small-link">
-                Open Knowledge →
-              </Link>
-            </div>
-            <div>
-              <ShieldCheck size={20} />
-              <h2>Answers you can inspect</h2>
-              <p>
-                This baseline selects cited source passages. It abstains when
-                support is insufficient.
-              </p>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="rag-response">
-          <div className="rag-question">
-            <span className="eyebrow">YOU ASKED</span>
-            <p>{question}</p>
-          </div>
-          {busy && (
-            <p className="page-loading" role="status">
-              <LoaderCircle size={18} className="loading-icon" />
-              Retrieving and checking evidence…
+      <section
+        className="rag-scroll-region"
+        ref={results}
+        aria-label="Conversation results"
+      >
+        {!question ? (
+          <div className="assistant-welcome">
+            <span className="sparkle">
+              <Sparkles size={27} />
+            </span>
+            <p className="eyebrow">INTELLIGENCE THROUGH EXPERIENCE</p>
+            <h1>What will you connect today?</h1>
+            <p className="muted">
+              Ask what your team knows.
+              <br />
+              Search evidence in <strong>{workspaceName}</strong>.
             </p>
-          )}
-          {reply?.state === "answered" ? (
-            <>
-              <p className="eyebrow">FROM YOUR DOCUMENTS</p>
-              {reply.claims.map((claim) => (
-                <div
-                  className="rag-claim"
-                  key={`${claim.evidence_id}-${claim.quote}`}
+            <div className="suggestion-grid">
+              <div>
+                <BookOpen size={20} />
+                <h2>Start with your knowledge</h2>
+                <p>
+                  Search parsed documents immediately. Choose Index in Knowledge
+                  to enable AI answers.
+                </p>
+                <Link href="/app/knowledge" className="small-link">
+                  Open Knowledge →
+                </Link>
+              </div>
+              <div>
+                <ShieldCheck size={20} />
+                <h2>Answers you can inspect</h2>
+                <p>
+                  Answers select cited source passages. It abstains when support
+                  is insufficient.
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="rag-response">
+            <div className="rag-question">
+              <span className="eyebrow">YOU ASKED</span>
+              <p>{question}</p>
+            </div>
+            {busy && (
+              <p className="page-loading" role="status">
+                <LoaderCircle size={18} className="loading-icon" />
+                Retrieving and checking evidence…
+              </p>
+            )}
+            {reply?.state === "answered" ? (
+              <>
+                <p className="eyebrow">FROM YOUR DOCUMENTS</p>
+                {reply.claims.map((claim) => (
+                  <div
+                    className="rag-claim"
+                    key={`${claim.evidence_id}-${claim.quote}`}
+                  >
+                    <blockquote>{claim.quote}</blockquote>
+                    <button
+                      type="button"
+                      className="citation-reference"
+                      onClick={() =>
+                        void openEvidence(reply.evidence[claim.evidence_id - 1])
+                      }
+                    >
+                      [{claim.evidence_id}]{" "}
+                      {reply.evidence[claim.evidence_id - 1]?.name}
+                    </button>
+                  </div>
+                ))}
+                <p className="fine">
+                  Quoted evidence · AI-selected, not human verified · No
+                  multi-turn memory yet
+                </p>
+                <Button
+                  variant="ghost"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(
+                        reply.claims
+                          .map((c) => `${c.quote} [${c.evidence_id}]`)
+                          .join("\n\n"),
+                      );
+                      setCopied(true);
+                    } catch {
+                      setError("Copy unavailable. Select the text to copy it.");
+                    }
+                  }}
                 >
-                  <blockquote>{claim.quote}</blockquote>
+                  {copied ? <Check size={15} /> : <Copy size={15} />}
+                  {copied ? "Copied" : "Copy answer"}
+                </Button>
+              </>
+            ) : null}
+            {reply?.state === "search_results" && (
+              <>
+                <p className="eyebrow">DOCUMENT MATCHES</p>
+                <p className="fine">
+                  {reply.reason === "keyword_search"
+                    ? "Keyword search · No AI request made"
+                    : reply.reason === "needs_indexing"
+                      ? "Some matching context needs AI indexing. Showing document matches."
+                      : "AI answer unavailable. Authorized document matches are shown below."}
+                </p>
+                {reply.evidence.map((item) => (
                   <button
                     type="button"
-                    className="citation-reference"
-                    onClick={async () => {
-                      const item = reply.evidence[claim.evidence_id - 1];
-                      try {
-                        const current = await rag("evidence", {
-                          workspace_id: workspaceId,
-                          references: [
-                            {
-                              version_id: item.version_id,
-                              ordinal: item.ordinal,
-                              sha256: item.sha256,
-                            },
-                          ],
-                        });
-                        if (current.length !== 1)
-                          throw new Error("Evidence no longer accessible.");
-                        setEvidence(current[0]);
-                      } catch {
-                        setReply(null);
-                        setEvidence(null);
-                        setError(
-                          "This evidence is no longer accessible. Ask again using current sources.",
-                        );
-                      }
-                    }}
+                    className="search-evidence-card"
+                    key={`${item.version_id}-${item.ordinal}`}
+                    onClick={() => void openEvidence(item)}
                   >
-                    [{claim.evidence_id}]{" "}
-                    {reply.evidence[claim.evidence_id - 1]?.name}
+                    <strong>
+                      <BookOpen size={16} />
+                      {item.name}
+                    </strong>
+                    <small>
+                      Version {item.number} · Chunk {item.ordinal + 1}
+                    </small>
+                    <span>
+                      {item.text.slice(0, 360)}
+                      {item.text.length > 360 ? "…" : ""}
+                    </span>
+                    <small>Open source context →</small>
                   </button>
-                </div>
-              ))}
-              <p className="fine">
-                Quoted evidence · AI-selected, not human verified · No
-                multi-turn memory yet
-              </p>
-              <Button
-                variant="ghost"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(
-                      reply.claims
-                        .map((c) => `${c.quote} [${c.evidence_id}]`)
-                        .join("\n\n"),
-                    );
-                    setCopied(true);
-                  } catch {
-                    setError("Copy unavailable. Select the text to copy it.");
-                  }
-                }}
-              >
-                {copied ? <Check size={15} /> : <Copy size={15} />}
-                {copied ? "Copied" : "Copy answer"}
-              </Button>
-            </>
-          ) : (
-            reply && (
+                ))}
+              </>
+            )}
+            {reply && !["answered", "search_results"].includes(reply.state) && (
               <p className="notice" role="status">
                 {ragFeedback[reply.state] ||
                   "The answer is unavailable. No unverified claims are shown."}
               </p>
-            )
-          )}
-          {error && (
-            <p className="notice error" role="alert">
-              {error}
-            </p>
-          )}
-        </div>
-      )}
+            )}
+            {error && (
+              <p className="notice error" role="alert">
+                {error}
+              </p>
+            )}
+          </div>
+        )}
+        {!question && error && (
+          <p className="notice error" role="alert">
+            {error}
+          </p>
+        )}
+      </section>
       <form className="composer rag-composer" onSubmit={send}>
+        <fieldset className="retrieval-mode" aria-label="Answer or search">
+          <button
+            type="button"
+            disabled={busy}
+            aria-pressed={mode === "ask"}
+            onClick={() => setMode("ask")}
+          >
+            Ask assistant
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            aria-pressed={mode === "search"}
+            onClick={() => setMode("search")}
+          >
+            Search documents
+          </button>
+        </fieldset>
+        <RetrievalFilterPicker
+          workspaceId={workspaceId}
+          value={filters}
+          onChange={setFilters}
+          disabled={busy}
+        />
         <textarea
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -278,19 +380,25 @@ export function RagAssistant({
             }
           }}
         />
-        <label className="checkbox-label">
-          <input
-            type="checkbox"
-            checked={consent}
-            onChange={(e) => setConsent(e.target.checked)}
-            disabled={busy}
-          />
-          My question contains only public, licensed or synthetic development
-          data. I approve sending it and accessible evidence to Gemini's free
-          service.
-        </label>
+        {mode === "ask" && (
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              disabled={busy}
+            />
+            My question contains only public, licensed or synthetic development
+            data. I approve sending it and accessible evidence to Gemini's free
+            service.
+          </label>
+        )}
         <div>
-          <span>Authorized documents · Vector search</span>
+          <span>
+            {mode === "ask"
+              ? "Authorized documents · Hybrid search"
+              : "Keyword search · No AI requests"}
+          </span>
           {busy ? (
             <button
               type="button"
@@ -299,6 +407,7 @@ export function RagAssistant({
                 generation.current++;
                 controller.current?.abort();
                 setBusy(false);
+                setDraft(question);
                 setError(
                   "Stopped waiting. A provider request already sent may still finish and count toward quota.",
                 );
@@ -309,8 +418,8 @@ export function RagAssistant({
           ) : (
             <button
               type="submit"
-              disabled={!consent || !draft.trim()}
-              aria-label="Send question"
+              disabled={(mode === "ask" && !consent) || !draft.trim()}
+              aria-label={mode === "ask" ? "Send question" : "Search documents"}
             >
               <ArrowUp size={18} />
             </button>
