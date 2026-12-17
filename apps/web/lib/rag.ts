@@ -30,5 +30,5 @@ export const ragFeedback: Record<string, string> = {
   evidence_changed:
     "Source access or content changed while answering. Ask again using current evidence.",
   insufficient_evidence:
-    "I couldn't find enough supporting evidence in your indexed, accessible documents. Try a more specific question or index a relevant document.",
+    "I couldn't find enough supporting evidence in your accessible documents within this scope. Try a more specific question or clear the filters.",
 };

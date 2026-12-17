@@ -104,3 +104,14 @@ isolated phase03_documents.sql test stub against managed Storage metadata.
 
 Phase 04 adds explicit AI activation, embeddings, vector retrieval and cited single-turn
 answers. See [Phase 04 review and setup](PHASE_04_REVIEW.md). The gateway defaults off; never pass the Gemini key to the web.
+
+
+## Phase 05 and service lifecycle
+
+See [Phase 05 review](PHASE_05_REVIEW.md) for one-time migration, three runtime
+terminals, model-free manual checks and the capped paired comparison. API and
+worker are needed during indexing/live validation; web is needed for browser
+review. All can stop with Ctrl+C between sessions and while the laptop rests.
+Pending durable jobs resume after worker restart/lease recovery. An already-sent
+model request can still count toward quota. Do not delete cloud resources or
+reapply migrations just because local terminals were closed.

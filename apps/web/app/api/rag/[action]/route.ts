@@ -15,7 +15,9 @@ export async function POST(
   if (!config || !sameOrigin(request, config.origin))
     return reply({ error: "Request origin rejected." }, 403);
   const { action } = await context.params;
-  if (!["ask", "index", "status", "evidence", "usage"].includes(action))
+  if (
+    !["ask", "search", "index", "status", "evidence", "usage"].includes(action)
+  )
     return reply({ error: "Unknown action." }, 404);
   if (
     !allowRequest(
@@ -47,7 +49,9 @@ export async function POST(
               ? "Session or source access changed. Sign in and check your workspace."
               : result.status === 429
                 ? "Request limit reached. Please wait."
-                : "The request could not finish. Check the API and Phase 4 database setup.",
+                : result.status === 422
+                  ? "Check the question and upload date range, then try again."
+                  : "The request could not finish. Check the API and Phase 5 database setup.",
         },
         result.status,
       );

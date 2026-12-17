@@ -177,6 +177,9 @@ def test_postgresql_tenant_contract():
             execute_static_contract(
                 connection, (contract.parent / "phase04_rag.sql").read_text(encoding="utf-8")
             )
+            execute_static_contract(
+                connection, (contract.parent / "phase05_hybrid.sql").read_text(encoding="utf-8")
+            )
         finally:
             transaction.rollback()
     engine.dispose()

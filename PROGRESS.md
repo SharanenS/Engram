@@ -1,10 +1,15 @@
 # Engram progress
 
-Latest Phase 02 correction: workspace snapshot ambiguity reproduced as SQLSTATE
-42702 in isolated PostgreSQL/WASM. Exact forward revision 0003_workspace_snapshot
-and expanded happy-path/tenant SQL contract passed locally. User-side migration
-application and refreshed browser review remain pending. No historical migration,
-stored user data, permissions or authentication checks were weakened or removed.
+Current status (18 December 2026): Phases 00-04 are merged; Phase 04 merge
+commit is 1f67572. User accepted the scoped Phase 05 Hybrid RAG checkpoint after
+the completed live comparison and browser observations. Broad UI polish/review
+is deferred; manual staging, hosted CI and merge remain pending. See
+[Phase 05 review](docs/development/PHASE_05_REVIEW.md) and
+[paired comparison findings](evaluation/reports/PHASE_05_COMPARISON_REVIEW.md).
+
+All local services can close between sessions. Keep API/worker running for jobs
+and comparison, and web for browser review. Frozen specification, Phase 04 raw
+reports and dependency locks are unchanged. Earlier pending entries are historical.
 
 ## Authoritative baseline
 
@@ -14,10 +19,8 @@ Preserve approved scope, architecture, UI, budget, security and acceptance crite
 
 ## Repository preparation
 
-Current status: Phases 00–01 are merged with successful Phase 01 PR/main CI.
-Phase 02 is prepared for manual authentication/browser review and hosted checks.
-See docs/development/PHASE_02_REVIEW.md. Entries below
-are chronological; later successful results supersede earlier pending attempts.
+Repository history below is chronological. Current authoritative status is at
+the top of this file; earlier pending statements are retained as historical notes.
 
 - Local Git repository initialized on `main` by the user.
 - Origin configured as `https://github.com/SharanenS/Engram.git`.
@@ -295,3 +298,29 @@ A local regression forces the no-parameters driver path and verifies literal
 percent and modulo handling. Production bound queries, migrations and policies
 are unchanged. Native hosted CI rerun remains required before merge. No AI calls
 or automatic Git writes were made for this fix.
+
+## Phase 05 - Hybrid RAG prepared
+
+- Migration 0007 adds FTS, exact identifiers and live ACL-filtered retrieval.
+- RRF k=60 combines lexical/vector ranks; bounded neighboring context,
+  overlap-aware prompts, hash deduplication and canonical evidence checks.
+- Chat adds document/type/upload-date scope and model-free Search documents.
+  Never-indexed neighbor text cannot be sent for AI generation.
+- Socket-denied backend suite: 125 passed, one native PostgreSQL check skipped;
+  isolated migrations 0002-0007 and Phase 02-05 SQL contracts passed.
+- Existing dependency locks, provider caps and Phase 04 data/results unchanged.
+- Setup and safe resumable paired-comparison scripts prepared; actual hosted
+  outcomes and manual browser review pending. No staging/commit/push performed.
+- Frontend strict types, ten boundary tests and production webpack build passed.
+  Git-visible snapshot secret scan: 193 files, no leaks. Biome has no errors;
+  CSS specificity warnings retained. Normal Next cleanup configuration restored.
+
+- 18 December browser feedback: successful ADR-017 result shown in user workspace.
+  Corrected composer draft clearing/recovery and isolated results scrolling;
+  updated browser recheck pending. No model requests or database changes.
+
+- 18 December acceptance: both saved live reports complete; 15 embedding
+  reservations, zero fixture generation, session cleanup confirmed. Eight positive
+  cases retain MRR/NDCG 1.0; source precision 0.225 -> 0.325 solely from exact-ID
+  narrowing. General semantic/negative-answer quality and full UI review unproven.
+  User accepts scoped functionality; manual Git checkpoint and hosted CI pending.

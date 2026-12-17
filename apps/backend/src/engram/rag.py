@@ -1,17 +1,17 @@
 """Authorized exact-vector retrieval and constrained, quoted evidence answers."""
 
-from typing import Any
+from typing import Any, Literal, Self
 from uuid import UUID
 
 from fastapi import APIRouter, Header, HTTPException, Request
 from llama_index.core.retrievers import BaseRetriever
 from llama_index.core.schema import NodeWithScore, QueryBundle, TextNode
-from pydantic import BaseModel, ConfigDict, Field, StrictBool
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictBool, model_validator
 
 from engram.ai import AIError, GeminiGateway, Rpc, privacy
 from engram.identity import authenticate, provider
 
-router = APIRouter(prefix="/api/v1/rag", tags=["traditional RAG"])
+router = APIRouter(prefix="/api/v1/rag", tags=["retrieval"])
 
 
 class AuthorizedRetriever(BaseRetriever):
@@ -37,12 +37,27 @@ class AuthorizedRetriever(BaseRetriever):
         ]
 
 
+class SearchFilters(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    source_ids: list[UUID] = Field(default_factory=list, max_length=20)
+    kinds: list[Literal["pdf", "docx", "md", "txt"]] = Field(default_factory=list, max_length=4)
+    created_after: AwareDatetime | None = None
+    created_before: AwareDatetime | None = None
+
+    @model_validator(mode="after")
+    def valid_range(self) -> Self:
+        if self.created_after and self.created_before and self.created_after >= self.created_before:
+            raise ValueError("Upload date range must be increasing")
+        return self
+
+
 class RagRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     workspace_id: UUID
     source_id: UUID | None = None
     question: str = Field(default="", max_length=1200)
     development_data: StrictBool = False
+    filters: SearchFilters = Field(default_factory=SearchFilters)
     references: list[dict[str, Any]] = Field(default_factory=list, max_length=8)
 
 
@@ -76,14 +91,24 @@ def answer_question(body: RagRequest, rpc: Rpc, gateway: GeminiGateway) -> dict[
             break
     if not rows:
         return {"state": "insufficient_evidence", "claims": [], "evidence": []}
+    return answer_from_evidence(body.question, rows, rpc, gateway, wid)
+
+
+def answer_from_evidence(
+    question: str, rows: list[dict[str, Any]], rpc: Rpc, gateway: GeminiGateway, wid: str
+) -> dict[str, Any]:
+    scope = {"workspace_id": wid, "purpose": "chat"}
     refs = [reference(row) for row in rows]
     current = rpc("evidence", {"workspace_id": wid, "references": refs})
     expected = {(r["version_id"], r["ordinal"], r["sha256"]) for r in rows}
     if {(r["version_id"], r["ordinal"], r["sha256"]) for r in current} != expected:
         raise AIError("evidence_changed")
     generated = gateway.generate_structured(
-        body.question,
-        [{"evidence_id": i + 1, "text": row["text"]} for i, row in enumerate(rows)],
+        question,
+        [
+            {"evidence_id": i + 1, "text": row.get("prompt_text", row["text"])}
+            for i, row in enumerate(rows)
+        ],
         scope,
     )
     claims = []
@@ -128,7 +153,7 @@ def rag_command(
     request: Request,
     authorization: str | None = Header(default=None),
 ) -> Any:
-    if action not in {"ask", "index", "status", "evidence", "usage"}:
+    if action not in {"ask", "search", "index", "status", "evidence", "usage"}:
         raise HTTPException(404, "Unknown action")
     if not request.app.state.identity_gate.allow():
         raise HTTPException(429, "Too many requests")
@@ -136,8 +161,9 @@ def rag_command(
     token, _user = authenticate(config, authorization)
 
     def rpc(command: str, payload: dict[str, Any]) -> Any:
+        function = "engram_retrieve" if command in {"lexical", "vector", "expand"} else "engram_rag"
         return provider(
-            config, "/rest/v1/rpc/engram_rag", token, {"command": command, "body": payload}
+            config, "/rest/v1/rpc/" + function, token, {"command": command, "body": payload}
         )
 
     def budget(command: str, payload: dict[str, Any]) -> Any:
@@ -146,8 +172,12 @@ def rag_command(
         )
 
     try:
-        if action == "ask":
-            return answer_question(body, rpc, GeminiGateway(config, budget))
+        if action in {"ask", "search"}:
+            from engram.hybrid import answer_hybrid
+
+            return answer_hybrid(
+                body, rpc, GeminiGateway(config, budget), search_only=action == "search"
+            )
         if action == "index" and not (config.ai_enabled and config.ai_free_tier_confirmed):
             return {"state": "disabled"}
         return rpc(action, body.model_dump(mode="json"))

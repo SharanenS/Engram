@@ -1,5 +1,20 @@
 # Changelog
 
+## Phase 05 - scoped functional checkpoint accepted
+
+- Browser review: clear submitted input, restore failed/cancelled drafts and keep
+  the composer anchored while only the results region scrolls.
+
+- Added authorized keyword/exact-ID retrieval, RRF fusion and bounded neighboring
+  context with canonical citations and source-consent guards.
+- Added source/type/upload-date filters and model-free document search in Chat.
+- Added isolated security/ranking tests, setup and safe resumable paired comparison.
+  Hosted comparison completed; user accepted scoped functionality on 18 December
+  2026. Extensive UI review deferred; hosted CI/merge pending. No new dependencies.
+- Paired ten-case comparison: no positive reciprocal-rank regressions; source
+  precision 0.225 -> 0.325 solely from exact-ID narrowing. Quality limits retained.
+- Phase 04 merged at 1f67572; historical pending notes below are superseded.
+
 ## Phase 03 - implementation prepared
 
 - Added private document uploads, versioned source/chunk inspection, visibility,
