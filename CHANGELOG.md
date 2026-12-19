@@ -1,6 +1,17 @@
 # Changelog
 
-## Phase 07 - implementation prepared
+## Phase 08 - scoped functional checkpoint accepted
+
+- Fixed turn scrolling, rename dismissal, feedback acknowledgement, regeneration notices and themed delete confirmation. Saved quota fallbacks now explain why document matches replace an AI answer; added read-only synthetic outcome inspection.
+
+- Reworked assistant welcome/composer, private history drawer and document/options dialogs; removed inherited fixed-width button overlap while retaining explicit consent and first-send private persistence.
+
+- Added private persisted conversations, current-evidence history redaction and bounded contextual follow-ups.
+- Added read-only LangGraph workflows, safe checkpoints/resume, validated streaming, cancellation and fresh-request regeneration.
+- Added private source attachments, separate feedback and explicit reviewed contribution handoff; no automatic sharing.
+- Added offline authorization/workflow/stream tests and a model-free native validation helper; native checks and corrected browser checkpoint accepted; hosted CI/audit remains a merge gate.
+
+## Phase 07 - merged at 8df5885
 
 - Added bounded, currently authorized graph retrieval and evidence resolution with Hybrid ranking/fallback.
 - Added lazy Second Brain 2D/3D exploration, search, source/review/type filters, focus, progressive loading, evidence/chat actions and accessible/performance/motion controls.

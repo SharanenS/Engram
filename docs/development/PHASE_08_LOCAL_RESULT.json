@@ -1,0 +1,38 @@
+{
+  "phase": 8,
+  "scope": "Local offline checks and native functional checks completed; user accepted corrected scoped browser checkpoint",
+  "backend": {
+    "passed": 220,
+    "skipped": 1,
+    "skip_reason": "Native isolated PostgreSQL URL is a hosted CI gate",
+    "network": "socket-denied offline runner"
+  },
+  "frontend_tests_passed": 20,
+  "strict_backend_type_files": 23,
+  "frontend_strict_types": "passed",
+  "backend_lint_and_format": "passed",
+  "frontend_lint": "passed with 31 CSS specificity warnings; no errors",
+  "production_build": "passed",
+  "sql_migrations": "0002 through 0010 passed in embedded PostgreSQL",
+  "sql_role_contracts": "Phase 02 through Phase 08 passed in isolated rollback scopes",
+  "secret_scan": {
+    "git_visible_files": 255,
+    "leaks": 0
+  },
+  "agent_gemini_requests": 0,
+  "native_dependency_install": "User native uv lock/sync passed, 110 resolved packages",
+  "pending": [
+    "Hosted native PostgreSQL, dependency and secret CI checks before merge"
+  ],
+  "limits": "Mock tests and empty-corpus native helper do not establish answer-quality improvement.",
+  "native_migration": "User-run migration 0010 passed",
+  "native_model_free_validation": "Passed; separate evaluation/reports/phase08_live_validation.json",
+  "manual_followup_observation": {
+    "first_ask": "answered",
+    "second_ask": "search_results / quota_paused",
+    "scoped_successful_generation_reservations": 1,
+    "scoped_successful_query_embedding_reservations": 2,
+    "interpretation": "No live follow-up answer-quality conclusion: second generation was paused."
+  },
+  "browser_acceptance": "User confirmed all good on 20 December 2026; live follow-up generation was quota-paused and not quality-validated."
+}

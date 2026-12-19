@@ -130,3 +130,8 @@ Neo4j projection supports explicit routed, direct or https transports with verif
 ## Phase 07
 
 See [Phase 07 review](PHASE_07_REVIEW.md) for migration 0009, opt-in server-side graph-read credentials, the shared-vector paired pilot and Second Brain browser/performance checks. API/worker are needed for native validation; all services can close between sessions. No additional extraction/generation is needed by the comparison.
+
+
+## Phase 08 private conversations
+
+See [PHASE_08_REVIEW.md](PHASE_08_REVIEW.md) for migration 0010, model-free native checks, private history/attachments, safe resume and browser review. Dependencies are already installed; do not repeat successful setup. Keep services stopped until migration, then use run_phase08.py api/web (worker only for document jobs). All services may stop between sessions; sent model requests cannot be assumed cancelled.

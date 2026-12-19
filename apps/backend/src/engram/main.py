@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from engram.conversation import router as conversation_router
 from engram.core.config import Settings
 from engram.graph import router as graph_router
 from engram.identity import RequestGate, close_provider_client
@@ -93,6 +94,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(source_router)
     app.include_router(rag_router)
     app.include_router(graph_router)
+    app.include_router(conversation_router)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(config.cors_origins),
