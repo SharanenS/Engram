@@ -10,7 +10,7 @@
     "lint": "biome check .",
     "format": "biome format --write .",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "postinstall": "node patch-auth-types.mjs"
+    "postinstall": "node patch-auth-types.mjs && node patch-graph-types.mjs"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -28,17 +28,26 @@
     "class-variance-authority": "0.7.1",
     "@radix-ui/react-slot": "1.5.3",
     "@fontsource/inter": "5.3.2",
-    "@fontsource/jetbrains-mono": "5.3.1"
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "three": "0.187.0",
+    "react-force-graph-2d": "1.29.3",
+    "react-force-graph-3d": "1.29.3"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@types/node": "^24",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "@types/three": "0.187.0"
   },
   "engines": {
     "node": "^22.0.0 || ^24.0.0"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "3d-force-graph": "1.80.3",
+    "three-forcegraph": "1.43.7",
+    "three-render-objects": "1.46.0"
+  }
 }

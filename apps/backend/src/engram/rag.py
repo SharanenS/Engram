@@ -56,6 +56,7 @@ class RagRequest(BaseModel):
     workspace_id: UUID
     source_id: UUID | None = None
     question: str = Field(default="", max_length=1200)
+    retrieval: Literal["hybrid", "graph"] = "hybrid"
     development_data: StrictBool = False
     filters: SearchFilters = Field(default_factory=SearchFilters)
     references: list[dict[str, Any]] = Field(default_factory=list, max_length=8)
@@ -175,6 +176,38 @@ def rag_command(
         if action in {"ask", "search"}:
             from engram.hybrid import answer_hybrid
 
+            if body.retrieval == "graph" and action == "ask":
+                from engram.graph_retrieval import GraphContext
+
+                def graph_rpc(command: str, payload: dict[str, Any]) -> Any:
+                    return provider(
+                        config,
+                        "/rest/v1/rpc/engram_explore",
+                        token,
+                        {"command": command, "body": payload},
+                    )
+
+                graph = GraphContext(
+                    config,
+                    graph_rpc,
+                    {
+                        "workspace_id": str(body.workspace_id),
+                        "question": body.question,
+                        "filters": body.filters.model_dump(mode="json", exclude_none=True),
+                    },
+                )
+                result = answer_hybrid(
+                    body, rpc, GeminiGateway(config, budget), enrich=graph.enrich
+                )
+                graph.verify()
+                return {
+                    **result,
+                    "retrieval": "graph_hybrid"
+                    if graph.used
+                    else result.get("retrieval", "hybrid"),
+                    "graph_notice": graph.notice,
+                    "graph_paths": graph.paths,
+                }
             return answer_hybrid(
                 body, rpc, GeminiGateway(config, budget), search_only=action == "search"
             )

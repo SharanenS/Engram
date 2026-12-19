@@ -6,12 +6,10 @@ Engram is a chat-first GraphRAG platform for software development companies. It 
 
 ## Status
 
-Planning baseline approved. Phases 00-05 are merged; Phase 05 merge is 29221f0.
-Phase 06 canonical knowledge graph and controlled hosted projection/rebuild/deletion
-checks passed over HTTPS. Scoped browser checks are confirmed; ready for manual
-Git checkpoint, with hosted CI required before merge. See
-[Phase 06 review](docs/development/PHASE_06_REVIEW.md) for setup, bounded AI use
-and when local services should run or can close.
+Planning baseline approved. Phases 00-06 are merged; Phase 06 merge is 47198b0.
+Phase 07 GraphRAG and Second Brain is prepared for controlled native validation
+and browser/performance review. See [Phase 07 review](docs/development/PHASE_07_REVIEW.md)
+for setup, bounded AI evaluation and service lifecycle.
 
 The fixed planning reference is **Engram_Master_Project_Specification(1).docx**, version 1.0, dated 14 December 2026. Approved decisions must not change without explicit user authorization. Unverified provider limits and technical choices must be validated as required by the specification.
 

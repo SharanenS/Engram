@@ -1,15 +1,15 @@
 # Engram progress
 
-Current status (19 December 2026): Phases 00-05 are merged; Phase 05 merge is
-29221f0. Phase 06 is implemented on feature/phase-06-knowledge-graph, and the
-controlled HTTPS graph pipeline/rebuild/tombstone validation passed. User browser
-extraction/review/deletion checks are confirmed; ready for manual Git checkpoint,
-with hosted CI/dependency audit required before merge. See [Phase 06 review](docs/development/PHASE_06_REVIEW.md).
+Current status (19 December 2026): Phases 00-06 are merged; Phase 06 merge is
+47198b0, confirmed by the user's fast-forward and clean branch creation. Phase 07
+GraphRAG and Second Brain implementation is prepared on feature/phase-07-graphrag-second-brain.
+Native migration 0009 and the paired live retrieval pilot passed. User confirmed corrected browser behavior, stable reading/zoom, 3D/performance controls, workspace navigation and assistant draft handoff. Scoped fixture source cleanup passed, including explorer access invalidation. Ready for manual Git checkpoint; hosted CI/audit remains pending. Asynchronous original storage cleanup and projection tombstones are not claimed complete. The three-case comparison showed equal retrieval quality with additional graph latency; no general quality or rendering-performance claim is made.
+See [Phase 07 review](docs/development/PHASE_07_REVIEW.md).
 
-Keep the worker running briefly to finish outstanding projection/deletion jobs.
-API/web are needed when checking the browser. All three can close with Ctrl+C between sessions. The master
-specification remains unchanged. No automatic Git writes or agent-side provider
-model calls. Earlier pending entries below are superseded by later evidence.
+Services can remain off during local preparation. API/worker are needed during
+native fixture parsing/indexing/projection; web is needed for browser review.
+All can stop between sessions; keep saved fixture state. Master specification
+unchanged. No automatic Git writes or agent-side model calls.
 
 ## Authoritative baseline
 
@@ -383,3 +383,5 @@ or automatic Git writes were made for this fix.
 - User browser screenshots confirm extracted facts and human VERIFIED status; the review projection was queued in the captured instant. User confirms facts disappear on document deletion. Phase 06 scoped functional checkpoint is ready for manual staging, with hosted CI/audit gates before merge.
 
 - Hosted Phase 06 foundation CI failed native extraction reservation because Phase 04 quota/cooldown fixture state leaked into Phase 06. Reproduced with a shared SQL transaction; isolated each contract with rollback-only savepoints without changing production quotas. Ordered SQL contracts now pass in embedded PostgreSQL; 185 local backend tests pass, one native check skipped. Hosted rerun required.
+
+- Phase 07: prepared bounded authorized graph reads, graph/Hybrid context fusion, lazy 2D/3D explorer with evidence/filters/focus/expansion and motion/list controls, forward migration 0009, and a zero-generation three-case shared-vector comparison. Native gates remain pending.

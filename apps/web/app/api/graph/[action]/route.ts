@@ -15,7 +15,11 @@ export async function POST(
   if (!config || !sameOrigin(request, config.origin))
     return reply({ error: "Request origin rejected." }, 403);
   const { action } = await context.params;
-  if (!["list", "status", "extract", "review", "rebuild"].includes(action))
+  if (
+    !["list", "status", "extract", "review", "rebuild", "explore"].includes(
+      action,
+    )
+  )
     return reply({ error: "Unknown action." }, 404);
   if (
     !allowRequest(
@@ -51,7 +55,7 @@ export async function POST(
                 ? "Request limit reached. Please wait."
                 : result.status === 422
                   ? "Check the source, review decision and reason, then try again."
-                  : "The request could not finish. Check the API and Phase 6 database setup.",
+                  : "The request could not finish. Check the API and graph database setup.",
         },
         result.status,
       );

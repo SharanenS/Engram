@@ -126,3 +126,7 @@ normally one generation and no embeddings. API/worker are needed while jobs run;
 all three services can close between sessions. Interactive graph UI is Phase 07.
 
 Neo4j projection supports explicit routed, direct or https transports with verified TLS and no automatic fallback. HTTPS Query API requires the exact database name; keep the original neo4j+s URI and set only ENGRAM_NEO4J_TRANSPORT=https. See the latest Phase 06 recovery section before restarting a blocked fixture.
+
+## Phase 07
+
+See [Phase 07 review](PHASE_07_REVIEW.md) for migration 0009, opt-in server-side graph-read credentials, the shared-vector paired pilot and Second Brain browser/performance checks. API/worker are needed for native validation; all services can close between sessions. No additional extraction/generation is needed by the comparison.

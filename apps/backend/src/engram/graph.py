@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from engram.ai import GENERATE_MODEL, AIError, GeminiGateway, privacy
 from engram.identity import authenticate, provider
+from engram.rag import SearchFilters
 
 EntityKind = Literal[
     "PROJECT",
@@ -139,6 +140,10 @@ class GraphRequest(BaseModel):
     source_id: UUID | None = None
     fact_id: UUID | None = None
     cursor: UUID | None = None
+    focus: UUID | None = None
+    known_fact_ids: list[UUID] = Field(default_factory=list, max_length=200)
+    question: str = Field(default="", max_length=1200)
+    filters: SearchFilters = Field(default_factory=SearchFilters)
     development_data: StrictBool = False
     review: Literal["VERIFIED", "REJECTED", "UNREVIEWED"] | None = None
     reason: str = Field(default="", max_length=500)
@@ -154,12 +159,30 @@ def graph_command(
     request: Request,
     authorization: str | None = Header(default=None),
 ) -> Any:
-    if action not in {"list", "status", "extract", "review", "rebuild"}:
+    if action not in {"list", "status", "extract", "review", "rebuild", "explore"}:
         raise HTTPException(404, "Unknown action")
     if not request.app.state.identity_gate.allow():
         raise HTTPException(429, "Too many requests")
     config = request.app.state.settings
     token, _ = authenticate(config, authorization)
+    if action == "explore":
+        from engram.graph_retrieval import explore
+
+        # Validate the same typed source/time filters used by Hybrid RAG.
+        validated = body.model_dump(mode="json")
+        validated["filters"] = body.filters.model_dump(mode="json", exclude_none=True)
+
+        def graph_rpc(command: str, payload: dict[str, Any]) -> Any:
+            return provider(
+                config, "/rest/v1/rpc/engram_explore", token, {"command": command, "body": payload}
+            )
+
+        try:
+            return explore(config, graph_rpc, validated)
+        except AIError:
+            raise HTTPException(
+                409, "Graph evidence changed; refresh the authorized view"
+            ) from None
     if action == "extract" and not (config.ai_enabled and config.graph_extraction_enabled):
         return {"state": "disabled"}
     return provider(

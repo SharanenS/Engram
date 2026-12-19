@@ -1,6 +1,14 @@
 # Changelog
 
-## Phase 06 - scoped functional checkpoint ready
+## Phase 07 - implementation prepared
+
+- Added bounded, currently authorized graph retrieval and evidence resolution with Hybrid ranking/fallback.
+- Added lazy Second Brain 2D/3D exploration, search, source/review/type filters, focus, progressive loading, evidence/chat actions and accessible/performance/motion controls.
+- Added a resumable bounded shared-vector comparison and separate MANUAL graph performance fixtures; native pilot completed with equal annotated retrieval quality and no generation requests.
+
+- Fixed background permission refresh resetting loaded nodes/details and camera fitting interrupting exploration; preserved node positions and current section on workspace switch. User confirmed corrected browser behavior; scoped fixture deletion/access invalidation passed. Hosted CI/audit remains pending.
+
+## Phase 06 - merged
 
 - Added controlled canonical entities/facts, evidence validation, explicit extraction
   jobs, human review history and conservative shared-generation budget gates.

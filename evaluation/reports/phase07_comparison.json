@@ -1,0 +1,130 @@
+{
+  "run_id": "136d2465f9354e30bdc9324715effd33",
+  "complete": true,
+  "checks": [
+    "Cross-workspace explorer denied",
+    "103 MANUAL evidence-backed facts projected without model extraction",
+    "Exact bounded graph query plan verified before embedding requests",
+    "Live explorer initial page bounded and projected",
+    "Private graph hidden from another member",
+    "Unknown identifier abstains in search",
+    "Unknown identifier abstains in ask",
+    "Quoted graph search remains parameter data",
+    "Paired retrieval case 0 recorded with one reused embedding",
+    "Paired retrieval case 1 recorded with one reused embedding",
+    "Paired retrieval case 2 recorded with one reused embedding",
+    "At least one live authorized multi-hop path observed",
+    "No generation reservation in the fixture workspace",
+    "Deleted fixture evidence inaccessible in explorer"
+  ],
+  "cases": [
+    {
+      "case": 0,
+      "question": "OrionService connections",
+      "expected_quotes": [
+        "OrionService depends on RelayGuard.",
+        "RelayGuard depends on RetryPolicy.",
+        "RetryPolicy mitigates DuplicateCharge."
+      ],
+      "hybrid_quality": {
+        "evidence_recall": 1.0,
+        "context_precision": 1.0
+      },
+      "graph_quality": {
+        "evidence_recall": 1.0,
+        "context_precision": 1.0
+      },
+      "hybrid_target_rank": 3,
+      "graph_target_rank": 3,
+      "hybrid_reciprocal_rank": 0.3333333333333333,
+      "graph_reciprocal_rank": 0.3333333333333333,
+      "graph_notice": "graph_enriched",
+      "graph_paths": 9,
+      "max_hops": 3,
+      "hybrid_ms": 1077.69,
+      "graph_ms": 2361.17
+    },
+    {
+      "case": 1,
+      "question": "RelayGuard incident connections",
+      "expected_quotes": [
+        "RelayGuard depends on RetryPolicy.",
+        "RetryPolicy mitigates DuplicateCharge."
+      ],
+      "hybrid_quality": {
+        "evidence_recall": 1.0,
+        "context_precision": 0.6666666666666666
+      },
+      "graph_quality": {
+        "evidence_recall": 1.0,
+        "context_precision": 0.6666666666666666
+      },
+      "hybrid_target_rank": 3,
+      "graph_target_rank": 3,
+      "hybrid_reciprocal_rank": 0.3333333333333333,
+      "graph_reciprocal_rank": 0.3333333333333333,
+      "graph_notice": "graph_enriched",
+      "graph_paths": 9,
+      "max_hops": 3,
+      "hybrid_ms": 739.92,
+      "graph_ms": 1763.2
+    },
+    {
+      "case": 2,
+      "question": "RetryPolicy mitigation",
+      "expected_quotes": [
+        "RetryPolicy mitigates DuplicateCharge."
+      ],
+      "hybrid_quality": {
+        "evidence_recall": 1.0,
+        "context_precision": 0.3333333333333333
+      },
+      "graph_quality": {
+        "evidence_recall": 1.0,
+        "context_precision": 0.3333333333333333
+      },
+      "hybrid_target_rank": 3,
+      "graph_target_rank": 3,
+      "hybrid_reciprocal_rank": 0.3333333333333333,
+      "graph_reciprocal_rank": 0.3333333333333333,
+      "graph_notice": "graph_enriched",
+      "graph_paths": 9,
+      "max_hops": 3,
+      "hybrid_ms": 739.0,
+      "graph_ms": 1681.25
+    }
+  ],
+  "scope": "Dedicated synthetic MANUAL graph annotations; no extraction-quality claim",
+  "generation_requests": 0,
+  "limitations": "Three known paired retrieval cases, not a general benchmark or answer-quality evaluation. Browser rendering metrics are separate.",
+  "indexing_chunks": 3,
+  "regressions": 0,
+  "rank_definition": "Quote position in selected context, not raw retrieval rank. Regressions count lost annotated evidence recall; context precision is reported separately.",
+  "multi_hop_observed": true,
+  "usage": [
+    {
+      "model": "gemini-embedding-001",
+      "purpose": "chat",
+      "reservations": 3,
+      "reserved_tokens": 6635,
+      "provider_input_tokens": null,
+      "provider_output_tokens": null,
+      "provider_input_reports": 0
+    },
+    {
+      "model": "gemini-embedding-001",
+      "purpose": "index",
+      "reservations": 3,
+      "reserved_tokens": 12186,
+      "provider_input_tokens": null,
+      "provider_output_tokens": null,
+      "provider_input_reports": 0
+    }
+  ],
+  "fixture_retained": false,
+  "expected_evidence_quote": "RetryPolicy mitigates DuplicateCharge.",
+  "query_vectors_cached": 3,
+  "workspace_name": "Engram Phase07 validation 136d2465",
+  "session_cleanup_confirmed": true,
+  "cleanup": "Fixture sources soft-deleted; original storage cleanup and metadata tombstones remain asynchronous. Empty synthetic workspace retained."
+}

@@ -33,6 +33,7 @@ type Evidence = {
 type Reply = {
   state: string;
   reason?: string;
+  graph_notice?: string;
   retrieval?: string;
   claims: { evidence_id: number; quote: string }[];
   evidence: Evidence[];
@@ -48,6 +49,7 @@ export function RagAssistant({
   const [filters, setFilters] = useState<RetrievalFilters>(emptyFilters);
   const [draft, setDraft] = useState("");
   const [question, setQuestion] = useState("");
+  const [useGraph, setUseGraph] = useState(false);
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [reply, setReply] = useState<Reply | null>(null);
@@ -58,6 +60,30 @@ export function RagAssistant({
   const generation = useRef(0);
   const results = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const key = `engram.graph-draft:${workspaceId}`;
+    try {
+      const stored = sessionStorage.getItem(key);
+      if (!stored) return;
+      const value = JSON.parse(stored);
+      if (typeof value.question === "string" && value.question.length <= 1200) {
+        setDraft(value.question);
+        setUseGraph(true);
+        if (
+          Array.isArray(value.source_ids) &&
+          value.source_ids.length <= 20 &&
+          value.source_ids.every(
+            (id: unknown) =>
+              typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id),
+          )
+        )
+          setFilters({ ...emptyFilters, source_ids: value.source_ids });
+      }
+      sessionStorage.removeItem(key);
+    } catch {
+      sessionStorage.removeItem(key);
+    }
+  }, [workspaceId]);
   useEffect(() => {
     if (evidence) dialog.current?.showModal();
     else dialog.current?.close();
@@ -159,6 +185,7 @@ export function RagAssistant({
         {
           workspace_id: workspaceId,
           question: draft.trim(),
+          retrieval: useGraph ? "graph" : "hybrid",
           development_data: consent,
           filters,
         },
@@ -317,6 +344,17 @@ export function RagAssistant({
                 ))}
               </>
             )}
+            {reply?.graph_notice && (
+              <p className="fine" role="status">
+                {reply.graph_notice === "graph_enriched"
+                  ? "Graph connections checked. Answers cite original evidence; unreviewed facts remain unverified."
+                  : reply.graph_notice === "graph_unavailable"
+                    ? "Graph unavailable. Authorized Hybrid retrieval was used."
+                    : reply.graph_notice === "graph_disabled"
+                      ? "Graph retrieval is disabled; Hybrid retrieval was used."
+                      : "No supported graph path found; using document evidence."}
+              </p>
+            )}
             {reply && !["answered", "search_results"].includes(reply.state) && (
               <p className="notice" role="status">
                 {ragFeedback[reply.state] ||
@@ -355,6 +393,17 @@ export function RagAssistant({
             Search documents
           </button>
         </fieldset>
+        {mode === "ask" && (
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={useGraph}
+              disabled={busy}
+              onChange={(event) => setUseGraph(event.target.checked)}
+            />{" "}
+            Include evidence-backed graph connections
+          </label>
+        )}
         <RetrievalFilterPicker
           workspaceId={workspaceId}
           value={filters}
