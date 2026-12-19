@@ -112,3 +112,11 @@ Phase 05 reuses the accepted Phase 04 dependency locks unchanged. Hybrid retriev
 uses PostgreSQL 17 FTS/GIN and existing Python/React libraries; there are no new
 packages or model-space changes. See PHASE_05_REVIEW.md for current check results
 and pending hosted gates.
+
+
+Phase 06 adds Neo4j driver 6.4.1 and its pytz 2026.6 dependency to the app lock
+(92 resolved packages including editable app). No other app versions or frontend
+packages changed. These versions were used by the earlier isolated Neo4j probes;
+actual new canonical projection/live behavior remains a Phase 06 validation gate.
+
+Phase 06 explicit HTTPS transport uses the existing pinned httpx2 2.18.1 and stable Neo4j Query API v2. No added dependency or SDK HTTP preview is used. Native HTTPS reads passed; actual projection/rebuild validation remains pending.

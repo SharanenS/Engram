@@ -115,3 +115,14 @@ review. All can stop with Ctrl+C between sessions and while the laptop rests.
 Pending durable jobs resume after worker restart/lease recovery. An already-sent
 model request can still count toward quota. Do not delete cloud resources or
 reapply migrations just because local terminals were closed.
+
+
+## Phase 06
+
+See [Phase 06 review](PHASE_06_REVIEW.md) for forward migration 0008, explicit
+Aura constraints and worker-only Neo4j configuration. Extraction and projection
+default off and require separate runtime flags. The controlled live fixture is
+normally one generation and no embeddings. API/worker are needed while jobs run;
+all three services can close between sessions. Interactive graph UI is Phase 07.
+
+Neo4j projection supports explicit routed, direct or https transports with verified TLS and no automatic fallback. HTTPS Query API requires the exact database name; keep the original neo4j+s URI and set only ENGRAM_NEO4J_TRANSPORT=https. See the latest Phase 06 recovery section before restarting a blocked fixture.

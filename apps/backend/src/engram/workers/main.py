@@ -7,6 +7,7 @@ from threading import Event
 from engram.core.config import Settings
 from engram.identity import close_provider_client
 from engram.workers.embedding import EmbeddingWorker
+from engram.workers.graph import GraphWorker
 from engram.workers.ingestion import IngestionWorker
 
 
@@ -30,6 +31,7 @@ def main() -> None:
 
     for name in (signal.SIGINT, signal.SIGTERM):
         signal.signal(name, stop)
+    graph: GraphWorker | None = None
     try:
         worker = IngestionWorker(config)
         if args.retry_cleanup:
@@ -39,6 +41,7 @@ def main() -> None:
             print("Failed cleanup requeued; no object access before a new lease.")
             return
         embeddings = EmbeddingWorker(worker)
+        graph = GraphWorker(worker)
         delay = 5
         failures = 0
         print("Worker started. AI is off unless explicitly enabled; one job at a time.", flush=True)
@@ -47,6 +50,8 @@ def main() -> None:
                 worked = worker.once()
                 if not worked:
                     worked = embeddings.once()
+                if not worked:
+                    worked = graph.once()
                 failures = 0
                 delay = 1 if worked else min(60, max(15, delay * 2))
             except Exception:
@@ -66,7 +71,11 @@ def main() -> None:
         )
         raise SystemExit(1) from None
     finally:
-        close_provider_client()
+        try:
+            if graph is not None:
+                graph.close()
+        finally:
+            close_provider_client()
 
 
 if __name__ == "__main__":

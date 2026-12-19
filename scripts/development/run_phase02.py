@@ -23,9 +23,9 @@ def main():
             ("ENGRAM_SMTP_HOST", "ENGRAM_SMTP_PORT", "ENGRAM_SMTP_USERNAME",
              "ENGRAM_SMTP_PASSWORD", "ENGRAM_SMTP_FROM") if args.service == "api" else ())
         if args.service in ("api", "worker"):
-            allowed += ("GEMINI_API_KEY", "ENGRAM_AI_ENABLED", "ENGRAM_AI_FREE_TIER_CONFIRMED")
+            allowed += ("GEMINI_API_KEY", "ENGRAM_AI_ENABLED", "ENGRAM_AI_FREE_TIER_CONFIRMED", "ENGRAM_GRAPH_EXTRACTION_ENABLED")
         if args.service == "worker":
-            allowed += ("ENGRAM_WORKER_EMAIL", "ENGRAM_WORKER_PASSWORD")
+            allowed += ("ENGRAM_WORKER_EMAIL", "ENGRAM_WORKER_PASSWORD", "NEO4J_URI", "NEO4J_USERNAME", "NEO4J_PASSWORD", "ENGRAM_NEO4J_DATABASE", "ENGRAM_NEO4J_TRANSPORT", "ENGRAM_GRAPH_PROJECTION_ENABLED")
         if separator and key.strip() in allowed:
             value = value.strip()
             if len(value)>=2 and value[0] in ("\"", "'") and value[-1]==value[0]:
@@ -34,7 +34,8 @@ def main():
     environment = {key: value for key, value in os.environ.items()
                    if not key.startswith(("SUPABASE_", "GEMINI_", "NEO4J_", "ENGRAM_MIGRATION_"))
                    and (args.service == "api" or not key.startswith("ENGRAM_SMTP_"))
-                   and (args.service == "worker" or not key.startswith("ENGRAM_WORKER_"))}
+                   and (args.service == "worker" or not key.startswith(("ENGRAM_WORKER_", "ENGRAM_NEO4J_")))
+                   and (args.service == "worker" or key != "ENGRAM_GRAPH_PROJECTION_ENABLED")}
     # Keep unrelated shell tracing hooks/credentials out of application processes.
     for key in list(environment):
         if key.startswith(("OTEL_", "LANGSMITH_", "LANGCHAIN_")) or key in ("PYTHONPATH", "PYTHONSTARTUP"):
@@ -46,7 +47,7 @@ def main():
                         "ENGRAM_WEB_ORIGIN": f"http://localhost:{args.web_port}",
                         "ENGRAM_API_ORIGIN": f"http://127.0.0.1:{args.api_port}"})
     if args.service in ("api", "worker"):
-        environment.update({key: value for key, value in values.items() if key.startswith("ENGRAM_AI_")})
+        environment.update({key: value for key, value in values.items() if key.startswith("ENGRAM_AI_") or key == "ENGRAM_GRAPH_EXTRACTION_ENABLED"})
         environment["ENGRAM_GEMINI_API_KEY"] = values.get("GEMINI_API_KEY", "")
     else:
         for key in ("ENGRAM_GEMINI_API_KEY", "ENGRAM_AI_ENABLED", "ENGRAM_AI_FREE_TIER_CONFIRMED"):
@@ -54,7 +55,10 @@ def main():
     if args.service == "api":
         environment.update({key: value for key, value in values.items() if key.startswith("ENGRAM_SMTP_")})
     if args.service == "worker":
-        environment.update({key:value for key,value in values.items() if key.startswith("ENGRAM_WORKER_")})
+        environment.update({key:value for key,value in values.items() if key.startswith(("ENGRAM_WORKER_", "ENGRAM_NEO4J_", "ENGRAM_GRAPH_PROJECTION_"))})
+        for field in ("URI", "USERNAME", "PASSWORD"):
+            if "NEO4J_" + field in values:
+                environment["ENGRAM_NEO4J_" + field] = values["NEO4J_" + field]
     bypass = environment.get("NO_PROXY", environment.get("no_proxy", ""))
     environment["NO_PROXY"] = environment["no_proxy"] = bypass + ",localhost,127.0.0.1"
     if args.service == "api":

@@ -1759,3 +1759,26 @@ details[open] > .workspace-switch {
     grid-template-columns: 1fr;
   }
 }
+
+.graph-fact {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.graph-fact blockquote {
+  margin: 18px 0;
+  border-left: 2px solid var(--accent);
+  padding-left: 16px;
+  white-space: pre-wrap;
+}
+.graph-review {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(180px, 2fr) auto;
+  gap: 12px;
+  align-items: end;
+  margin-top: 16px;
+}
+@media (max-width: 700px) {
+  .graph-review {
+    grid-template-columns: 1fr;
+  }
+}

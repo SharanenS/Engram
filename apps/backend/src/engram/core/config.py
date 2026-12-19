@@ -21,12 +21,29 @@ class Settings(BaseModel):
     smtp_username: str = ""
     smtp_password: SecretStr = SecretStr("")
     smtp_from: str = ""
+    graph_extraction_enabled: bool = False
+    graph_projection_enabled: bool = False
+    neo4j_uri: str = ""
+    neo4j_username: str = ""
+    neo4j_password: SecretStr = SecretStr("")
+    neo4j_database: str = ""
+    neo4j_transport: Literal["routed", "direct", "https"] = "routed"
     ai_enabled: bool = False
     ai_free_tier_confirmed: bool = False
     gemini_api_key: SecretStr = SecretStr("")
     worker_email: str = ""
     worker_password: SecretStr = SecretStr("")
     cors_origins: tuple[str, ...] = ("http://localhost:3000", "http://127.0.0.1:3000")
+
+    @model_validator(mode="after")
+    def projection_credentials(self) -> Self:
+        if self.neo4j_transport == "https" and not self.neo4j_database:
+            raise ValueError("HTTPS graph transport requires an explicit database")
+        if self.graph_projection_enabled and not (
+            self.neo4j_uri and self.neo4j_username and self.neo4j_password.get_secret_value()
+        ):
+            raise ValueError("Configure worker-only Aura credentials before enabling projection")
+        return self
 
     @field_validator("smtp_port")
     @classmethod
@@ -128,6 +145,13 @@ class Settings(BaseModel):
             "smtp_username",
             "smtp_password",
             "smtp_from",
+            "graph_extraction_enabled",
+            "graph_projection_enabled",
+            "neo4j_uri",
+            "neo4j_username",
+            "neo4j_password",
+            "neo4j_database",
+            "neo4j_transport",
             "ai_enabled",
             "ai_free_tier_confirmed",
             "gemini_api_key",
