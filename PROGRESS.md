@@ -1,15 +1,14 @@
 # Engram progress
 
-Current status (19 December 2026): Phases 00-06 are merged; Phase 06 merge is
-47198b0, confirmed by the user's fast-forward and clean branch creation. Phase 07
-GraphRAG and Second Brain implementation is prepared on feature/phase-07-graphrag-second-brain.
-Native migration 0009 and the paired live retrieval pilot passed. User confirmed corrected browser behavior, stable reading/zoom, 3D/performance controls, workspace navigation and assistant draft handoff. Scoped fixture source cleanup passed, including explorer access invalidation. Ready for manual Git checkpoint; hosted CI/audit remains pending. Asynchronous original storage cleanup and projection tombstones are not claimed complete. The three-case comparison showed equal retrieval quality with additional graph latency; no general quality or rendering-performance claim is made.
-See [Phase 07 review](docs/development/PHASE_07_REVIEW.md).
+Current status: Phases 00–07 are merged. Phase 07 merge 8df5885 was confirmed
+by the user's fast-forward and clean feature/phase-08-agentic-rag branch creation.
+Phase 08 adds private conversational intelligence. Native migration 0010 and the model-free API/history/SSE check passed; the corrected scoped browser checkpoint was accepted on 20 December 2026. Ready for manual Git checkpoint; hosted CI/audit remains a merge gate. See [Phase 08 review](docs/development/PHASE_08_REVIEW.md).
 
-Services can remain off during local preparation. API/worker are needed during
-native fixture parsing/indexing/projection; web is needed for browser review.
-All can stop between sessions; keep saved fixture state. Master specification
-unchanged. No automatic Git writes or agent-side model calls.
+LangGraph 1.3.3 is installed by the user's native locked uv workflow (110 resolved
+packages). No agent-side Gemini requests or automatic Git writes. Services remain
+stopped until migration/setup. API/web are needed for conversation review; worker
+only for document processing or cleanup. All can stop between sessions; uncertain
+provider stages do not automatically replay. Master specification unchanged.
 
 ## Authoritative baseline
 
@@ -385,3 +384,27 @@ or automatic Git writes were made for this fix.
 - Hosted Phase 06 foundation CI failed native extraction reservation because Phase 04 quota/cooldown fixture state leaked into Phase 06. Reproduced with a shared SQL transaction; isolated each contract with rollback-only savepoints without changing production quotas. Ordered SQL contracts now pass in embedded PostgreSQL; 185 local backend tests pass, one native check skipped. Hosted rerun required.
 
 - Phase 07: prepared bounded authorized graph reads, graph/Hybrid context fusion, lazy 2D/3D explorer with evidence/filters/focus/expansion and motion/list controls, forward migration 0009, and a zero-generation three-case shared-vector comparison. Native gates remain pending.
+
+
+## Phase 08 implementation checkpoint
+
+- Prepared migration 0010 for private per-user/workspace conversations, identifier-only
+  checkpoints and feedback. Direct raw-history grants are denied; historical source
+  evidence is resolved/redacted inside the authenticated SQL function.
+- Added bounded LangGraph retrieval/evaluation/refinement/validation, contextual
+  follow-ups, optional 3–5 subquestion planning and at most one answer-generation call.
+- Added validated SSE progress/results, duplicate admission, cancellation, safe
+  resume, explicit regeneration, private attachments via Knowledge and reviewed
+  manual contribution. No automatic organizational memory publishing.
+- Native model-free validation and browser acceptance remain pending. Release 1 is
+  a review gate, not an automatic deployment or claim of improved answer quality.
+
+- Final local Phase 08 checks: 220 backend tests passed, one native PostgreSQL skip; 17 frontend tests passed; strict types, lint and production build passed. Embedded PostgreSQL migrations/contracts passed; secret scan found no leaks. Native migration/runtime/browser checks remain pending. No live model calls by the agent.
+
+- User native Phase 08 migration and model-free runtime check passed, including private-history isolation, duplicate admission, SSE, persistence, feedback and scoped cleanup. Dedicated workspace had zero AI reservations. Browser review remains pending.
+
+- User-requested assistant UI revision: centered welcome/input, private history drawer, compact isolated composer, attachment/filter dialog and collapsed advanced options. Explicit consent remains unchecked. Frontend tests/types and static initial rendering passed; revised visual acceptance pending. No further model requests or schema changes.
+
+- Post-review turn controls repaired: rename dismissal, newest-turn scrolling, visible feedback acknowledgement, neutral regeneration draft and themed delete confirmation. User read-only diagnostic confirmed the second ask was quota_paused, not an observed context-resolution failure. New fallback notices distinguish document matches from AI answers; no additional model request or quota increase. Frontend regression suite: 20 passed; updated browser acceptance pending.
+
+- User accepted the corrected Phase 08 functional/browser checkpoint on 20 December 2026. Ready for manual staging/commit/push and PR, with hosted CI/audit required before merge. The quota-paused live follow-up remains an explicit evaluation limitation; no further AI request is claimed.

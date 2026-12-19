@@ -3,16 +3,29 @@ import {
   ArrowUp,
   BookOpen,
   Check,
+  ChevronDown,
   Copy,
+  Info,
   LoaderCircle,
-  ShieldCheck,
+  LockKeyhole,
+  Paperclip,
+  SlidersHorizontal,
   Sparkles,
   Square,
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { type FormEvent, useEffect, useRef, useState } from "react";
-import { rag, ragFeedback } from "../lib/rag";
+import {
+  type FormEvent,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { chat, chatTurn, conversationEndKey, stages } from "../lib/chat";
+import { rag, ragFeedback, searchResultNotice } from "../lib/rag";
+import { ConversationHistory, type SavedTurn } from "./conversation-assistant";
 import {
   emptyFilters,
   RetrievalFilterPicker,
@@ -20,7 +33,7 @@ import {
 } from "./retrieval-filters";
 import { Button } from "./ui/button";
 
-type Evidence = {
+export type Evidence = {
   version_id: string;
   ordinal: number;
   sha256: string;
@@ -30,21 +43,50 @@ type Evidence = {
   text: string;
   location: Record<string, string | number>;
 };
-type Reply = {
+export type Reply = {
   state: string;
   reason?: string;
   graph_notice?: string;
   retrieval?: string;
+  workflow?: { subquestions: number; unsupported_subquestions: number };
   claims: { evidence_id: number; quote: string }[];
   evidence: Evidence[];
 };
 export function RagAssistant({
   workspaceId,
   workspaceName,
+  conversationId,
+  savedTurns = [],
+  onBusy,
+  onSaved,
+  onAttach,
+  blocked = false,
+  historyActions,
+  onInvalidate,
+  onEnsureConversation,
 }: {
   workspaceId: string;
   workspaceName: string;
+  conversationId?: string;
+  savedTurns?: SavedTurn[];
+  onBusy?: (busy: boolean) => void;
+  onSaved?: () => void;
+  onAttach?: (sourceIds: string[]) => Promise<void>;
+  blocked?: boolean;
+  historyActions?: (turn: SavedTurn) => ReactNode;
+  onInvalidate?: () => void;
+  onEnsureConversation?: () => Promise<string>;
 }) {
+  const contextDialog = useRef<HTMLDialogElement>(null);
+  const [contextVisited, setContextVisited] = useState(false);
+  const activeConversation = useRef(conversationId);
+  const savedCallback = useRef(onSaved);
+  useEffect(() => {
+    savedCallback.current = onSaved;
+  }, [onSaved]);
+  const [complex, setComplex] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [currentTurn, setCurrentTurn] = useState("");
   const [mode, setMode] = useState<"ask" | "search">("ask");
   const [filters, setFilters] = useState<RetrievalFilters>(emptyFilters);
   const [draft, setDraft] = useState("");
@@ -54,12 +96,31 @@ export function RagAssistant({
   const [busy, setBusy] = useState(false);
   const [reply, setReply] = useState<Reply | null>(null);
   const [error, setError] = useState("");
+  const [draftNotice, setDraftNotice] = useState("");
+  const input = useRef<HTMLTextAreaElement>(null);
   const [evidence, setEvidence] = useState<Evidence | null>(null);
   const [copied, setCopied] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const generation = useRef(0);
   const results = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const endKey = conversationEndKey(
+    savedTurns,
+    currentTurn,
+    Boolean(question),
+    reply?.state,
+    busy,
+  );
+  const previousEndKey = useRef("");
+  useLayoutEffect(() => {
+    if (previousEndKey.current === endKey) return;
+    previousEndKey.current = endKey;
+    const pane = results.current;
+    if (pane) pane.scrollTop = pane.scrollHeight;
+  }, [endKey]);
+  useEffect(() => {
+    onBusy?.(busy);
+  }, [busy, onBusy]);
   useEffect(() => {
     const key = `engram.graph-draft:${workspaceId}`;
     try {
@@ -84,6 +145,43 @@ export function RagAssistant({
       sessionStorage.removeItem(key);
     }
   }, [workspaceId]);
+  useEffect(() => {
+    if (
+      !busy &&
+      currentTurn &&
+      savedTurns.some((turn) => turn.id === currentTurn)
+    ) {
+      if (
+        reply &&
+        !["answered", "search_results", "insufficient_evidence"].includes(
+          reply.state,
+        )
+      )
+        setError(
+          ragFeedback[reply.state] ||
+            "The workflow stopped. Review saved run status before retrying.",
+        );
+      setQuestion("");
+      setReply(null);
+      setCurrentTurn("");
+    }
+  }, [busy, currentTurn, savedTurns, reply]);
+  useEffect(() => {
+    if (!conversationId || !evidence) return;
+    const same = (row: Evidence) =>
+      row.version_id === evidence.version_id &&
+      row.ordinal === evidence.ordinal &&
+      row.sha256 === evidence.sha256;
+    if (
+      !savedTurns.some((turn) => turn.result?.evidence.some(same)) &&
+      !reply?.evidence.some(same)
+    ) {
+      setEvidence(null);
+      setError(
+        "The source evidence is no longer available in current history.",
+      );
+    }
+  }, [savedTurns, evidence, conversationId, reply]);
   useEffect(() => {
     if (evidence) dialog.current?.showModal();
     else dialog.current?.close();
@@ -150,6 +248,7 @@ export function RagAssistant({
         throw new Error("Evidence no longer accessible.");
       setEvidence(current[0]);
     } catch {
+      onInvalidate?.();
       setReply(null);
       setEvidence(null);
       setError(
@@ -159,7 +258,8 @@ export function RagAssistant({
   }
   async function send(event: FormEvent) {
     event.preventDefault();
-    if (!draft.trim() || (mode === "ask" && !consent) || busy) return;
+    if (!draft.trim() || (mode === "ask" && !consent) || busy || blocked)
+      return;
     if (
       filters.created_after &&
       filters.created_before &&
@@ -168,6 +268,20 @@ export function RagAssistant({
       setError("Choose an upload end date later than the start date.");
       return;
     }
+    if (
+      mode === "ask" &&
+      complex &&
+      (draft.split(/[;\n]+|\?\s+/).filter((part) => part.trim()).length < 3 ||
+        draft.split(/[;\n]+|\?\s+/).filter((part) => part.trim()).length > 5)
+    ) {
+      setError(
+        "For complex retrieval, enter 3–5 subquestions separated by semicolons. Otherwise turn this option off.",
+      );
+      return;
+    }
+    const turnId = crypto.randomUUID();
+    setCurrentTurn(turnId);
+    setProgress("Checking conversation access…");
     const current = ++generation.current;
     const submitted = draft;
     const abort = new AbortController();
@@ -177,20 +291,39 @@ export function RagAssistant({
     setReply(null);
     setQuestion(draft);
     setDraft("");
-    results.current?.scrollTo({ top: 0 });
+    setDraftNotice("");
     setCopied(false);
     try {
-      const result = await rag(
+      const cid = conversationId || (await onEnsureConversation?.());
+      if (current !== generation.current) return;
+      activeConversation.current = cid;
+      const payload = {
+        workspace_id: workspaceId,
+        conversation_id: cid,
+        turn_id: turnId,
+        question: submitted.trim(),
+        retrieval: useGraph ? "graph" : "hybrid",
+        development_data: consent,
+        filters,
         mode,
-        {
-          workspace_id: workspaceId,
-          question: draft.trim(),
-          retrieval: useGraph ? "graph" : "hybrid",
-          development_data: consent,
-          filters,
-        },
-        abort.signal,
-      );
+        complex: mode === "ask" && complex,
+      };
+      const result = cid
+        ? ((await chatTurn(payload, abort.signal, (stage) => {
+            if (current === generation.current)
+              setProgress(stages[stage] || "Workflow progressing…");
+          })) as Reply)
+        : await rag(
+            mode,
+            {
+              workspace_id: workspaceId,
+              question: submitted.trim(),
+              retrieval: useGraph ? "graph" : "hybrid",
+              development_data: consent,
+              filters,
+            },
+            abort.signal,
+          );
       if (current === generation.current) {
         setReply(result);
         if (
@@ -210,51 +343,67 @@ export function RagAssistant({
         );
       }
     } finally {
-      if (current === generation.current) setBusy(false);
+      if (current === generation.current) {
+        setBusy(false);
+        savedCallback.current?.();
+      }
     }
   }
   return (
-    <div className={`assistant rag-assistant${question ? " has-answer" : ""}`}>
+    <div
+      className={`assistant rag-assistant${question || savedTurns.length ? " has-answer" : ""}`}
+    >
       <section
         className="rag-scroll-region"
         ref={results}
         aria-label="Conversation results"
       >
-        {!question ? (
-          <div className="assistant-welcome">
-            <span className="sparkle">
-              <Sparkles size={27} />
+        <ConversationHistory
+          turns={savedTurns}
+          currentTurn={currentTurn}
+          workspaceId={workspaceId}
+          conversationId={conversationId || ""}
+          onEvidence={(item) => void openEvidence(item)}
+          onFeedback={() => onSaved?.()}
+          actions={historyActions}
+          onInvalidate={onInvalidate}
+          onRegenerate={(question) => {
+            setDraft(question);
+            setMode("ask");
+            setError("");
+            setDraftNotice(
+              "Draft ready. Review it, then send to regenerate with current evidence.",
+            );
+            input.current?.focus();
+          }}
+        />
+        {!question && !savedTurns.length ? (
+          <div className="assistant-welcome chat-welcome">
+            <span className="chat-welcome-mark">
+              <Sparkles size={25} strokeWidth={1.5} />
             </span>
-            <p className="eyebrow">INTELLIGENCE THROUGH EXPERIENCE</p>
-            <h1>What will you connect today?</h1>
-            <p className="muted">
-              Ask what your team knows.
-              <br />
-              Search evidence in <strong>{workspaceName}</strong>.
+            <h1>What would you like to know?</h1>
+            <p>
+              Connect the dots in <strong>{workspaceName}</strong>.
             </p>
-            <div className="suggestion-grid">
-              <div>
-                <BookOpen size={20} />
-                <h2>Start with your knowledge</h2>
-                <p>
-                  Search parsed documents immediately. Choose Index in Knowledge
-                  to enable AI answers.
-                </p>
-                <Link href="/app/knowledge" className="small-link">
-                  Open Knowledge →
-                </Link>
-              </div>
-              <div>
-                <ShieldCheck size={20} />
-                <h2>Answers you can inspect</h2>
-                <p>
-                  Answers select cited source passages. It abstains when support
-                  is insufficient.
-                </p>
-              </div>
+            <div className="chat-starters">
+              {[
+                "Summarize a decision",
+                "Trace a dependency",
+                "Find a past incident",
+              ].map((idea) => (
+                <button
+                  type="button"
+                  key={idea}
+                  disabled={busy}
+                  onClick={() => setDraft(idea)}
+                >
+                  {idea}
+                </button>
+              ))}
             </div>
           </div>
-        ) : (
+        ) : question ? (
           <div className="rag-response">
             <div className="rag-question">
               <span className="eyebrow">YOU ASKED</span>
@@ -263,7 +412,9 @@ export function RagAssistant({
             {busy && (
               <p className="page-loading" role="status">
                 <LoaderCircle size={18} className="loading-icon" />
-                Retrieving and checking evidence…
+                {conversationId
+                  ? progress
+                  : "Retrieving and checking evidence…"}
               </p>
             )}
             {reply?.state === "answered" ? (
@@ -288,8 +439,8 @@ export function RagAssistant({
                   </div>
                 ))}
                 <p className="fine">
-                  Quoted evidence · AI-selected, not human verified · No
-                  multi-turn memory yet
+                  Quoted evidence · AI-selected, not human verified · Private
+                  conversation context
                 </p>
                 <Button
                   variant="ghost"
@@ -314,13 +465,7 @@ export function RagAssistant({
             {reply?.state === "search_results" && (
               <>
                 <p className="eyebrow">DOCUMENT MATCHES</p>
-                <p className="fine">
-                  {reply.reason === "keyword_search"
-                    ? "Keyword search · No AI request made"
-                    : reply.reason === "needs_indexing"
-                      ? "Some matching context needs AI indexing. Showing document matches."
-                      : "AI answer unavailable. Authorized document matches are shown below."}
-                </p>
+                <p className="fine">{searchResultNotice(reply.reason)}</p>
                 {reply.evidence.map((item) => (
                   <button
                     type="button"
@@ -344,6 +489,13 @@ export function RagAssistant({
                 ))}
               </>
             )}
+            {Boolean(reply?.workflow?.unsupported_subquestions) &&
+              reply?.state === "answered" && (
+                <p className="notice">
+                  Some subquestions lacked evidence. Only supported source
+                  quotes are shown.
+                </p>
+              )}
             {reply?.graph_notice && (
               <p className="fine" role="status">
                 {reply.graph_notice === "graph_enriched"
@@ -367,57 +519,32 @@ export function RagAssistant({
               </p>
             )}
           </div>
-        )}
+        ) : null}
         {!question && error && (
           <p className="notice error" role="alert">
             {error}
           </p>
         )}
       </section>
-      <form className="composer rag-composer" onSubmit={send}>
-        <fieldset className="retrieval-mode" aria-label="Answer or search">
-          <button
-            type="button"
-            disabled={busy}
-            aria-pressed={mode === "ask"}
-            onClick={() => setMode("ask")}
-          >
-            Ask assistant
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            aria-pressed={mode === "search"}
-            onClick={() => setMode("search")}
-          >
-            Search documents
-          </button>
-        </fieldset>
-        {mode === "ask" && (
-          <label className="checkbox-label">
-            <input
-              type="checkbox"
-              checked={useGraph}
-              disabled={busy}
-              onChange={(event) => setUseGraph(event.target.checked)}
-            />{" "}
-            Include evidence-backed graph connections
-          </label>
-        )}
-        <RetrievalFilterPicker
-          workspaceId={workspaceId}
-          value={filters}
-          onChange={setFilters}
-          disabled={busy}
-        />
+      {draftNotice && (
+        <p className="chat-draft-status" role="status">
+          {draftNotice}
+        </p>
+      )}
+      <form className="assistant-composer" onSubmit={send} aria-busy={busy}>
         <textarea
+          ref={input}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           maxLength={1200}
-          placeholder="Ask your workspace…"
+          placeholder={
+            mode === "ask"
+              ? "Ask anything about your workspace…"
+              : "Search your documents…"
+          }
           aria-label="Ask your workspace"
           rows={2}
-          disabled={busy}
+          disabled={busy || blocked}
           onKeyDown={(e) => {
             if (
               e.key === "Enter" &&
@@ -429,56 +556,219 @@ export function RagAssistant({
             }
           }}
         />
-        {mode === "ask" && (
-          <label className="checkbox-label">
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
+        <div className="assistant-composer-toolbar">
+          <div className="composer-tools">
+            <button
+              type="button"
+              className="composer-tool composer-attachment"
               disabled={busy}
-            />
-            My question contains only public, licensed or synthetic development
-            data. I approve sending it and accessible evidence to Gemini's free
-            service.
-          </label>
-        )}
-        <div>
-          <span>
-            {mode === "ask"
-              ? "Authorized documents · Hybrid search"
-              : "Keyword search · No AI requests"}
-          </span>
+              aria-label="Add documents and filters"
+              title="Documents and filters"
+              onClick={() => {
+                setContextVisited(true);
+                contextDialog.current?.showModal();
+              }}
+            >
+              <Paperclip size={18} />
+              {filters.source_ids.length > 0 && (
+                <span className="composer-count">
+                  {filters.source_ids.length}
+                </span>
+              )}
+            </button>
+            <label className="composer-mode">
+              <span className="sr-only">Answer or search</span>
+              <select
+                value={mode}
+                disabled={busy}
+                onChange={(e) => setMode(e.target.value as "ask" | "search")}
+              >
+                <option value="ask">Ask assistant</option>
+                <option value="search">Search documents</option>
+              </select>
+              <ChevronDown size={13} />
+            </label>
+            <details
+              className="composer-options"
+              onKeyDown={(e) => {
+                if (e.key === "Escape") e.currentTarget.open = false;
+              }}
+            >
+              <summary className="composer-tool" aria-label="Retrieval options">
+                <SlidersHorizontal size={16} />
+                <span>Options</span>
+                {(useGraph || complex) && (
+                  <span className="composer-option-dot" />
+                )}
+              </summary>
+              <div className="composer-options-panel">
+                <h3>Retrieval options</h3>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={useGraph}
+                    disabled={busy || mode !== "ask"}
+                    onChange={(e) => setUseGraph(e.target.checked)}
+                  />
+                  <span>
+                    Graph connections
+                    <small>Include evidence-backed relationships.</small>
+                  </span>
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={complex}
+                    disabled={busy || mode !== "ask"}
+                    onChange={(e) => setComplex(e.target.checked)}
+                  />
+                  <span>
+                    Multi-part question
+                    <small>
+                      Use 3–5 subquestions separated by semicolons. Up to five
+                      query embeddings and one answer call.
+                    </small>
+                  </span>
+                </label>
+                {mode === "search" && (
+                  <p className="fine">
+                    Document search uses keywords without AI.
+                  </p>
+                )}
+              </div>
+            </details>
+          </div>
           {busy ? (
             <button
               type="button"
+              className="composer-send"
               aria-label="Stop waiting for answer"
               onClick={() => {
                 generation.current++;
                 controller.current?.abort();
                 setBusy(false);
+                const cid = activeConversation.current;
+                if (cid && currentTurn)
+                  void chat("cancel", {
+                    workspace_id: workspaceId,
+                    conversation_id: cid,
+                    turn_id: currentTurn,
+                  })
+                    .catch(() => {})
+                    .finally(() => savedCallback.current?.());
                 setDraft(question);
                 setError(
-                  "Stopped waiting. A provider request already sent may still finish and count toward quota.",
+                  "Stopped waiting. A request already sent may still finish and count toward quota.",
                 );
               }}
             >
-              <Square size={14} />
+              <Square size={15} fill="currentColor" />
             </button>
           ) : (
             <button
               type="submit"
-              disabled={(mode === "ask" && !consent) || !draft.trim()}
+              className="composer-send"
+              disabled={
+                blocked || (mode === "ask" && !consent) || !draft.trim()
+              }
               aria-label={mode === "ask" ? "Send question" : "Search documents"}
             >
-              <ArrowUp size={18} />
+              <ArrowUp size={19} />
             </button>
+          )}
+        </div>
+        <div className="composer-consent-row">
+          {mode === "ask" ? (
+            <>
+              <label className="composer-consent">
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  disabled={busy}
+                  onChange={(e) => setConsent(e.target.checked)}
+                />
+                <span>Allow Gemini for public / synthetic data</span>
+              </label>
+              <details className="composer-privacy">
+                <summary aria-label="AI privacy and consent details">
+                  <Info size={14} />
+                </summary>
+                <div className="composer-privacy-panel">
+                  My question and recent conversation context contain only
+                  public, licensed or synthetic development data. Checking this
+                  box approves sending them and accessible evidence to Gemini's
+                  free service. No private or confidential data.
+                </div>
+              </details>
+            </>
+          ) : (
+            <span>Keyword search · No AI requests</span>
           )}
         </div>
       </form>
       <p className="fine composer-note">
-        Private to this page. Answers are not saved or shared. Source
-        permissions apply to every request.
+        <LockKeyhole size={11} /> Private to you · Answers stay grounded in your
+        sources
       </p>
+      <dialog
+        className="chat-context-dialog"
+        ref={contextDialog}
+        aria-labelledby="chat-context-heading"
+      >
+        <div className="chat-context-heading">
+          <div>
+            <p className="eyebrow">ADD CONTEXT</p>
+            <h2 id="chat-context-heading">Documents & filters</h2>
+          </div>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Close document context"
+            onClick={() => contextDialog.current?.close()}
+          >
+            <X size={20} />
+          </button>
+        </div>
+        <p className="muted">
+          Choose the documents to search.{" "}
+          <Link href="/app/knowledge">Upload in Knowledge →</Link>
+        </p>
+        {contextVisited && (
+          <RetrievalFilterPicker
+            workspaceId={workspaceId}
+            value={filters}
+            onChange={setFilters}
+            disabled={busy}
+            embedded
+          />
+        )}
+        <div className="chat-context-footer">
+          {onAttach && (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={busy || !filters.source_ids.length}
+              onClick={async () => {
+                try {
+                  await onAttach(filters.source_ids);
+                  setError("");
+                  contextDialog.current?.close();
+                } catch {
+                  setError(
+                    "Only your own private documents can be attached. Upload privately in Knowledge, then select them here.",
+                  );
+                  contextDialog.current?.close();
+                }
+              }}
+            >
+              Attach selected privately
+            </Button>
+          )}
+          <Button type="button" onClick={() => contextDialog.current?.close()}>
+            Done
+          </Button>
+        </div>
+      </dialog>
       <dialog
         className="evidence-dialog"
         ref={dialog}

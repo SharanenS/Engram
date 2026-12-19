@@ -18,11 +18,13 @@ export function RetrievalFilterPicker({
   value,
   onChange,
   disabled,
+  embedded = false,
 }: {
   workspaceId: string;
   value: RetrievalFilters;
   onChange: (filters: RetrievalFilters) => void;
   disabled: boolean;
+  embedded?: boolean;
 }) {
   const [sources, setSources] = useState<
     { source_id: string; name: string }[] | null
@@ -36,7 +38,8 @@ export function RetrievalFilterPicker({
     Number(!!value.created_before);
   return (
     <details
-      className="retrieval-filters"
+      className={`retrieval-filters${embedded ? " is-embedded" : ""}`}
+      open={embedded ? true : undefined}
       onToggle={async (e) => {
         if (!e.currentTarget.open || sources !== null || loading) return;
         setLoading(true);

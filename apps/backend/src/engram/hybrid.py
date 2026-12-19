@@ -203,7 +203,7 @@ def answer_hybrid(
         context = enrich(context)
     if retrieval_only:
         result = search_response(context, rpc, wid, "retrieval_only")
-        return {**result, "retrieval": "hybrid"}
+        return {**result, "retrieval": "hybrid", "reason": fallback or "retrieval_only"}
     # Never transmit never-indexed document text to AI without source consent.
     if fallback or any(not r["ai_ready"] for r in context):
         return search_response(context, rpc, wid, fallback or "needs_indexing")

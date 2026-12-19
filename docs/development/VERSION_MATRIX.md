@@ -122,3 +122,8 @@ actual new canonical projection/live behavior remains a Phase 06 validation gate
 Phase 06 explicit HTTPS transport uses the existing pinned httpx2 2.18.1 and stable Neo4j Query API v2. No added dependency or SDK HTTP preview is used. Native HTTPS reads passed; actual projection/rebuild validation remains pending.
 
 Phase 07 promotes the Phase 00 exact graph versions/overrides and declaration patches into apps/web. Existing app/probe shared package versions matched; native npm ci installed 137 platform-relevant packages. Backend lock is unchanged. Native/UI performance and full hosted advisory audit remain required; successful install is not an audit.
+
+
+## Phase 08 runtime addition
+
+User native lock/sync resolved 110 packages and installed LangGraph 1.3.3, langgraph-checkpoint 4.4.1 and langchain-core 1.9.5. Exact hashes/transitives remain in apps/backend/uv.lock. This reuses the Phase 00 LangGraph version with newly resolved compatible transitive versions. No frontend dependency additions. LangSmith tracing is disabled; no LangSmith account/service is activated. Hosted dependency advisory audits remain a merge gate.

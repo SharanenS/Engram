@@ -1,0 +1,25 @@
+{
+  "run_id": "0d3d5d32a4614fb18a5255d77aae136b",
+  "complete": true,
+  "checks": [
+    "Synthetic identity unchanged",
+    "Synthetic identity unchanged",
+    "Exact synthetic workspace verified",
+    "Private conversation created via API",
+    "Same-workspace member cannot read private conversation",
+    "Private conversation absent from member listing",
+    "Conversation rename saved",
+    "Model-free turn accepted",
+    "Stream reports actual completed workflow stages",
+    "Unanswerable turn abstains without model requests",
+    "Duplicate request ID cannot replay workflow",
+    "Private completed history survives a separate request",
+    "Feedback stored separately from knowledge verification",
+    "Zero AI reservations in synthetic workspace",
+    "Exact synthetic conversation deleted",
+    "Deleted history and checkpoints inaccessible"
+  ],
+  "model_requests": 0,
+  "cleanup": "Synthetic conversation deleted; empty synthetic workspace retained.",
+  "limitations": "Functional Auth/API/stream check only; not a live answer-quality benchmark."
+}

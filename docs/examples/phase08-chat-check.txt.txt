@@ -1,0 +1,11 @@
+Synthetic development fixture.
+
+OrionService handles payment requests.
+OrionService uses RelayGuard to manage payment retries.
+
+RelayGuard requires the same idempotency key on every retry.
+RelayGuard stores the first successful payment result.
+A timeout alone does not prove that a payment failed.
+
+Mira owns RelayGuard.
+Changes to RelayGuard require a review from Mira.

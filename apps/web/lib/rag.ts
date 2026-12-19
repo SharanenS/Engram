@@ -32,3 +32,19 @@ export const ragFeedback: Record<string, string> = {
   insufficient_evidence:
     "I couldn't find enough supporting evidence in your accessible documents within this scope. Try a more specific question or clear the filters.",
 };
+
+export function searchResultNotice(reason?: string): string {
+  if (reason === "keyword_search")
+    return "Document matches · Keyword search, no AI request made.";
+  if (reason === "quota_paused")
+    return "AI capacity is paused. No AI answer was generated for this turn; document matches are shown instead.";
+  if (reason === "needs_indexing")
+    return "AI indexing is incomplete for this scope. These are document matches, not an AI answer.";
+  if (reason === "provider_quota")
+    return "Gemini's quota was reached. Document matches are shown without a validated AI answer.";
+  if (reason === "provider_unavailable")
+    return "The AI service was unavailable. Document matches are shown without a validated AI answer.";
+  if (reason === "disabled")
+    return "AI answers are disabled. Showing document matches.";
+  return "Document matches, not an AI-generated answer.";
+}
