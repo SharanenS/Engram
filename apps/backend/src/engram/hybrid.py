@@ -1,6 +1,7 @@
 """Bounded permission-filtered RRF retrieval and model-free keyword fallback."""
 
 import json
+from collections.abc import Callable
 from typing import Any
 
 from engram.ai import AIError, GeminiGateway, Rpc, privacy
@@ -149,7 +150,13 @@ def search_response(rows: list[dict[str, Any]], rpc: Rpc, wid: str, reason: str)
 
 
 def answer_hybrid(
-    body: RagRequest, rpc: Rpc, gateway: GeminiGateway, *, search_only: bool = False
+    body: RagRequest,
+    rpc: Rpc,
+    gateway: GeminiGateway,
+    *,
+    search_only: bool = False,
+    retrieval_only: bool = False,
+    enrich: Callable[[list[dict[str, Any]]], list[dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
     privacy(body.question, True if search_only else body.development_data)
     wid = str(body.workspace_id)
@@ -192,6 +199,11 @@ def answer_hybrid(
     context = select_context(seeds, neighbors)
     if not context:
         return {"state": "insufficient_evidence", "claims": [], "evidence": []}
+    if enrich is not None and not search_only:
+        context = enrich(context)
+    if retrieval_only:
+        result = search_response(context, rpc, wid, "retrieval_only")
+        return {**result, "retrieval": "hybrid"}
     # Never transmit never-indexed document text to AI without source consent.
     if fallback or any(not r["ai_ready"] for r in context):
         return search_response(context, rpc, wid, fallback or "needs_indexing")

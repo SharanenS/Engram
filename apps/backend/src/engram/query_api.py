@@ -18,7 +18,7 @@ class QueryAPIError(RuntimeError):
 
 
 class QueryAPIClient:
-    def __init__(self, config: Settings) -> None:
+    def __init__(self, config: Settings, *, timeout: float = 15) -> None:
         host = re.fullmatch(r"neo4j\+s://([A-Za-z0-9-]+\.databases\.neo4j\.io)", config.neo4j_uri)
         if (
             not host
@@ -29,7 +29,7 @@ class QueryAPIClient:
             raise ValueError("Exact Aura host, explicit database and private credentials required")
         self.url = f"https://{host[1]}/db/{config.neo4j_database}/query/v2"
         self.client = httpx2.Client(
-            timeout=15,
+            timeout=timeout,
             verify=True,
             follow_redirects=False,
             trust_env=False,

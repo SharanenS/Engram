@@ -120,3 +120,5 @@ packages changed. These versions were used by the earlier isolated Neo4j probes;
 actual new canonical projection/live behavior remains a Phase 06 validation gate.
 
 Phase 06 explicit HTTPS transport uses the existing pinned httpx2 2.18.1 and stable Neo4j Query API v2. No added dependency or SDK HTTP preview is used. Native HTTPS reads passed; actual projection/rebuild validation remains pending.
+
+Phase 07 promotes the Phase 00 exact graph versions/overrides and declaration patches into apps/web. Existing app/probe shared package versions matched; native npm ci installed 137 platform-relevant packages. Backend lock is unchanged. Native/UI performance and full hosted advisory audit remain required; successful install is not an audit.

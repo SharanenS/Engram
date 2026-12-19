@@ -1,0 +1,57 @@
+[
+  {
+    "package": "3d-force-graph",
+    "version": "1.80.3",
+    "file": "dist/3d-force-graph.d.ts",
+    "original_sha256": "3e57549b61976f4ace3a3c96c43e0f79bc6fef1247dd70a498d9dc9104321750",
+    "patched_sha256": "4b5130d8bb8bc8ddc410439994c5330a97e85a42747b3efc6ede517d53294120",
+    "replacements": [
+      {
+        "before": "import { WebGLRendererParameters, Renderer, Light, Scene, Camera, WebGLRenderer } from 'three';",
+        "after": "import { WebGLRendererParameters, Light, Scene, Camera, WebGLRenderer } from 'three';"
+      },
+      {
+        "before": "interface ConfigOptions {",
+        "after": "interface ExtraRenderer {\n  domElement: HTMLElement;\n  render(scene: Scene, camera: Camera): void;\n  setSize(width: number, height: number): void;\n}\n\ninterface ConfigOptions {"
+      },
+      {
+        "before": "extraRenderers?: Renderer[]",
+        "after": "extraRenderers?: ExtraRenderer[]"
+      }
+    ]
+  },
+  {
+    "package": "three-render-objects",
+    "version": "1.46.0",
+    "file": "dist/three-render-objects.d.ts",
+    "original_sha256": "3e20e423a8cd99d1060e7d4aeada02da966f241a0e830a0c161e45cb454052f9",
+    "patched_sha256": "833102d2a3bbef0423b7eadec5f8e067f9e7d7aaa75ecfe10ce586685c418ff7",
+    "replacements": [
+      {
+        "before": "import { Controls, WebGLRendererParameters, Renderer, Object3D, Light, WebGLRenderer, Scene, Camera, Intersection } from 'three';",
+        "after": "import { Controls, WebGLRendererParameters, Object3D, Light, WebGLRenderer, Scene, Camera, Intersection } from 'three';"
+      },
+      {
+        "before": "interface ConfigOptions {",
+        "after": "interface ExtraRenderer {\n  domElement: HTMLElement;\n  render(scene: Scene, camera: Camera): void;\n  setSize(width: number, height: number): void;\n}\n\ninterface ConfigOptions {"
+      },
+      {
+        "before": "extraRenderers?: Renderer[]",
+        "after": "extraRenderers?: ExtraRenderer[]"
+      }
+    ]
+  },
+  {
+    "package": "three-forcegraph",
+    "version": "1.43.7",
+    "file": "dist/three-forcegraph.d.ts",
+    "original_sha256": "ae1871cf870691fe463efadd0d557f00a8ab95729052f6b0c5c4c32e654da827",
+    "patched_sha256": "0f4df0b72a5e57b62d54a59663c590b72fe386da5150bea8202c795f4056cad1",
+    "replacements": [
+      {
+        "before": "declare class ThreeForceGraph<NodeType = NodeObject, LinkType = LinkObject<NodeType>>",
+        "after": "declare class ThreeForceGraph<NodeType extends NodeObject = NodeObject, LinkType extends LinkObject<NodeType> = LinkObject<NodeType>>"
+      }
+    ]
+  }
+]

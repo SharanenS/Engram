@@ -37,7 +37,7 @@ export function WorkspaceSwitcher({
         body: JSON.stringify({ workspace_id: workspace.id }),
       });
       if (!response.ok) throw new Error("Switch rejected");
-      window.location.assign("/app");
+      window.location.assign(window.location.pathname);
     } catch {
       setError("Couldn't switch workspace. Please try again.");
       setBusy(false);

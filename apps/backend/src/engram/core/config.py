@@ -21,6 +21,7 @@ class Settings(BaseModel):
     smtp_username: str = ""
     smtp_password: SecretStr = SecretStr("")
     smtp_from: str = ""
+    graph_read_enabled: bool = False
     graph_extraction_enabled: bool = False
     graph_projection_enabled: bool = False
     neo4j_uri: str = ""
@@ -39,7 +40,7 @@ class Settings(BaseModel):
     def projection_credentials(self) -> Self:
         if self.neo4j_transport == "https" and not self.neo4j_database:
             raise ValueError("HTTPS graph transport requires an explicit database")
-        if self.graph_projection_enabled and not (
+        if (self.graph_projection_enabled or self.graph_read_enabled) and not (
             self.neo4j_uri and self.neo4j_username and self.neo4j_password.get_secret_value()
         ):
             raise ValueError("Configure worker-only Aura credentials before enabling projection")
@@ -145,6 +146,7 @@ class Settings(BaseModel):
             "smtp_username",
             "smtp_password",
             "smtp_from",
+            "graph_read_enabled",
             "graph_extraction_enabled",
             "graph_projection_enabled",
             "neo4j_uri",
