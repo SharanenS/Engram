@@ -1,0 +1,5 @@
+Synthetic knowledge graph fixture.
+PaymentService uses PostgreSQL.
+PaymentService depends on RetryGuard.
+RetryGuard mitigates DuplicateChargeIncident.
+These statements describe a synthetic demonstration, not a production system.

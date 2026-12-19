@@ -3,7 +3,8 @@
 Status: user accepted the scoped functional Phase 05 checkpoint on 18 December
 2026 after completed hosted comparison and browser observations. Further visual
 polish/extensive UI review are deferred. Phase 04 merged at 1f67572. Phase 05
-manual staging, hosted CI and merge remain pending. Master specification unchanged.
+subsequently merged by the user at 29221f0. Detailed hosted CI run IDs were not
+independently inspected during Phase 06 preparation. Master specification unchanged.
 Earlier setup/pending notes below are chronological; this acceptance and the
 [comparison review](../../evaluation/reports/PHASE_05_COMPARISON_REVIEW.md)
 supersede them without expanding what was actually verified.

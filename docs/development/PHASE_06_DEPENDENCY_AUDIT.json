@@ -1,0 +1,7 @@
+{
+  "review_date": "2026-12-18",
+  "scope": "New locked packages neo4j 6.4.1 and pytz 2026.6",
+  "status": "blocked",
+  "reason": "Metadata-only OSV request could not connect: socket access denied (WinError 10013). No advisory result obtained; no automatic retry.",
+  "remaining_gate": "Full locked dependency audit in hosted CI before merge. Do not treat this as a clean audit."
+}

@@ -1,5 +1,16 @@
 # Changelog
 
+## Phase 06 - scoped functional checkpoint ready
+
+- Added controlled canonical entities/facts, evidence validation, explicit extraction
+  jobs, human review history and conservative shared-generation budget gates.
+- Added fenced versioned outbox, parameterized Neo4j projection, tombstones and
+  canonical rebuild, plus extraction controls and textual review UI.
+- Added isolated provenance/permission/recovery tests and bounded live helper.
+  Hosted HTTPS pipeline/rebuild/deletion checks and scoped browser checks passed.
+  Ready for manual Git checkpoint; hosted CI and dependency audit remain merge gates.
+
+
 ## Phase 05 - scoped functional checkpoint accepted
 
 - Browser review: clear submitted input, restore failed/cancelled drafts and keep
@@ -86,3 +97,9 @@ No application features have been implemented or released.
 - Recorded user-hosted Phase 04 validation and pilot results; user accepted the vector baseline with documented quality limits on 16 December 2026. Manual Git/CI/merge pending.
 
 - Fix native PostgreSQL CI fixture execution so psycopg preserves literal percent signs; retain authorization assertions and add a no-parameters regression check.
+
+- Phase 06: added explicit certificate-verified Neo4j HTTPS Query API transport after successful native read-only probes; replay/rebuild validation remains pending.
+
+- Recorded successful user-run Phase 06 HTTPS projection, provenance/privacy, replay, canonical rebuild and deletion validation; annotated single-case extraction recovered 3/3 expected relationships. Browser acceptance remains pending.
+
+- Fixed native CI contract isolation: each phase SQL fixture now rolls back to a savepoint so intentional quota cooldowns do not contaminate later contracts. Production budgets and migrations are unchanged.

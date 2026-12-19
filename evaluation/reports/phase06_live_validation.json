@@ -1,0 +1,29 @@
+{
+  "run_id": "84e82a16c40d493ea6c4205e604e5509",
+  "complete": true,
+  "checks": [
+    "Canonical facts retain evidence, source version, origin and review",
+    "Another member cannot read private canonical facts",
+    "At least one annotated explicit relation recovered",
+    "No source text/name duplicated into Neo4j",
+    "Duplicate projection is idempotent",
+    "Older event cannot undo human rejection",
+    "Rebuild queues canonical metadata",
+    "Missing projection rebuilt from PostgreSQL with rejection intact",
+    "Deleted canonical facts inaccessible",
+    "Projection tombstones applied after deletion",
+    "Old event cannot resurrect deleted evidence"
+  ],
+  "scope": "dedicated synthetic Phase06 workspace only",
+  "extraction_case": {
+    "expected_relations": 3,
+    "predicted_relations": 3,
+    "exact_true_positives": 3,
+    "precision": 1.0,
+    "recall": 1.0,
+    "limitations": "One known synthetic example, not general extraction quality. Valid quotes do not establish relation correctness."
+  },
+  "usage": [],
+  "cleanup": "Synthetic source soft-deleted; original cleanup queued; one empty test workspace and metadata tombstones retained. Sessions closed separately.",
+  "session_cleanup_confirmed": true
+}

@@ -1,11 +1,8 @@
-import { EmptySection } from "../../../components/empty-section";
-export default function Graph() {
-  return (
-    <EmptySection
-      kind="graph"
-      title="Your Second Brain"
-      description="Explore the relationships behind your organizational knowledge."
-      phase="Phases 06–07"
-    />
-  );
+import { CanonicalGraph } from "../../../components/canonical-graph";
+import { loadContext } from "../../../lib/context";
+export default async function Graph() {
+  const { active } = await loadContext();
+  return active ? (
+    <CanonicalGraph key={active.id} workspaceId={active.id} />
+  ) : null;
 }

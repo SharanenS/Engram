@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import sys
 import time
 from pathlib import Path
 from uuid import uuid4
@@ -19,6 +20,49 @@ def execute_static_contract(connection, statement):
     # parameter map makes psycopg parse literal LIKE '%' as a placeholder.
     # Keep this option local to the fixture call; application queries stay bound.
     return connection.exec_driver_sql(statement, execution_options={"no_parameters": True})
+
+
+def execute_isolated_contract(connection, statement):
+    # Fixtures deliberately change global policies/quotas. Restore the shared
+    # migrated baseline after each contract, including on assertion failure.
+    savepoint = connection.begin_nested()
+    try:
+        execute_static_contract(connection, statement)
+    finally:
+        savepoint.rollback()
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_contract_fixture_changes_rollback_without_losing_baseline(monkeypatch, fail):
+    engine = create_engine("sqlite://")
+    try:
+        with engine.connect() as connection:
+            transaction = connection.begin()
+            try:
+                connection.exec_driver_sql("CREATE TABLE fixture_state (value INTEGER)")
+                connection.exec_driver_sql("INSERT INTO fixture_state VALUES (1)")
+                if fail:
+
+                    def change_then_fail(connection, statement):
+                        connection.exec_driver_sql(statement)
+                        raise RuntimeError("Synthetic contract assertion")
+
+                    monkeypatch.setattr(
+                        sys.modules[__name__], "execute_static_contract", change_then_fail
+                    )
+                    with pytest.raises(RuntimeError, match="Synthetic contract assertion"):
+                        execute_isolated_contract(
+                            connection, "INSERT INTO fixture_state VALUES (2)"
+                        )
+                else:
+                    execute_isolated_contract(connection, "INSERT INTO fixture_state VALUES (2)")
+                assert connection.exec_driver_sql(
+                    "SELECT value FROM fixture_state"
+                ).scalars().all() == [1]
+            finally:
+                transaction.rollback()
+    finally:
+        engine.dispose()
 
 
 def test_static_contract_preserves_percent_literals_without_driver_parameters(monkeypatch):
@@ -173,12 +217,15 @@ def test_postgresql_tenant_contract():
             contract = (
                 Path(__file__).resolve().parents[3] / "scripts/validation/phase03_documents.sql"
             )
-            execute_static_contract(connection, contract.read_text(encoding="utf-8"))
-            execute_static_contract(
+            execute_isolated_contract(connection, contract.read_text(encoding="utf-8"))
+            execute_isolated_contract(
                 connection, (contract.parent / "phase04_rag.sql").read_text(encoding="utf-8")
             )
-            execute_static_contract(
+            execute_isolated_contract(
                 connection, (contract.parent / "phase05_hybrid.sql").read_text(encoding="utf-8")
+            )
+            execute_isolated_contract(
+                connection, (contract.parent / "phase06_graph.sql").read_text(encoding="utf-8")
             )
         finally:
             transaction.rollback()

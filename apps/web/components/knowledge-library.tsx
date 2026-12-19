@@ -25,6 +25,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { GraphExtraction } from "./canonical-graph";
 import { DocumentIndexing } from "./document-indexing";
 import { Button } from "./ui/button";
 
@@ -482,6 +483,14 @@ export function KnowledgeLibrary({
               </Button>
             )}
           </div>
+          {detail.version.status === "ready" &&
+            detail.version.number === detail.source.latest_version && (
+              <GraphExtraction
+                workspaceId={workspaceId}
+                sourceId={detail.source.id}
+                canManage={detail.can_manage}
+              />
+            )}
           {detail.version.status === "ready" &&
             detail.version.number === detail.source.latest_version && (
               <DocumentIndexing

@@ -1,15 +1,15 @@
 # Engram progress
 
-Current status (18 December 2026): Phases 00-04 are merged; Phase 04 merge
-commit is 1f67572. User accepted the scoped Phase 05 Hybrid RAG checkpoint after
-the completed live comparison and browser observations. Broad UI polish/review
-is deferred; manual staging, hosted CI and merge remain pending. See
-[Phase 05 review](docs/development/PHASE_05_REVIEW.md) and
-[paired comparison findings](evaluation/reports/PHASE_05_COMPARISON_REVIEW.md).
+Current status (19 December 2026): Phases 00-05 are merged; Phase 05 merge is
+29221f0. Phase 06 is implemented on feature/phase-06-knowledge-graph, and the
+controlled HTTPS graph pipeline/rebuild/tombstone validation passed. User browser
+extraction/review/deletion checks are confirmed; ready for manual Git checkpoint,
+with hosted CI/dependency audit required before merge. See [Phase 06 review](docs/development/PHASE_06_REVIEW.md).
 
-All local services can close between sessions. Keep API/worker running for jobs
-and comparison, and web for browser review. Frozen specification, Phase 04 raw
-reports and dependency locks are unchanged. Earlier pending entries are historical.
+Keep the worker running briefly to finish outstanding projection/deletion jobs.
+API/web are needed when checking the browser. All three can close with Ctrl+C between sessions. The master
+specification remains unchanged. No automatic Git writes or agent-side provider
+model calls. Earlier pending entries below are superseded by later evidence.
 
 ## Authoritative baseline
 
@@ -324,3 +324,62 @@ or automatic Git writes were made for this fix.
   cases retain MRR/NDCG 1.0; source precision 0.225 -> 0.325 solely from exact-ID
   narrowing. General semantic/negative-answer quality and full UI review unproven.
   User accepts scoped functionality; manual Git checkpoint and hosted CI pending.
+
+## Phase 06 - canonical graph prepared
+
+- Read approved Phase 06 roadmap and graph/security baseline. PostgreSQL owns
+  evidence-backed facts, exact/source-scoped IDs and human review/audit records.
+- Added explicitly consented, fenced generation jobs and conservative background
+  allowance within existing caps; no automatic extraction from every upload.
+- Added atomic versioned outbox, metadata-only reified Neo4j projection, monotonic
+  stale/duplicate handling, tombstones and rebuild without model calls.
+- Added source extraction controls and textual graph review/evidence UI; immersive
+  graph exploration and GraphRAG retrieval remain Phase 07.
+- Socket-denied tests: 143 passed, one native PostgreSQL check skipped. Isolated
+  migrations 0002-0008 and Phase 02-06 contracts passed. Strict source types and
+  production web build passed. No live graph/extraction result inferred from mocks.
+- Dependency lock adds only neo4j 6.4.1 and pytz 2026.6. Actual hosted setup/live
+  results, broader resolution quality, manual acceptance and Git checkpoint pending.
+
+- User-run Phase 06 setup: PostgreSQL migration committed; Aura constraints
+  remain unconfirmed after ServiceUnavailable. Added read-only staged Aura
+  diagnosis; local URI/home-database selection match prior confirmed settings.
+  Underlying service/network failure remains undiagnosed; runtimes stay stopped.
+
+- Follow-up Aura diagnostic: DNS/TCP passed, routed graph access still blocked.
+  Added explicit same-host, verified-TLS direct read-only diagnostic to distinguish
+  routing from underlying connectivity. Runtime transport and .env unchanged;
+  no new hosted/model requests by the agent. Actual fix awaits diagnostic result.
+
+- User direct TLS/home-database diagnostic passed graph/schema reads. Added an
+  explicit typed transport selection and configured direct mode locally for the
+  worker/setup/live runner. Saved URI/credentials and verified TLS unchanged; no
+  automatic fallback. Added Aura-only schema setup to skip completed PostgreSQL
+  work. Actual schema writes and full live projection/rebuild remain pending.
+
+- User live runner reached projection checking and blocked. Added fixture-scoped
+  metadata/query diagnostics and rollback-only execution; no extra model calls or
+  queue updates. Actual cause remains unconfirmed. Runner now distinguishes empty
+  positive extraction from projection failure instead of conflating them.
+
+- Projection diagnostic output: one successful extraction attempt, seven facts,
+  four successful/three failed outbox entries. Current lock/write plans and all
+  rollback-only fixture writes passed over direct TLS. Earlier error cause still
+  unknown. Added owner/source-scoped failed-entry recovery and safe worker fault
+  categories; no re-extraction or model calls required. Recovery outcome pending.
+
+- 19 December: recurring worker database-selection rejection prompted an atomic
+  snapshot/client lifecycle revision. One reused pool, fresh per-write sessions,
+  one version-guarded query, explicit result consumption and disabled automatic
+  retries. Recovery now verifies the new query plan before resetting fixture
+  failures. No re-extraction or schema changes; native confirmation pending.
+
+- Latest atomic projection recovery checks: 156 backend tests passed, one native PostgreSQL check skipped; Ruff and strict mypy (20 source files) passed. Hosted replay remains pending.
+
+- Native HTTPS graph/constraint reads passed using saved credentials. Added and selected explicit HTTPS Query API transport, preserving canonical data, extraction, TLS, revision fences and caps. Local worker/HTTP validation passed; native write/rebuild/cleanup recovery still pending. No new dependencies or AI calls.
+
+- 19 December: completed native Phase 06 report confirms all eleven checks and session cleanup. One synthetic example recovered 3/3 expected relationships with 3 predictions (single-case precision/recall 1.0). Saved extraction reused; source soft-deleted, graph tombstones verified, original cleanup still queued. Browser acceptance and hosted CI remain pending; no automatic Git staging.
+
+- User browser screenshots confirm extracted facts and human VERIFIED status; the review projection was queued in the captured instant. User confirms facts disappear on document deletion. Phase 06 scoped functional checkpoint is ready for manual staging, with hosted CI/audit gates before merge.
+
+- Hosted Phase 06 foundation CI failed native extraction reservation because Phase 04 quota/cooldown fixture state leaked into Phase 06. Reproduced with a shared SQL transaction; isolated each contract with rollback-only savepoints without changing production quotas. Ordered SQL contracts now pass in embedded PostgreSQL; 185 local backend tests pass, one native check skipped. Hosted rerun required.
