@@ -381,3 +381,5 @@ or automatic Git writes were made for this fix.
 - 19 December: completed native Phase 06 report confirms all eleven checks and session cleanup. One synthetic example recovered 3/3 expected relationships with 3 predictions (single-case precision/recall 1.0). Saved extraction reused; source soft-deleted, graph tombstones verified, original cleanup still queued. Browser acceptance and hosted CI remain pending; no automatic Git staging.
 
 - User browser screenshots confirm extracted facts and human VERIFIED status; the review projection was queued in the captured instant. User confirms facts disappear on document deletion. Phase 06 scoped functional checkpoint is ready for manual staging, with hosted CI/audit gates before merge.
+
+- Hosted Phase 06 foundation CI failed native extraction reservation because Phase 04 quota/cooldown fixture state leaked into Phase 06. Reproduced with a shared SQL transaction; isolated each contract with rollback-only savepoints without changing production quotas. Ordered SQL contracts now pass in embedded PostgreSQL; 185 local backend tests pass, one native check skipped. Hosted rerun required.

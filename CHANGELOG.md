@@ -101,3 +101,5 @@ No application features have been implemented or released.
 - Phase 06: added explicit certificate-verified Neo4j HTTPS Query API transport after successful native read-only probes; replay/rebuild validation remains pending.
 
 - Recorded successful user-run Phase 06 HTTPS projection, provenance/privacy, replay, canonical rebuild and deletion validation; annotated single-case extraction recovered 3/3 expected relationships. Browser acceptance remains pending.
+
+- Fixed native CI contract isolation: each phase SQL fixture now rolls back to a savepoint so intentional quota cooldowns do not contaminate later contracts. Production budgets and migrations are unchanged.
