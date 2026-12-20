@@ -3216,3 +3216,385 @@ details[open] > .workspace-switch {
   color: var(--muted);
   background: var(--raised);
 }
+
+.risk-page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px 42px;
+}
+.risk-page-heading,
+.risk-card-top,
+.risk-detail-top,
+.risk-job,
+.risk-filter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.risk-page-heading {
+  align-items: flex-start;
+  margin-bottom: 30px;
+}
+.risk-page h1 {
+  font-size: 29px;
+  letter-spacing: -1px;
+  margin: 9px 0;
+}
+.risk-page-heading p:not(.eyebrow),
+.risk-callout p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.risk-page .eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.8px;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+.risk-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.risk-actions .button {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 12px;
+}
+.risk-callout {
+  display: flex;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 24px;
+  background: var(--raised);
+}
+.risk-callout svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.risk-callout p {
+  margin: 5px 0 0;
+}
+.risk-tabs {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.risk-tabs button {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 13px 0;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.risk-tabs button[aria-pressed="true"] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.risk-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.risk-filter {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 20px 0;
+}
+.risk-filter select {
+  width: auto;
+  margin-left: 8px;
+}
+.risk-layout {
+  display: grid;
+  gap: 20px;
+}
+.risk-layout.has-detail {
+  grid-template-columns: minmax(240px, 0.7fr) minmax(0, 1.3fr);
+  align-items: start;
+}
+.risk-list {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.risk-card,
+.risk-record,
+.risk-detail,
+.risk-job {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--raised);
+  padding: 22px;
+  min-width: 0;
+}
+.risk-card {
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  width: 100%;
+}
+.risk-card:hover,
+.risk-card.selected {
+  border-color: var(--accent);
+}
+.risk-card h2,
+.risk-record h2 {
+  font-size: 16px;
+  margin: 15px 0 8px;
+}
+.risk-card p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 14px;
+}
+.risk-card code {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.risk-card small,
+.risk-record small,
+.risk-job small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.risk-card-top {
+  gap: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.risk-card-top small {
+  margin-left: auto;
+}
+.risk-status {
+  color: var(--accent);
+}
+.risk-empty {
+  padding: 58px 30px;
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: 15px;
+  color: var(--muted);
+}
+.risk-empty svg {
+  margin: auto;
+}
+.risk-empty h2 {
+  font-size: 17px;
+  color: var(--text);
+  font-weight: 500;
+}
+.risk-empty p {
+  max-width: 440px;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 12px auto 0;
+}
+.risk-detail h2 {
+  font-size: 21px;
+  margin: 9px 0 15px;
+}
+.risk-detail a,
+.risk-record a {
+  color: var(--accent);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.risk-detail a svg,
+.risk-record a svg,
+.risk-meta svg {
+  display: inline;
+  vertical-align: middle;
+}
+.risk-meta {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.risk-finding {
+  padding: 22px 0;
+  border-top: 1px solid var(--border);
+}
+.risk-finding h3 {
+  margin: 15px 0 10px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.risk-finding h4 {
+  font-size: 12px;
+  margin: 20px 0 6px;
+}
+.risk-finding p,
+.risk-finding blockquote,
+.risk-audit p {
+  font-size: 13px;
+  line-height: 1.85;
+}
+.risk-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.risk-badges span {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.risk-badges .severity-high,
+.risk-badges .severity-critical {
+  color: #ec9b8d;
+  background: #c0614c12;
+  border-color: #c0614c44;
+}
+.risk-page pre {
+  font-size: 11px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  line-height: 1.8;
+}
+.risk-page summary {
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 9px 0;
+}
+.risk-page blockquote {
+  white-space: pre-wrap;
+  margin: 10px 0;
+  border-left: 2px solid var(--accent);
+  padding-left: 14px;
+}
+.risk-limitations {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.8;
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+.risk-audit {
+  margin-top: 20px;
+}
+.risk-records {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+.risk-job p {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 6px 0 0;
+}
+.risk-job strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.risk-job > span {
+  font-size: 12px;
+  color: var(--accent);
+}
+.risk-job small {
+  display: block;
+  margin-top: 5px;
+}
+.risk-footer {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.8;
+  margin: 26px 0;
+}
+.risk-dialog {
+  width: min(520px, calc(100% - 32px));
+}
+.risk-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.risk-dialog header h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.risk-dialog form > label {
+  margin: 15px 0 8px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.risk-dialog input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.risk-dialog textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  resize: vertical;
+}
+.risk-dialog p {
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.risk-dialog details {
+  margin-top: 18px;
+}
+.risk-dialog summary {
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--muted);
+}
+.risk-dialog details label {
+  display: block;
+  font-size: 12px;
+  margin: 12px 0;
+}
+@media (max-width: 900px) {
+  .risk-layout.has-detail {
+    grid-template-columns: 1fr;
+  }
+  .risk-page {
+    padding: 26px 20px;
+  }
+}
+@media (max-width: 600px) {
+  .risk-page-heading {
+    flex-direction: column;
+  }
+  .risk-job {
+    flex-wrap: wrap;
+  }
+  .risk-tabs {
+    gap: 15px;
+  }
+  .risk-tabs button {
+    font-size: 11px;
+  }
+}

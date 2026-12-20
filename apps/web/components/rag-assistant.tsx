@@ -127,6 +127,32 @@ export function RagAssistant({
     onBusy?.(busy);
   }, [busy, onBusy]);
   useEffect(() => {
+    const riskKey = `engram.risk-draft:${workspaceId}`;
+    try {
+      const stored = sessionStorage.getItem(riskKey);
+      if (stored) {
+        sessionStorage.removeItem(riskKey);
+        const value = JSON.parse(stored);
+        if (
+          typeof value.question === "string" &&
+          value.question.length <= 1200
+        ) {
+          setDraft(value.question);
+          if (
+            Array.isArray(value.source_ids) &&
+            value.source_ids.length <= 20 &&
+            value.source_ids.every(
+              (id: unknown) =>
+                typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id),
+            )
+          )
+            setFilters({ ...emptyFilters, source_ids: value.source_ids });
+          return;
+        }
+      }
+    } catch {
+      sessionStorage.removeItem(riskKey);
+    }
     const key = `engram.graph-draft:${workspaceId}`;
     try {
       const stored = sessionStorage.getItem(key);

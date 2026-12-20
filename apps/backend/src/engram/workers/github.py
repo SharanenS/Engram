@@ -248,6 +248,7 @@ class GitHubWorker:
                 {
                     "base_sha": before["base"]["sha"],
                     "head_sha": before["head"]["sha"],
+                    "updated_at": before["updated_at"],
                     "number": item["number"],
                     "url": f"https://github.com/{slug}/pull/{item['number']}",
                 }

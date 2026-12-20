@@ -18,6 +18,7 @@ from engram.github import router as github_router
 from engram.graph import router as graph_router
 from engram.identity import RequestGate, close_provider_client
 from engram.identity import router as identity_router
+from engram.prevention import router as prevention_router
 from engram.rag import router as rag_router
 from engram.source_api import router as source_router
 
@@ -103,6 +104,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(rag_router)
     app.include_router(graph_router)
     app.include_router(github_router)
+    app.include_router(prevention_router)
     app.include_router(conversation_router)
     app.add_middleware(
         CORSMiddleware,

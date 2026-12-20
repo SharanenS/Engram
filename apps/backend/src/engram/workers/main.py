@@ -10,6 +10,7 @@ from engram.workers.embedding import EmbeddingWorker
 from engram.workers.github import GitHubWorker
 from engram.workers.graph import GraphWorker
 from engram.workers.ingestion import IngestionWorker
+from engram.workers.prevention import PreventionWorker
 
 
 def main() -> None:
@@ -34,6 +35,7 @@ def main() -> None:
         signal.signal(name, stop)
     graph: GraphWorker | None = None
     github: GitHubWorker | None = None
+    prevention: PreventionWorker | None = None
     try:
         worker = IngestionWorker(config)
         if args.retry_cleanup:
@@ -45,6 +47,7 @@ def main() -> None:
         embeddings = EmbeddingWorker(worker)
         graph = GraphWorker(worker)
         github = GitHubWorker(worker)
+        prevention = PreventionWorker(worker)
         delay = 5
         failures = 0
         print("Worker started. AI is off unless explicitly enabled; one job at a time.", flush=True)
@@ -53,6 +56,8 @@ def main() -> None:
                 worked = worker.once()
                 if not worked:
                     worked = github.once()
+                if not worked:
+                    worked = prevention.once()
                 if not worked:
                     worked = embeddings.once()
                 if not worked:
@@ -79,6 +84,8 @@ def main() -> None:
         try:
             if github is not None:
                 github.close()
+            if prevention is not None:
+                prevention.close()
             if graph is not None:
                 graph.close()
         finally:

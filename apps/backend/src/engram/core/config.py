@@ -21,6 +21,8 @@ class Settings(BaseModel):
     smtp_username: str = ""
     smtp_password: SecretStr = SecretStr("")
     smtp_from: str = ""
+    prevention_enabled: bool = False
+    prevention_ai_enabled: bool = False
     github_enabled: bool = False
     github_app_id: int = 0
     github_client_id: str = ""
@@ -153,6 +155,8 @@ class Settings(BaseModel):
             "smtp_username",
             "smtp_password",
             "smtp_from",
+            "prevention_enabled",
+            "prevention_ai_enabled",
             "github_enabled",
             "github_app_id",
             "github_client_id",

@@ -1,13 +1,17 @@
 # Engram progress
 
-Current status: Phases 00-08 are merged (Phase 08: d6b7de8). The user accepted
-Phase 09's scoped native/browser checkpoint on 20 December 2026. Read-only
-GitHub authorization, incremental file/issue/PR/comment ingestion, real signed
-webhooks, redelivery and disconnect invalidation passed the supplied checks.
-Final CI for the follow-up changes is required before merging; Phase 10 has not
-started. See [Phase 09 review](docs/development/PHASE_09_REVIEW.md).
+Current status: Phases 00-09 are merged; Phase 09 merge is 8ad4f58,
+as confirmed by the user's clean main checkout. Phase 10 implementation is on
+feature/phase-10-prevention-engine. It adds evidence-backed prevention and a
+human-review inbox. Hosted CI with telemetry/provider egress blocked and the
+scoped native positive/negative PR checks remain required before acceptance.
+See [Phase 10 review](docs/development/PHASE_10_REVIEW.md).
 
-The final native inspection confirmed nine fixture sources deleted, zero chunks
+No new dependencies, GitHub permissions, model choices or AI cap changes.
+Model-free operation is the default. No agent-side provider request, cloud
+migration, service launch or Git mutation was made for Phase 10.
+
+Phase 09's final native inspection confirmed nine fixture sources deleted, zero chunks
 and zero AI reservations. Original-file cleanup remains asynchronous; physical
 object absence was not verified. One provider_unavailable pause recovered after
 an explicit retry; its original cause is unclassified. Safe diagnostics are now
@@ -22,8 +26,7 @@ needs the opt-in receiver and a deliberately activated temporary tunnel.
 
 Local test/typecheck execution remains blocked following automatic approval
 review of Application Insights egress. The user chose hosted CI with telemetry
-blocked. Foundation/secrets passed at fca8b42; later source/test changes need a
-fresh hosted run. Staging, commit, push and merge remain manual.
+blocked. Phase 09 is now merged; the new Phase 10 changes need a fresh hosted run. Staging, commit, push and merge remain manual.
 
 ## Authoritative baseline
 

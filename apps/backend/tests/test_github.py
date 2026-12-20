@@ -69,6 +69,31 @@ def test_transport_is_fixed_origin_no_redirects_and_no_repository_write():
         client.close()
 
 
+def test_only_exact_immutable_sha_comparison_allows_triple_dot_separator():
+    requests = []
+
+    def respond(request):
+        requests.append(request)
+        return httpx2.Response(200, json={"files": []})
+
+    client = GitHubClient(Settings(), httpx2.MockTransport(respond))
+    try:
+        path = f"/repos/synthetic/demo/compare/{'a' * 40}...{'b' * 40}"
+        assert client.request(path, "synthetic") == {"files": []}
+        assert len(requests) == 1 and requests[0].method == "GET"
+        for bad in (
+            "/repos/synthetic/demo/compare/main...feature",
+            "/repos/../demo/compare/a...b",
+            path + "/../issues",
+            path + "?page=2",
+        ):
+            with pytest.raises(GitHubError, match="request_not_allowed"):
+                client.request(bad, "synthetic")
+        assert len(requests) == 1
+    finally:
+        client.close()
+
+
 @pytest.mark.parametrize(
     "status,headers,code",
     [
