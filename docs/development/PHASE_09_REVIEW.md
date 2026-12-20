@@ -45,7 +45,14 @@ The workflow installs/audits locked dependencies separately, then runs quality
 checks under a dedicated unprivileged UID with IPv4/IPv6 egress denied except
 for the synthetic local PostgreSQL service. A clean environment disables tracing
 and carries no App, model or repository secrets. The hosted firewall setup and
-full checks still need their first observed CI run; no successful run is claimed.
+the complete checks still require a successful hosted run.
+
+The user's first hosted screenshot shows dependency installs/audits succeeded,
+but the isolated check user could not traverse the runner workspace path. Tests
+had not started. The CI helper now grants that UID search-only ACLs on workspace
+ancestors, restores their original ACLs on exit and checks workspace readability
+before invoking the suites. Provider/telemetry egress restrictions are unchanged.
+This repair still requires a hosted rerun; it is not a test-suite pass.
 
 Native migration 0011, real App authorization, real signed delivery, bounded
 ingestion/revisions, browser review and dependency advisory checks remain open.
