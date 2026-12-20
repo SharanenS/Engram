@@ -52,7 +52,15 @@ but the isolated check user could not traverse the runner workspace path. Tests
 had not started. The CI helper now grants that UID search-only ACLs on workspace
 ancestors, restores their original ACLs on exit and checks workspace readability
 before invoking the suites. Provider/telemetry egress restrictions are unchanged.
-This repair still requires a hosted rerun; it is not a test-suite pass.
+The next hosted run passed the external TCP-denial probe, lint, formatting and
+strict Python types. Backend tests reached 233 passed and two failed (all fourteen
+GitHub provider unit cases passed). Frontend checks had not started. The failures
+were an old configuration test matching field names containing `secret`, and
+Alembic treating `:true` inside a JSON literal as a bind parameter. The assertion
+now checks actual sensitive values and masking. Migration 0011 uses literal driver
+SQL online and escapes text-parser colons for offline rendering, with an offline
+JSON-preservation assertion. Both repairs require a new hosted run; no complete
+backend, frontend or phase pass is claimed.
 
 Native migration 0011, real App authorization, real signed delivery, bounded
 ingestion/revisions, browser review and dependency advisory checks remain open.

@@ -43,12 +43,20 @@
   "limits": "Prepared implementation and local SQL/static evidence do not establish provider interoperability or runtime-suite success.",
   "verification_decision": "User selected clean hosted CI before merging; telemetry remains blocked.",
   "hosted_ci": {
-    "status": "first_attempt_failed_before_tests; directory-access repair prepared, rerun pending",
+    "status": "second_attempt: 233 backend tests passed, 2 failed; repairs prepared, rerun pending",
     "network": "dedicated UID; IPv4/IPv6 denied except synthetic local PostgreSQL",
     "secrets": "clean check environment; no model or GitHub App credentials",
     "checkpoint": "manual draft PR; phase acceptance remains pending",
     "local_shell_parse": "unavailable: Git Bash could not initialize its MSYS named object in this execution environment; no hosted shell pass claimed",
-    "observed_failure": "User screenshot: cd /home/runner/work/Engram/Engram: Permission denied under isolated check UID",
-    "repair": "Grant only check UID ancestor search ACLs, restore original ACLs on exit, preflight workspace readability; external egress rules unchanged"
+    "observed_failure": [
+      "Configuration assertion matched secret field names instead of secret values",
+      "Alembic parsed JSON :true as a required bind parameter in migration 0011"
+    ],
+    "repair": "Configuration value/masking assertions; literal driver SQL online and colon escaping offline; JSON-preservation assertion",
+    "observed_passes": [
+      "External TCP denial probe",
+      "Backend lint/format/strict types",
+      "14 GitHub provider unit cases"
+    ]
   }
 }

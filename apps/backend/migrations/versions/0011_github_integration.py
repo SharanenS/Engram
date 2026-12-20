@@ -11,7 +11,13 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.execute(Path(__file__).with_suffix(".sql").read_text(encoding="utf-8"))
+    sql = Path(__file__).with_suffix(".sql").read_text(encoding="utf-8")
+    # This checked-in SQL has JSON colons and PostgreSQL percent literals, not
+    # caller parameters. Preserve them through both Alembic execution modes.
+    if op.get_context().as_sql:
+        op.execute(sql.replace(":", r"\:"))
+    else:
+        op.get_bind().exec_driver_sql(sql, execution_options={"no_parameters": True})
 
 
 def downgrade() -> None:

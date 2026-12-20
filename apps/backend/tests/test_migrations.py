@@ -22,6 +22,7 @@ def test_one_head_and_postgres_offline_sql():
     assert "CREATE TABLE alembic_version" in sql
     assert "ENABLE ROW LEVEL SECURITY" in sql
     assert "public.engram_workspace" in sql
+    assert "'{\"skip\":true}'" in sql
 
 
 def test_local_upgrade_downgrade_and_repeat():
