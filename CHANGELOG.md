@@ -1,6 +1,20 @@
 # Changelog
 
-## Phase 08 - scoped functional checkpoint accepted
+## Phase 09 - implementation prepared; verification pending
+
+- Prepared user-selected hosted verification with a dedicated check user and
+  provider/telemetry egress denied; dependency installation/audits remain separate.
+  Hosted execution and native/browser acceptance remain pending.
+
+- Added read-only GitHub App authorization, signed durable webhooks and bounded,
+  fenced incremental repository ingestion into private canonical sources.
+- Added revision locators, component metadata, status/sync/disconnect controls,
+  current provider-access expiry and revocation cleanup.
+- Added migration/setup, isolated SQL permission contracts and provider/browser
+  review instructions. Runtime verification is blocked by automatic approval
+  review of an Application Insights connection; no phase acceptance claimed.
+
+## Phase 08 - merged at d6b7de8
 
 - Fixed turn scrolling, rename dismissal, feedback acknowledgement, regeneration notices and themed delete confirmation. Saved quota fallbacks now explain why document matches replace an AI answer; added read-only synthetic outcome inspection.
 
@@ -55,7 +69,7 @@
   retaining live identity/source authorization. Actual browser latency is pending.
 - Hosted bucket/worker/migration setup and browser acceptance remain pending.
 
-## Phase 02 — awaiting browser review
+## Phase 02 â€” awaiting browser review
 
 - Fixed workspace snapshot SQL's variable/row-alias collision in forward revision
   0003_workspace_snapshot. Reproduced SQLSTATE 42702 with synthetic embedded

@@ -6,9 +6,10 @@ Engram is a chat-first GraphRAG platform for software development companies. It 
 
 ## Status
 
-Planning baseline approved. Phases 00–07 are merged; Phase 07 merge is 8df5885.
-Phase 08 private conversational intelligence passed scoped native checks and user browser review; ready for a manual Git checkpoint, with hosted CI/audit pending. See [Phase 08 review](docs/development/PHASE_08_REVIEW.md)
-for setup, model-free validation, limits and service lifecycle.
+Planning baseline approved. Phases 00-08 are merged; Phase 08 merge is d6b7de8.
+Phase 09 read-only GitHub integration is prepared locally, with runtime and real
+provider/browser gates pending. See [Phase 09 review](docs/development/PHASE_09_REVIEW.md)
+for setup, checks, limits and service lifecycle. It is not yet accepted.
 
 The fixed planning reference is **Engram_Master_Project_Specification(1).docx**, version 1.0, dated 14 December 2026. Approved decisions must not change without explicit user authorization. Unverified provider limits and technical choices must be validated as required by the specification.
 
@@ -27,7 +28,7 @@ The fixed planning reference is **Engram_Master_Project_Specification(1).docx**,
 - Strict LKR 0 additional expenditure; Azure credits remain reserved without explicit approval.
 - Public appropriately licensed or synthetic development data only.
 - No automatic code changes, PR approval, rejection, merge or deployment by the product.
-- Follow all 15 phases (00–14), acceptance criteria and phase approval gates.
+- Follow all 15 phases (00â€“14), acceptance criteria and phase approval gates.
 - No automatic Git staging, commits or pushes. Review changes and run relevant checks before manual Git operations.
 - Never commit secrets, credentials, local environments, dependencies or local agent instructions.
 

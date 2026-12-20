@@ -7,6 +7,7 @@ from threading import Event
 from engram.core.config import Settings
 from engram.identity import close_provider_client
 from engram.workers.embedding import EmbeddingWorker
+from engram.workers.github import GitHubWorker
 from engram.workers.graph import GraphWorker
 from engram.workers.ingestion import IngestionWorker
 
@@ -32,6 +33,7 @@ def main() -> None:
     for name in (signal.SIGINT, signal.SIGTERM):
         signal.signal(name, stop)
     graph: GraphWorker | None = None
+    github: GitHubWorker | None = None
     try:
         worker = IngestionWorker(config)
         if args.retry_cleanup:
@@ -42,12 +44,15 @@ def main() -> None:
             return
         embeddings = EmbeddingWorker(worker)
         graph = GraphWorker(worker)
+        github = GitHubWorker(worker)
         delay = 5
         failures = 0
         print("Worker started. AI is off unless explicitly enabled; one job at a time.", flush=True)
         while not stopping.is_set():
             try:
                 worked = worker.once()
+                if not worked:
+                    worked = github.once()
                 if not worked:
                     worked = embeddings.once()
                 if not worked:
@@ -72,6 +77,8 @@ def main() -> None:
         raise SystemExit(1) from None
     finally:
         try:
+            if github is not None:
+                github.close()
             if graph is not None:
                 graph.close()
         finally:

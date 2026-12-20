@@ -13,6 +13,7 @@ def main():
     parser.add_argument("service", choices=("api", "web", "build", "worker"))
     parser.add_argument("--api-port", type=int, default=8001)
     parser.add_argument("--web-port", type=int, default=58240)
+    parser.add_argument("--no-ai", action="store_true", help="Disable model calls in this runtime only")
     parser.add_argument(
         "--once", action="store_true", help="Worker: process at most one job"
     )
@@ -154,6 +155,19 @@ def main():
         for field in ("URI", "USERNAME", "PASSWORD"):
             if "NEO4J_" + field in values:
                 environment["ENGRAM_NEO4J_" + field] = values["NEO4J_" + field]
+    # GitHub credentials are server-only, never exported to the frontend build/runtime.
+    for key in list(environment):
+        if key.startswith("ENGRAM_GITHUB_"):
+            environment.pop(key, None)
+    if args.service in ("api", "worker"):
+        allowed_github = {"ENGRAM_GITHUB_ENABLED", "ENGRAM_GITHUB_APP_ID", "ENGRAM_GITHUB_PRIVATE_KEY_FILE"}
+        if args.service == "api":
+            allowed_github.update({"ENGRAM_GITHUB_CLIENT_ID", "ENGRAM_GITHUB_CLIENT_SECRET", "ENGRAM_GITHUB_WEBHOOK_SECRET", "ENGRAM_GITHUB_INGEST_KEY"})
+        environment.update({key: private_values[key] for key in allowed_github if key in private_values})
+    if args.no_ai and args.service in ("api", "worker"):
+        environment["ENGRAM_AI_ENABLED"] = "false"
+        environment["ENGRAM_GRAPH_EXTRACTION_ENABLED"] = "false"
+        environment.pop("ENGRAM_GEMINI_API_KEY", None)
     bypass = environment.get("NO_PROXY", environment.get("no_proxy", ""))
     environment["NO_PROXY"] = environment["no_proxy"] = bypass + ",localhost,127.0.0.1"
     if args.service == "api":

@@ -1,18 +1,28 @@
 # Engram progress
 
-Current status: Phases 00–07 are merged. Phase 07 merge 8df5885 was confirmed
-by the user's fast-forward and clean feature/phase-08-agentic-rag branch creation.
-Phase 08 adds private conversational intelligence. Native migration 0010 and the model-free API/history/SSE check passed; the corrected scoped browser checkpoint was accepted on 20 December 2026. Ready for manual Git checkpoint; hosted CI/audit remains a merge gate. See [Phase 08 review](docs/development/PHASE_08_REVIEW.md).
+Current status: Phases 00-08 are merged. The user's fast-forward confirms Phase
+08 merge d6b7de8 and clean creation of feature/phase-09-github-integration.
+Phase 09 read-only GitHub integration is prepared locally; native setup, real
+provider/browser validation, runtime checks and advisory audits remain pending.
+See [Phase 09 review](docs/development/PHASE_09_REVIEW.md).
 
-LangGraph 1.3.3 is installed by the user's native locked uv workflow (110 resolved
-packages). No agent-side Gemini requests or automatic Git writes. Services remain
-stopped until migration/setup. API/web are needed for conversation review; worker
-only for document processing or cleanup. All can stop between sessions; uncertain
-provider stages do not automatically replay. Master specification unchanged.
+User native locked dependency installation resolved 114 packages including PyJWT
+2.15.1. No agent-side GitHub/Gemini calls, provider writes or Git mutations.
+Services remain stopped. The Phase 09 launcher disables AI by default. Keep
+API/web/worker running during GitHub sync review; all may stop between sessions.
+Imported GitHub evidence expires closed after five minutes without a worker
+provider check. Master specification and model caps remain unchanged.
+
+Automatic approval review blocked backend tests, frontend tests and typecheck
+because of an unapproved outbound Application Insights connection. No alternate
+local execution was used. The user chose clean hosted CI with telemetry blocked.
+The workflow is prepared; a manual draft Git checkpoint is needed to run it.
+Passing hosted CI and native/provider/browser gates is required before merging
+or phase acceptance.
 
 ## Authoritative baseline
 
-Engram_Master_Project_Specification(1).docx — version 1.0, 14 December 2026.
+Engram_Master_Project_Specification(1).docx â€” version 1.0, 14 December 2026.
 
 Preserve approved scope, architecture, UI, budget, security and acceptance criteria. Report blockers and conflicts; obtain explicit authorization before changing approved decisions.
 
@@ -128,7 +138,7 @@ For each important working milestone and completed phase:
 
 Use focused commit messages describing actual changes, for example `feat(ingestion): add document validation` or `docs: record phase 00 validation results`. Keep `main` stable; use `feature/phase-XX` branches as needed. Do not weaken tests or claim unmeasured results.
 
-## Phase 02 implementation checkpoint — 15 December 2026
+## Phase 02 implementation checkpoint â€” 15 December 2026
 
 Phase 01 PR #2 merged at 75e080f; corrected PR run 49351812612 and main run
 49352105598 succeeded. User created clean feature/phase-02-authentication-app-shell.
@@ -392,7 +402,7 @@ or automatic Git writes were made for this fix.
   checkpoints and feedback. Direct raw-history grants are denied; historical source
   evidence is resolved/redacted inside the authenticated SQL function.
 - Added bounded LangGraph retrieval/evaluation/refinement/validation, contextual
-  follow-ups, optional 3–5 subquestion planning and at most one answer-generation call.
+  follow-ups, optional 3â€“5 subquestion planning and at most one answer-generation call.
 - Added validated SSE progress/results, duplicate admission, cancellation, safe
   resume, explicit regeneration, private attachments via Knowledge and reviewed
   manual contribution. No automatic organizational memory publishing.

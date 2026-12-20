@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-20",
+  "phase": 9,
+  "baseline": "d6b7de8",
+  "accepted": false,
+  "native_dependency_install": {
+    "status": "passed_user_run",
+    "resolved_packages": 114,
+    "pyjwt": "2.15.1"
+  },
+  "checks": {
+    "python_syntax": "passed_without_imports",
+    "backend_lint": "passed",
+    "backend_format": "passed_56_files",
+    "backend_types": "passed_25_source_files",
+    "frontend_changed_file_lint_format": "passed_7_files",
+    "embedded_migrations": "passed_0002_through_0011",
+    "embedded_authorization_contracts": "passed_phases_02_through_09",
+    "diff_whitespace": "passed",
+    "secret_scan": {
+      "status": "passed_no_leaks",
+      "scope": "279 Git-visible files in an isolated snapshot, before this metadata report was written"
+    }
+  },
+  "blocked": {
+    "backend_runtime_tests": "automatic_approval_review_application_insights_egress",
+    "frontend_runtime_tests": "automatic_approval_review_application_insights_egress",
+    "frontend_typecheck": "automatic_approval_review_application_insights_egress"
+  },
+  "pending": [
+    "frontend_production_build",
+    "native_postgresql_and_storage",
+    "real_github_app_authorization",
+    "real_signed_webhook_delivery",
+    "bounded_repository_revision_ingestion",
+    "browser_review",
+    "dependency_advisory_audits"
+  ],
+  "agent_model_requests": 0,
+  "agent_github_requests": 0,
+  "git_mutations": false,
+  "telemetry_note": "Automatic approval review detected outbound Application Insights HTTPS requests that might transmit test/environment metadata. Origin unproven; no alternate execution attempted.",
+  "limits": "Prepared implementation and local SQL/static evidence do not establish provider interoperability or runtime-suite success.",
+  "verification_decision": "User selected clean hosted CI before merging; telemetry remains blocked.",
+  "hosted_ci": {
+    "status": "prepared_not_run",
+    "network": "dedicated UID; IPv4/IPv6 denied except synthetic local PostgreSQL",
+    "secrets": "clean check environment; no model or GitHub App credentials",
+    "checkpoint": "manual draft PR; phase acceptance remains pending",
+    "local_shell_parse": "unavailable: Git Bash could not initialize its MSYS named object in this execution environment; no hosted shell pass claimed"
+  }
+}

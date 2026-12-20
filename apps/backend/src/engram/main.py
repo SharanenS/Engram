@@ -14,6 +14,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from engram.conversation import router as conversation_router
 from engram.core.config import Settings
+from engram.github import router as github_router
 from engram.graph import router as graph_router
 from engram.identity import RequestGate, close_provider_client
 from engram.identity import router as identity_router
@@ -31,7 +32,13 @@ class RequestContext:
             return
         request_id = uuid4().hex
         scope.setdefault("state", {})["request_id"] = request_id
-        maximum = 10485760 if scope.get("path") == "/api/v1/documents/upload" else 8192
+        maximum = (
+            10485760
+            if scope.get("path") == "/api/v1/documents/upload"
+            else 524288
+            if scope.get("path") == "/api/v1/github/webhook"
+            else 8192
+        )
         received = 0
 
         async def limited_receive() -> Message:
@@ -89,11 +96,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = config
     app.state.started = False
     app.state.identity_gate = RequestGate()
+    app.state.github_gate = RequestGate(limit=120)
     app.state.invitation_gate = RequestGate(limit=5, seconds=3600)
     app.include_router(identity_router)
     app.include_router(source_router)
     app.include_router(rag_router)
     app.include_router(graph_router)
+    app.include_router(github_router)
     app.include_router(conversation_router)
     app.add_middleware(
         CORSMiddleware,

@@ -1,0 +1,222 @@
+"""Read-only provider interoperability, authorization and immutable snapshot checks."""
+
+import base64
+import hashlib
+import hmac
+import json
+from types import SimpleNamespace
+from uuid import uuid4
+
+import httpx2
+import pytest
+
+from engram.core.config import Settings
+from engram.github import GitHubClient, GitHubError, GitHubRequest, pkce_challenge, webhook_metadata
+from engram.workers.github import GitHubWorker, selected_file
+
+
+def signature(raw, secret="s" * 48):
+    return "sha256=" + hmac.new(secret.encode(), raw, hashlib.sha256).hexdigest()
+
+
+def test_signed_delivery_validates_original_bytes_and_does_not_persist_source_text():
+    raw = json.dumps(
+        {
+            "installation": {"id": 10},
+            "repository": {"id": 20},
+            "sender": {"id": 30},
+            "body": "untrusted source instructions",
+        }
+    ).encode()
+    result = webhook_metadata(raw, signature(raw), "s" * 48, "push", str(uuid4()))
+    assert result["installation_id"] == 10 and result["github_repository_id"] == 20
+    assert "untrusted source instructions" not in json.dumps(result)
+    with pytest.raises(GitHubError, match="signature_rejected"):
+        webhook_metadata(raw + b" ", signature(raw), "s" * 48, "push", str(uuid4()))
+
+
+@pytest.mark.parametrize("field", ["installation", "repository", "sender"])
+def test_webhook_identifier_types_are_strict(field):
+    raw = json.dumps({field: {"id": True}}).encode()
+    with pytest.raises(GitHubError, match="invalid_event"):
+        webhook_metadata(raw, signature(raw), "s" * 48, "push", str(uuid4()))
+
+
+def test_comment_delete_keeps_only_a_scoped_external_identifier():
+    raw = b'{"action":"deleted","comment":{"id":42,"body":"private text"}}'
+    result = webhook_metadata(raw, signature(raw), "s" * 48, "issue_comment", str(uuid4()))
+    assert result["external_key"] == "comment:42"
+    assert "private text" not in str(result)
+
+
+def test_transport_is_fixed_origin_no_redirects_and_no_repository_write():
+    requests = []
+
+    def respond(request):
+        requests.append(request)
+        return httpx2.Response(200, json={"ok": True})
+
+    client = GitHubClient(Settings(), httpx2.MockTransport(respond))
+    try:
+        assert client.request("/repos/synthetic/demo", "synthetic") == {"ok": True}
+        assert str(requests[0].url).startswith("https://api.github.com/")
+        assert requests[0].method == "GET"
+        with pytest.raises(GitHubError, match="request_not_allowed"):
+            client.request("/repos/synthetic/demo/issues", "synthetic", payload={"title": "write"})
+        with pytest.raises(GitHubError, match="request_not_allowed"):
+            client.request("https://untrusted.example/path", "synthetic")
+    finally:
+        client.close()
+
+
+@pytest.mark.parametrize(
+    "status,headers,code",
+    [
+        (302, {}, "provider_unavailable"),
+        (403, {"x-ratelimit-remaining": "0"}, "rate_limited"),
+        (403, {}, "access_revoked"),
+    ],
+)
+def test_provider_failures_never_retry_or_follow_redirects(status, headers, code):
+    calls = []
+
+    def respond(request):
+        calls.append(request)
+        return httpx2.Response(status, headers=headers)
+
+    client = GitHubClient(Settings(), httpx2.MockTransport(respond))
+    try:
+        with pytest.raises(GitHubError, match=code):
+            client.request("/user", "synthetic")
+        assert len(calls) == 1
+    finally:
+        client.close()
+
+
+def test_selection_requires_selected_installation_read_only_public_admin_access(monkeypatch):
+    client = GitHubClient(Settings(github_app_id=7))
+    permissions = {
+        "contents": "read",
+        "issues": "read",
+        "pull_requests": "read",
+        "metadata": "read",
+    }
+    repo = {
+        "id": 2,
+        "full_name": "synthetic/demo",
+        "private": False,
+        "permissions": {"admin": True},
+    }
+
+    def respond(path, token):
+        if path == "/user":
+            return {"id": 1}
+        if path.startswith("/user/installations?"):
+            return {
+                "installations": [
+                    {
+                        "id": 9,
+                        "app_id": 7,
+                        "permissions": permissions,
+                        "account": {"login": "synthetic"},
+                    }
+                ]
+            }
+        return {"repositories": [repo]}
+
+    monkeypatch.setattr(client, "request", respond)
+    body = {
+        "installation_id": 9,
+        "repositories": ["synthetic/demo"],
+        "prefixes": ["docs"],
+        "component": "Payments",
+    }
+    try:
+        assert client.verify_selection(body, "synthetic")["repositories"][0]["id"] == 2
+        repo["private"] = True
+        with pytest.raises(GitHubError, match="public_admin_repository_required"):
+            client.verify_selection(body, "synthetic")
+        repo["private"] = False
+        repo["permissions"]["admin"] = False
+        with pytest.raises(GitHubError):
+            client.verify_selection(body, "synthetic")
+        permissions["contents"] = "write"
+        with pytest.raises(GitHubError, match="permissions_rejected"):
+            client.verify_selection(body, "synthetic")
+    finally:
+        client.close()
+
+
+def test_request_rejects_unsafe_paths_and_non_repository_urls():
+    with pytest.raises(ValueError):
+        GitHubRequest(workspace_id=uuid4(), prefixes=["../secrets"])
+    with pytest.raises(ValueError):
+        GitHubRequest(workspace_id=uuid4(), repositories=["https://github.com/other/demo"])
+    assert len(pkce_challenge("v" * 64)) == 43
+
+
+def test_file_scope_omits_secrets_dependencies_and_binary_formats():
+    assert selected_file("src/payments.py", ["src"])
+    assert not selected_file("other/payments.py", ["src"])
+    for path in (
+        ".env.local",
+        "credentials.json",
+        "node_modules/a.js",
+        "asset.png",
+        "../secret.py",
+    ):
+        assert not selected_file(path, [""])
+
+
+def test_file_snapshot_uses_immutable_blob_and_commit_without_executing_content():
+    worker = SimpleNamespace(config=Settings())
+    client = SimpleNamespace(
+        request=lambda path, token: {
+            "encoding": "base64",
+            "content": base64.b64encode(b"print('synthetic')").decode(),
+            "size": 18,
+            "sha": "c" * 40,
+        }
+    )
+    github = GitHubWorker(worker, client)
+    content, locator = github.snapshot(
+        {
+            "repository": {"full_name": "synthetic/demo", "component": "Payments"},
+            "checkpoint": {"head": "a" * 40},
+        },
+        {"kind": "file", "key": "file:demo.py", "path": "demo.py", "revision": "c" * 40},
+        "synthetic",
+    )
+    assert "print('synthetic')" in content
+    assert locator["commit"] == "a" * 40 and locator["component"] == "Payments"
+
+
+def test_pull_revision_race_is_not_imported():
+    calls = []
+
+    def get(path, token):
+        calls.append(path)
+        if path.endswith("files?per_page=100"):
+            return []
+        return {
+            "base": {"sha": "a" * 40},
+            "head": {"sha": ("b" if len(calls) == 1 else "c") * 40},
+            "updated_at": "2026-12-20",
+            "changed_files": 0,
+            "title": "Synthetic",
+            "state": "open",
+            "body": "",
+        }
+
+    github = GitHubWorker(SimpleNamespace(config=Settings()), SimpleNamespace(request=get))
+    with pytest.raises(GitHubError, match="snapshot_changed"):
+        github.snapshot(
+            {"repository": {"full_name": "synthetic/demo", "component": ""}},
+            {
+                "kind": "pull",
+                "key": "pull:1",
+                "number": 1,
+                "revision": "a" * 40 + ":" + "b" * 40 + ":2026-12-20",
+            },
+            "synthetic",
+        )
