@@ -127,3 +127,11 @@ Phase 07 promotes the Phase 00 exact graph versions/overrides and declaration pa
 ## Phase 08 runtime addition
 
 User native lock/sync resolved 110 packages and installed LangGraph 1.3.3, langgraph-checkpoint 4.4.1 and langchain-core 1.9.5. Exact hashes/transitives remain in apps/backend/uv.lock. This reuses the Phase 00 LangGraph version with newly resolved compatible transitive versions. No frontend dependency additions. LangSmith tracing is disabled; no LangSmith account/service is activated. Hosted dependency advisory audits remain a merge gate.
+
+## Phase 09 authentication dependency
+
+User native locked installation resolved 114 packages: PyJWT 2.15.1 with
+cryptography 51.0.1, cffi 2.1.1 and pycparser 3.12. Standard RS256 App JWT signing
+uses this established library. No frontend dependency additions, model-space
+changes or enabled telemetry service. Installation is not a vulnerability audit;
+runtime and hosted advisory gates remain open.

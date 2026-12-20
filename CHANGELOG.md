@@ -1,6 +1,20 @@
 # Changelog
 
-## Phase 08 - scoped functional checkpoint accepted
+## Phase 09 - scoped native/browser checkpoint accepted; final CI pending
+
+- Added owner-bound read-only GitHub App connections, signed durable webhooks
+  and bounded fenced ingestion into private canonical revision snapshots.
+- User verified file updates, issue/comment and PR revisions, real webhook
+  receipt, unchanged redelivery and disconnect evidence invalidation with zero
+  fixture AI reservations. Original object cleanup remains asynchronous.
+- Added readable source previews, centered reader/download/version navigation,
+  formatted PR patches and independent keyword search within conversations.
+- Added webhook-only local forwarding and sanitized worker diagnostics. One
+  provider pause recovered; its original cause remains unclassified.
+- Earlier hosted foundation/secrets checks passed. Final CI for subsequent changes
+  remains a merge gate; telemetry stays blocked and Git actions remain manual.
+
+## Phase 08 - merged at d6b7de8
 
 - Fixed turn scrolling, rename dismissal, feedback acknowledgement, regeneration notices and themed delete confirmation. Saved quota fallbacks now explain why document matches replace an AI answer; added read-only synthetic outcome inspection.
 
@@ -55,7 +69,7 @@
   retaining live identity/source authorization. Actual browser latency is pending.
 - Hosted bucket/worker/migration setup and browser acceptance remain pending.
 
-## Phase 02 — awaiting browser review
+## Phase 02 â€” awaiting browser review
 
 - Fixed workspace snapshot SQL's variable/row-alias collision in forward revision
   0003_workspace_snapshot. Reproduced SQLSTATE 42702 with synthetic embedded

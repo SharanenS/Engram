@@ -21,6 +21,13 @@ class Settings(BaseModel):
     smtp_username: str = ""
     smtp_password: SecretStr = SecretStr("")
     smtp_from: str = ""
+    github_enabled: bool = False
+    github_app_id: int = 0
+    github_client_id: str = ""
+    github_client_secret: SecretStr = SecretStr("")
+    github_private_key_file: str = ""
+    github_webhook_secret: SecretStr = SecretStr("")
+    github_ingest_key: SecretStr = SecretStr("")
     graph_read_enabled: bool = False
     graph_extraction_enabled: bool = False
     graph_projection_enabled: bool = False
@@ -146,6 +153,13 @@ class Settings(BaseModel):
             "smtp_username",
             "smtp_password",
             "smtp_from",
+            "github_enabled",
+            "github_app_id",
+            "github_client_id",
+            "github_client_secret",
+            "github_private_key_file",
+            "github_webhook_secret",
+            "github_ingest_key",
             "graph_read_enabled",
             "graph_extraction_enabled",
             "graph_projection_enabled",

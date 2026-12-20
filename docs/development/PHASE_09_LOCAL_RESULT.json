@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-20",
+  "phase": 9,
+  "baseline": "d6b7de8",
+  "accepted": false,
+  "native_dependency_install": {
+    "status": "passed_user_run",
+    "resolved_packages": 114,
+    "pyjwt": "2.15.1"
+  },
+  "checks": {
+    "python_syntax": "passed_without_imports_final_git_visible_snapshot",
+    "backend_lint": "passed_final",
+    "backend_format": "passed_58_files",
+    "backend_types": "passed_26_source_files",
+    "frontend_changed_file_lint_format": "passed_7_files",
+    "embedded_migrations": "passed_0002_through_0011",
+    "embedded_authorization_contracts": "passed_phases_02_through_09",
+    "diff_whitespace": "passed_final",
+    "secret_scan": {
+      "status": "passed_no_leaks",
+      "scope": "288 Git-visible files; snapshot before recording these final metadata counts"
+    }
+  },
+  "blocked": {
+    "backend_runtime_tests": "automatic_approval_review_application_insights_egress",
+    "frontend_runtime_tests": "automatic_approval_review_application_insights_egress",
+    "frontend_typecheck": "automatic_approval_review_application_insights_egress"
+  },
+  "pending": [
+    "final_hosted_ci_for_followup_changes",
+    "physical_original_object_cleanup_confirmation_not_claimed"
+  ],
+  "agent_model_requests": 0,
+  "agent_github_requests": 0,
+  "git_mutations": false,
+  "telemetry_note": "Automatic approval review detected outbound Application Insights HTTPS requests that might transmit test/environment metadata. Origin unproven; no alternate execution attempted.",
+  "limits": "Scoped public/synthetic pilot and user-reported manual outcomes; no physical Storage object-absence, complete history, sustained reliability or prevention-quality claim.",
+  "verification_decision": "User selected clean hosted CI before merging; telemetry remains blocked.",
+  "hosted_ci": {
+    "status": "user screenshot: foundation and secrets passed at fca8b42; subsequent UI edits require new CI",
+    "network": "dedicated UID; IPv4/IPv6 denied except synthetic local PostgreSQL",
+    "secrets": "clean check environment; no model or GitHub App credentials",
+    "checkpoint": "manual draft PR; phase acceptance remains pending",
+    "local_shell_parse": "unavailable: Git Bash could not initialize its MSYS named object in this execution environment; no hosted shell pass claimed",
+    "observed_failure": [
+      "Configuration assertion matched secret field names instead of secret values",
+      "Alembic parsed JSON :true as a required bind parameter in migration 0011"
+    ],
+    "repair": "Configuration value/masking assertions; literal driver SQL online and colon escaping offline; JSON-preservation assertion",
+    "observed_passes": [
+      "External TCP denial probe",
+      "Backend lint/format/strict types",
+      "14 GitHub provider unit cases"
+    ]
+  },
+  "native_browser_observations": {
+    "source": "user command outputs, screenshots and confirmations",
+    "migration_and_enable": "passed",
+    "github_connection": "passed",
+    "initial_sync": "success, 4 source records",
+    "private_knowledge_and_keyword_search": "user confirmed passed",
+    "unchanged_sync_no_new_readme_version": "user confirmed passed",
+    "readme_revision_and_marker_search": "user confirmed passed",
+    "scope": "SharanenS/engram-phase09-fixture only",
+    "real_webhook_receipt": "user-run phase09_live.py passed for issue_comment delivery bc4e515e-fc64-11f1-96d7-75b856ee4601; zero AI reservations",
+    "issues_and_comments": "user confirmed passed",
+    "pr_revision_and_marker": "screenshots confirmed 3 to 4 added lines and Version 2",
+    "source_preview_controls": "user confirmed passed after native rebuild",
+    "independent_keyword_search": "user confirmed passed",
+    "webhook_redelivery": "user confirmed HTTP 200, no duplicate source or increased comment version",
+    "disconnect": "user confirmed empty new search; native inspection passed: 9 deleted sources, 0 chunks, 0 AI reservations"
+  },
+  "pending_ui_followup": [
+    "final hosted CI regression suite"
+  ],
+  "current_blocker": "No current sync failure reported; final hosted CI still required.",
+  "diagnostic_followup": "Explicit native retry succeeded after safe diagnostics were added; original provider failure cause remains unclassified.",
+  "manual_checkpoint_accepted": true,
+  "acceptance_note": "User accepted scoped native/browser checks; final CI for follow-up changes is required before merge.",
+  "service_shutdown": "User instructed to deactivate webhook and stop five processes; completion not assumed."
+}

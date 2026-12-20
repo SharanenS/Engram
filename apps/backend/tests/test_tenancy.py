@@ -233,6 +233,9 @@ def test_postgresql_tenant_contract():
             execute_isolated_contract(
                 connection, (contract.parent / "phase08_chat.sql").read_text(encoding="utf-8")
             )
+            execute_isolated_contract(
+                connection, (contract.parent / "phase09_github.sql").read_text(encoding="utf-8")
+            )
         finally:
             transaction.rollback()
     engine.dispose()

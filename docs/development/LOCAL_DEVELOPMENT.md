@@ -135,3 +135,15 @@ See [Phase 07 review](PHASE_07_REVIEW.md) for migration 0009, opt-in server-side
 ## Phase 08 private conversations
 
 See [PHASE_08_REVIEW.md](PHASE_08_REVIEW.md) for migration 0010, model-free native checks, private history/attachments, safe resume and browser review. Dependencies are already installed; do not repeat successful setup. Keep services stopped until migration, then use run_phase08.py api/web (worker only for document jobs). All services may stop between sessions; sent model requests cannot be assumed cancelled.
+
+## Phase 09 GitHub runtime
+
+Follow [PHASE_09_REVIEW.md](PHASE_09_REVIEW.md) before native setup. The wrapper
+`scripts/development/run_phase09.py api|web|worker` disables AI by default. All
+three services are needed during ingestion review. Stop all between sessions;
+GitHub evidence becomes unavailable when its five-minute provider check expires.
+Do not expose a public webhook endpoint until its exact forwarding and App secret
+are deliberately configured. Tokens and private keys belong only in ignored
+configuration. After the accepted checkpoint, deactivate the temporary webhook
+and stop the receiver/tunnel. All services can close between sessions; cleanup
+jobs are recoverable. Final hosted CI covers runtime follow-up verification.

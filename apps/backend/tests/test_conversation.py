@@ -119,6 +119,45 @@ def results(events):
     ]
 
 
+@pytest.mark.parametrize("mode", ["search", "ask"])
+def test_keyword_search_does_not_inherit_prior_questions_but_ask_retains_context(mode):
+    harness = Harness()
+    workflow = harness.flow(mode=mode)
+    workflow.body = workflow.body.model_copy(update={"question": "relayguardcommentcheck"})
+    original_chat = workflow.chat
+    original_retrieval = workflow.retrieval
+    queries = []
+
+    def chat(command, body):
+        if command == "history":
+            return {
+                "turns": [
+                    {
+                        "state": "complete",
+                        "question": "relayguardissuecheck",
+                        "result": {"state": "search_results"},
+                    }
+                ]
+            }
+        return original_chat(command, body)
+
+    def retrieval(command, body):
+        if command == "lexical":
+            queries.append(body["question"])
+        return original_retrieval(command, body)
+
+    workflow.chat = chat
+    workflow.retrieval = retrieval
+    assert results(list(workflow.events()))[0]["state"] in {"search_results", "answered"}
+    assert queries
+    assert all("relayguardcommentcheck" in query for query in queries)
+    if mode == "search":
+        assert queries == ["relayguardcommentcheck"]
+        assert harness.generated == harness.embedded == 0
+    else:
+        assert "relayguardissuecheck" in queries[0]
+
+
 def test_real_langgraph_validates_then_saves_before_emitting_answer():
     harness = Harness()
     frames = list(harness.flow().events())

@@ -96,3 +96,11 @@ validates configuration without contacting the provider.
 
 Phase 04 adds explicit AI activation, embeddings, vector retrieval and cited single-turn
 answers. See [Phase 04 review and setup](../../docs/development/PHASE_04_REVIEW.md). The gateway defaults off; never pass the Gemini key to the web.
+
+## Read-only GitHub integration
+
+Phase 09 adds owner-bound App authorization, signed durable webhook receipts and
+a separate fenced sync queue. Imports use ordinary private Knowledge sources;
+AI indexing/extraction remains explicit. See ../../docs/development/PHASE_09_REVIEW.md
+for native setup, bounded coverage and pending verification gates. Keep App
+private keys and credentials in ignored configuration only.

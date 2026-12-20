@@ -25,10 +25,15 @@ def test_production_rejects_http_and_hides_docs():
 def test_configuration_ignores_setup_credentials(monkeypatch):
     monkeypatch.setenv("SUPABASE_DB_PASSWORD", "setup-only-secret")
     monkeypatch.setenv("GEMINI_API_KEY", "validation-only-key")
+    monkeypatch.setenv("ENGRAM_GITHUB_CLIENT_SECRET", "synthetic-app-credential")
     monkeypatch.setenv("ENGRAM_PORT", "8123")
     settings = Settings.from_environment()
     assert settings.port == 8123
-    assert "secret" not in settings.model_dump_json()
+    serialized = settings.model_dump_json()
+    assert "setup-only-secret" not in serialized
+    assert "validation-only-key" not in serialized
+    assert "synthetic-app-credential" not in serialized
+    assert settings.github_client_secret.get_secret_value() == "synthetic-app-credential"
 
 
 def test_health_lifecycle_and_request_identity():

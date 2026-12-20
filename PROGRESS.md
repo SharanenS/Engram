@@ -1,18 +1,33 @@
 # Engram progress
 
-Current status: Phases 00–07 are merged. Phase 07 merge 8df5885 was confirmed
-by the user's fast-forward and clean feature/phase-08-agentic-rag branch creation.
-Phase 08 adds private conversational intelligence. Native migration 0010 and the model-free API/history/SSE check passed; the corrected scoped browser checkpoint was accepted on 20 December 2026. Ready for manual Git checkpoint; hosted CI/audit remains a merge gate. See [Phase 08 review](docs/development/PHASE_08_REVIEW.md).
+Current status: Phases 00-08 are merged (Phase 08: d6b7de8). The user accepted
+Phase 09's scoped native/browser checkpoint on 20 December 2026. Read-only
+GitHub authorization, incremental file/issue/PR/comment ingestion, real signed
+webhooks, redelivery and disconnect invalidation passed the supplied checks.
+Final CI for the follow-up changes is required before merging; Phase 10 has not
+started. See [Phase 09 review](docs/development/PHASE_09_REVIEW.md).
 
-LangGraph 1.3.3 is installed by the user's native locked uv workflow (110 resolved
-packages). No agent-side Gemini requests or automatic Git writes. Services remain
-stopped until migration/setup. API/web are needed for conversation review; worker
-only for document processing or cleanup. All can stop between sessions; uncertain
-provider stages do not automatically replay. Master specification unchanged.
+The final native inspection confirmed nine fixture sources deleted, zero chunks
+and zero AI reservations. Original-file cleanup remains asynchronous; physical
+object absence was not verified. One provider_unavailable pause recovered after
+an explicit retry; its original cause is unclassified. Safe diagnostics are now
+available. No agent-side Gemini/GitHub calls or Git mutations. Master specification,
+model caps and LKR 0 operating constraints are unchanged.
+
+The user was instructed to deactivate the temporary GitHub webhook and stop all
+five services after the checkpoint; completion is not assumed. All may close
+between sessions. Cleanup jobs remain recoverable. Future GitHub ingestion needs
+API/worker; browser review also needs web; real local webhook delivery additionally
+needs the opt-in receiver and a deliberately activated temporary tunnel.
+
+Local test/typecheck execution remains blocked following automatic approval
+review of Application Insights egress. The user chose hosted CI with telemetry
+blocked. Foundation/secrets passed at fca8b42; later source/test changes need a
+fresh hosted run. Staging, commit, push and merge remain manual.
 
 ## Authoritative baseline
 
-Engram_Master_Project_Specification(1).docx — version 1.0, 14 December 2026.
+Engram_Master_Project_Specification(1).docx â€” version 1.0, 14 December 2026.
 
 Preserve approved scope, architecture, UI, budget, security and acceptance criteria. Report blockers and conflicts; obtain explicit authorization before changing approved decisions.
 
@@ -128,7 +143,7 @@ For each important working milestone and completed phase:
 
 Use focused commit messages describing actual changes, for example `feat(ingestion): add document validation` or `docs: record phase 00 validation results`. Keep `main` stable; use `feature/phase-XX` branches as needed. Do not weaken tests or claim unmeasured results.
 
-## Phase 02 implementation checkpoint — 15 December 2026
+## Phase 02 implementation checkpoint â€” 15 December 2026
 
 Phase 01 PR #2 merged at 75e080f; corrected PR run 49351812612 and main run
 49352105598 succeeded. User created clean feature/phase-02-authentication-app-shell.
@@ -392,7 +407,7 @@ or automatic Git writes were made for this fix.
   checkpoints and feedback. Direct raw-history grants are denied; historical source
   evidence is resolved/redacted inside the authenticated SQL function.
 - Added bounded LangGraph retrieval/evaluation/refinement/validation, contextual
-  follow-ups, optional 3–5 subquestion planning and at most one answer-generation call.
+  follow-ups, optional 3â€“5 subquestion planning and at most one answer-generation call.
 - Added validated SSE progress/results, duplicate admission, cancellation, safe
   resume, explicit regeneration, private attachments via Knowledge and reviewed
   manual contribution. No automatic organizational memory publishing.

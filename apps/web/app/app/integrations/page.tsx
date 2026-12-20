@@ -1,11 +1,13 @@
-import { EmptySection } from "../../../components/empty-section";
-export default function Integrations() {
+import { GitHubIntegrations } from "../../../components/github-integrations";
+import { loadContext } from "../../../lib/context";
+export default async function Integrations() {
+  const context = await loadContext();
+  if (!context.active) return null;
   return (
-    <EmptySection
-      kind="integrations"
-      title="Integrations"
-      description="Connect selected sources with explicit consent and read-only permissions."
-      phase="Phases 09 and 11"
+    <GitHubIntegrations
+      key={context.active.id}
+      workspaceId={context.active.id}
+      owner={context.active.owner_id === context.user.id}
     />
   );
 }

@@ -1,0 +1,15 @@
+{
+  "repository": "SharanenS/engram-phase09-fixture",
+  "complete": true,
+  "model_requests": 0,
+  "github_requests": 0,
+  "counts": {
+    "sources": 9,
+    "snapshots": 1,
+    "chunks": 0,
+    "shared": 0,
+    "deleted": 9
+  },
+  "scope": "Scoped live read-only canonical inspection; provider delivery ID is supplied by the user. No general historical coverage or prevention-quality claim.",
+  "disconnected": true
+}

@@ -13,7 +13,7 @@ def configuration():
 
 def test_one_head_and_postgres_offline_sql():
     config = configuration()
-    assert ScriptDirectory.from_config(config).get_heads() == ["0010_conversations"]
+    assert ScriptDirectory.from_config(config).get_heads() == ["0011_github_integration"]
     output = io.StringIO()
     config.output_buffer = output
     command.upgrade(config, "head", sql=True)
@@ -22,6 +22,7 @@ def test_one_head_and_postgres_offline_sql():
     assert "CREATE TABLE alembic_version" in sql
     assert "ENABLE ROW LEVEL SECURITY" in sql
     assert "public.engram_workspace" in sql
+    assert "'{\"skip\":true}'" in sql
 
 
 def test_local_upgrade_downgrade_and_repeat():

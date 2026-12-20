@@ -53,3 +53,8 @@ the private bucket/worker/migrations before starting the updated app; follow
 
 Phase 04 adds explicit AI activation, embeddings, vector retrieval and cited single-turn
 answers. See [Phase 04 review and setup](../../docs/development/PHASE_04_REVIEW.md). The gateway defaults off; never pass the Gemini key to the web.
+
+Phase 09 adds Integrations controls and server-only GitHub OAuth/webhook routes.
+The browser receives no App private key, client secret or installation token.
+See ../../docs/development/PHASE_09_REVIEW.md for local callback and public
+webhook setup; real provider/browser verification remains pending.

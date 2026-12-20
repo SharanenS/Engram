@@ -13,6 +13,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { chat, chatTurn, stages } from "../lib/chat";
 import { rag, ragFeedback, searchResultNotice } from "../lib/rag";
+import { sourcePreview } from "../lib/source-preview";
 import { type Evidence, RagAssistant, type Reply } from "./rag-assistant";
 import { Button } from "./ui/button";
 
@@ -592,7 +593,8 @@ export function ConversationHistory({
                   onClick={() => onEvidence(item)}
                 >
                   <strong>{item.name}</strong>
-                  <span>{item.text.slice(0, 360)}</span>
+                  <span>{sourcePreview(item.text, item.location)}</span>
+                  <small>Preview · Open matched passage</small>
                 </button>
               ))}
             {turn.result &&

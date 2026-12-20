@@ -108,9 +108,13 @@ async function command(action: string, body: object) {
 export function KnowledgeLibrary({
   workspaceId,
   userId,
+  initialSourceId,
+  initialVersionId,
 }: {
   workspaceId: string;
   userId: string;
+  initialSourceId?: string;
+  initialVersionId?: string;
 }) {
   const [items, setItems] = useState<Source[]>([]);
   const [query, setQuery] = useState("");
@@ -225,6 +229,9 @@ export function KnowledgeLibrary({
     },
     [workspaceId],
   );
+  useEffect(() => {
+    if (initialSourceId) void inspect(initialSourceId, initialVersionId);
+  }, [initialSourceId, initialVersionId, inspect]);
   useEffect(() => {
     if (
       !selected ||
