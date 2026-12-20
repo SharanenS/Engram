@@ -31,6 +31,41 @@ ROOT = Path(__file__).resolve().parents[4]
 class GitHubError(ValueError):
     """Public-safe code; never carries provider bodies, URLs or credentials."""
 
+    def __init__(
+        self, code: str, *, operation: str = "", category: str = "", status: int | None = None
+    ) -> None:
+        super().__init__(code)
+        self.operation = operation
+        self.category = category
+        self.status = status
+
+
+def request_operation(path: str, *, oauth: bool, mint: bool) -> str:
+    """Return fixed operation labels, never a caller path or identifier."""
+    if oauth:
+        return "oauth_exchange"
+    if mint:
+        return "installation_token"
+    endpoint = path.partition("?")[0]
+    if endpoint.startswith("/repos/"):
+        endpoint = "/" + "/".join(endpoint.split("/")[4:])
+    if re.fullmatch(r"/pulls/[1-9][0-9]*/files", endpoint):
+        return "pull_diff"
+    for fragment, label in (
+        ("/repositories/", "repository_access"),
+        ("/git/trees/", "repository_tree"),
+        ("/git/blobs/", "file_blob"),
+        ("/git/commits/", "commit_snapshot"),
+        ("/issues/comments", "issue_comments"),
+        ("/issues", "issues"),
+        ("/pulls/comments", "review_comments"),
+        ("/pulls", "pull_requests"),
+        ("/commits", "commit_list"),
+    ):
+        if endpoint.startswith(fragment):
+            return label
+    return "authorization_metadata"
+
 
 def pkce_challenge(verifier: str) -> str:
     return base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
@@ -97,6 +132,11 @@ class GitHubClient:
         elif payload is not None and not mint:
             raise GitHubError("request_not_allowed")
         url = ("https://github.com" if oauth else "https://api.github.com") + path
+        operation = request_operation(path, oauth=oauth, mint=mint)
+
+        def failure(code: str, category: str, status: int | None = None) -> GitHubError:
+            return GitHubError(code, operation=operation, category=category, status=status)
+
         try:
             with self.client.stream(
                 "POST" if payload is not None else "GET",
@@ -115,21 +155,42 @@ class GitHubClient:
                     or response.headers.get("x-ratelimit-remaining") == "0"
                     or response.headers.get("retry-after")
                 ):
-                    raise GitHubError("rate_limited")
+                    raise failure("rate_limited", "http_status", response.status_code)
                 if response.status_code in {401, 403, 404}:
-                    raise GitHubError("access_revoked")
+                    raise failure("access_revoked", "http_status", response.status_code)
                 if response.status_code != 200 and not (mint and response.status_code == 201):
-                    raise GitHubError("provider_unavailable")
+                    raise failure("provider_unavailable", "http_status", response.status_code)
                 raw = bytearray()
                 for block in response.iter_bytes():
                     raw.extend(block)
                     if len(raw) > 1500000:
-                        raise GitHubError("scope_too_large")
+                        raise failure("scope_too_large", "response_size")
             return json.loads(raw)
         except GitHubError:
             raise
-        except (httpx2.HTTPError, OSError, ValueError):
-            raise GitHubError("provider_unavailable") from None
+        except httpx2.HTTPError as error:
+            category = type(error).__name__
+            if category not in {
+                "ConnectTimeout",
+                "ReadTimeout",
+                "WriteTimeout",
+                "PoolTimeout",
+                "ConnectError",
+                "ReadError",
+                "WriteError",
+                "CloseError",
+                "RemoteProtocolError",
+                "LocalProtocolError",
+                "ProxyError",
+                "UnsupportedProtocol",
+                "DecodingError",
+            }:
+                category = "transport_error"
+            raise failure("provider_unavailable", category) from None
+        except OSError:
+            raise failure("provider_unavailable", "transport_error") from None
+        except ValueError:
+            raise failure("provider_unavailable", "invalid_json") from None
 
     def app_jwt(self) -> str:
         path = Path(self.config.github_private_key_file)

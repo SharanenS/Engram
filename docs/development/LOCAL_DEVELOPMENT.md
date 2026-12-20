@@ -144,4 +144,6 @@ three services are needed during ingestion review. Stop all between sessions;
 GitHub evidence becomes unavailable when its five-minute provider check expires.
 Do not expose a public webhook endpoint until its exact forwarding and App secret
 are deliberately configured. Tokens and private keys belong only in ignored
-configuration. Runtime checks remain blocked as documented in the phase review.
+configuration. After the accepted checkpoint, deactivate the temporary webhook
+and stop the receiver/tunnel. All services can close between sessions; cleanup
+jobs are recoverable. Final hosted CI covers runtime follow-up verification.

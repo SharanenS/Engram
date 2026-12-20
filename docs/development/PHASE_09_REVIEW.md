@@ -1,70 +1,95 @@
 # Phase 09: read-only GitHub integration
 
-Status: implementation prepared on feature/phase-09-github-integration from
-accepted Phase 08 merge d6b7de8. Not accepted or ready to merge. No agent-side
-GitHub or Gemini requests, provider configuration changes or Git writes.
+Status: user accepted the scoped native/browser checkpoint on 20 December 2026.
+Final hosted CI is required for the follow-up changes before merging. Phase 10
+has not started. Branch: feature/phase-09-github-integration; baseline: d6b7de8.
+The master specification, model caps and LKR 0 operating constraints are unchanged.
+Git staging, commit and push remain manual. No agent-side Gemini/GitHub API calls.
 
-## Implemented
+## Delivered
 
-- Owner-bound GitHub App OAuth/PKCE, explicit selected public repositories and
-  repository-scoped read-only installation tokens.
-- Signed bounded webhooks, durable delivery deduplication and fenced sync jobs.
-- Private canonical file/commit/issue/PR/comment revision snapshots, source
-  locators, component mapping and incremental revision checks.
-- Integration setup/status controls, explicit sync and themed disconnect dialog.
-- Current provider-access expiry, scope narrowing, revocation invalidation and
-  asynchronous original cleanup through the established document worker.
+- Owner-bound GitHub App OAuth/PKCE, explicit selected public/synthetic repositories
+  and repository-scoped read-only installation tokens; tokens are not persisted.
+- Signed, bounded, durable webhook receipts with delivery deduplication and a
+  leased/fenced PostgreSQL sync queue.
+- Private file, commit, issue, PR and comment snapshots with immutable revisions,
+  component metadata, source locators and unchanged-revision checks.
+- Integration connection/status/sync/disconnect controls; current-access expiry,
+  source invalidation and asynchronous original cleanup.
+- Readable search previews, exact-version source navigation and downloads,
+  centered scrollable reader and formatted PR changes. Keyword search uses the
+  current query; Ask assistant keeps bounded authorized conversation context.
+- Opt-in webhook-only local receiver and safe operation/status/transport diagnostics.
 
 Architecture and coverage limits: [decision 0009](../decisions/0009-read-only-github.md).
 
-## Checks and unresolved gates
+## Observed verification
 
-User native locked dependency installation passed: 114 resolved packages,
-including PyJWT 2.15.1, cryptography 51.0.1, cffi 2.1.1 and pycparser 3.12.
-No frontend dependencies were added. Installation is not an advisory audit.
+User native lock/sync resolved 114 packages, including PyJWT 2.15.1,
+cryptography 51.0.1, cffi 2.1.1 and pycparser 3.12. No frontend dependencies added.
+Embedded PostgreSQL migrations 0002-0011 and isolated Phase 02-09 authorization
+contracts passed. Latest local backend lint/format and strict types, changed
+frontend lint/format and Python syntax inspection pass; exact counts are in
+PHASE_09_LOCAL_RESULT.json. Final secret scan found no leaks in a 288-file
+Git-visible snapshot. Runtime follow-up tests remain assigned to hosted CI.
 
-Local embedded PostgreSQL migrated 0002-0011 and passed isolated Phase 02-09
-authorization contracts. Phase 09 covers ownership, one-use state, bridge
-authorization, private imports, stale leases, deduplication, access expiry,
-revocation and cleanup admission. Native PostgreSQL/Storage remains a separate
-gate. Backend lint/types and final SQL check outcomes are recorded separately in
-PHASE_09_LOCAL_RESULT.json.
-Backend lint/format and strict Python types passed; changed frontend files pass
-lint/format. The Git-visible snapshot secret scan found no leaks in 279 files.
+The user supplied green foundation/secrets checks at fca8b42 after correcting
+runner directory traversal, secret-value assertions and literal migration SQL.
+That pass predates the later UI, search, receiver and diagnostic edits. Automatic
+approval review had blocked local test/typecheck runs after detecting Application
+Insights egress; the user chose clean hosted verification. CI runs check processes
+under a dedicated UID with external IPv4/IPv6 denied, only the synthetic local
+PostgreSQL service allowed, and tracing disabled. Dependency install/advisory
+steps run separately. No latest-head hosted pass is claimed.
 
-Automatic approval review rejected the backend runtime tests, frontend tests and
-frontend typecheck because it detected outbound Application Insights HTTPS
-connections that could transmit unapproved test/environment metadata. The runs
-were stopped; they have not been retried through alternate execution. The
-origin of that connection is unproven. No runtime-suite pass or frontend build
-pass is claimed. The user chose to keep telemetry blocked and use clean hosted
-CI before merging. A manual draft Git checkpoint is required to run that CI;
-it does not accept the phase or authorize merging.
+The following scoped provider/browser outcomes were supplied by user commands,
+screenshots and confirmations using only SharanenS/engram-phase09-fixture:
 
-The workflow installs/audits locked dependencies separately, then runs quality
-checks under a dedicated unprivileged UID with IPv4/IPv6 egress denied except
-for the synthetic local PostgreSQL service. A clean environment disables tracing
-and carries no App, model or repository secrets. The hosted firewall setup and
-the complete checks still require a successful hosted run.
+| Check | Observation |
+|---|---|
+| Migration/configuration | Native apply and enable passed; App installation 195142961 |
+| App authorization | Read-only Contents/Issues/PRs/Metadata; only fixture selected; connected callback |
+| Initial ingestion | Success with four source records; private Knowledge/source inspection and keyword search passed |
+| Incremental files | Unchanged sync retained README version; edited README gained a version and relayguardrevisiontwo was searchable |
+| Issues/comments | Both imported; corrected independent keyword query and current source inspection passed |
+| PR revisions | Three-line added-file patch advanced to four lines with relayguardprrevisiontwo; Version 2 inspected |
+| Reader controls | User accepted centered layout, scrolling, download, exact-version navigation and formatted PR display |
+| Real webhook | GitHub ping and issue_comment delivery returned HTTP 200 accepted; durable delivery UUID matched in native inspection |
+| Redelivery | User confirmed HTTP 200 with no duplicate comment source or increased version |
+| Disconnect | User confirmed new search returned no evidence; native read-only inspection found all nine fixture sources deleted and zero chunks |
+| AI usage | Native inspection confirmed zero fixture AI reservations; no model requests needed by this pilot |
 
-The user's first hosted screenshot shows dependency installs/audits succeeded,
-but the isolated check user could not traverse the runner workspace path. Tests
-had not started. The CI helper now grants that UID search-only ACLs on workspace
-ancestors, restores their original ACLs on exit and checks workspace readability
-before invoking the suites. Provider/telemetry egress restrictions are unchanged.
-The next hosted run passed the external TCP-denial probe, lint, formatting and
-strict Python types. Backend tests reached 233 passed and two failed (all fourteen
-GitHub provider unit cases passed). Frontend checks had not started. The failures
-were an old configuration test matching field names containing `secret`, and
-Alembic treating `:true` inside a JSON literal as a bind parameter. The assertion
-now checks actual sensitive values and masking. Migration 0011 uses literal driver
-SQL online and escapes text-parser colons for offline rendering, with an offline
-JSON-preservation assertion. Both repairs require a new hosted run; no complete
-backend, frontend or phase pass is claimed.
+The live helper's final saved report is
+[evaluation/reports/phase09_live_validation.json](../../evaluation/reports/phase09_live_validation.json).
+It records the disconnected state. Earlier connected delivery inspection passed
+for UUID bc4e515e-fc64-11f1-96d7-75b856ee4601, as supplied in the user's output;
+the final helper invocation replaces its earlier report rather than preserving
+an independent connected-state artifact. Redelivery is a user-observed outcome,
+not an independently captured queue-generation comparison.
 
-Native migration 0011, real App authorization, real signed delivery, bounded
-ingestion/revisions, browser review and dependency advisory checks remain open.
-No live validation report is fabricated. Model requests are unnecessary here.
+## Remaining gates and limitations
+
+- Final hosted CI must cover all pending follow-up source/tests before merge.
+- One sync paused with provider_unavailable and access freshness expired. One
+  explicit sync after adding safe diagnostics recovered. The original cause was
+  not captured, so it is not claimed fixed or classified. Automatic retries and
+  access-expiry protections remain unchanged.
+- Original files are removed asynchronously by the worker. Final object-absence
+  verification was not performed; disconnect evidence invalidation was verified.
+- This is a small public/synthetic pilot, not full history, sustained reliability,
+  production authorization certification, complete patch coverage or prevention
+  quality validation. No private commercial data or paid services were introduced.
+
+## Service lifecycle after the checkpoint
+
+Deactivate Webhook > Active in the GitHub App and save before closing the
+receiver/tunnel. All five processes may then stop. The user was instructed to do
+this; completion is not assumed. Evidence is already invalidated locally.
+Cleanup jobs remain recoverable by the worker. A later webhook session needs a
+new temporary URL, the receiver, API and worker. No tunnel runs automatically.
+
+The setup/check instructions below are retained for reproduction. Do not repeat
+successful setup or live checks merely to reproduce logs.
 
 ## Native setup, in order
 
@@ -82,7 +107,7 @@ Keep API, web and worker stopped during setup. Do not paste credentials into cha
 
 2. In GitHub Settings > Developer settings > GitHub Apps, register a new App.
    Use an App name unique to you and your repository URL as Homepage URL.
-   Set **Callback URL** to
+   Set **Redirect URI (callback)** to
    `http://localhost:58240/api/github/callback`. Keep the browser on this same
    localhost origin when reviewing. No setup URL or post-install redirect is
    required. Do not request device flow.
@@ -126,7 +151,15 @@ Keep API, web and worker stopped during setup. Do not paste credentials into cha
    .\apps\backend\.venv\Scripts\python.exe scripts/development/phase09_setup.py --apply --enable
    ```
 
-8. Start three terminals from the Engram root:
+8. With the web process stopped, build the current frontend from the Engram root:
+
+   ```powershell
+   .\.venv\Scripts\python.exe scripts/development/run_phase09.py build
+   ```
+
+   The web launcher uses `next start`, so a new phase requires this local build;
+   hosted CI does not update local `.next` output. After the build succeeds,
+   start three terminals from the Engram root:
 
    ```powershell
    .\.venv\Scripts\python.exe scripts/development/run_phase09.py api
@@ -184,3 +217,57 @@ asynchronously. Verify:
 Also verify ordinary private documents and existing conversations still work.
 Record observed results before acceptance. Stop all three services after cleanup
 if taking a break. Git staging, commit, push and merge remain manual.
+
+
+## Webhook-only local forwarding preparation
+
+A separate opt-in receiver is available via:
+
+```powershell
+.\apps\backend\.venv\Scripts\python.exe -I scripts/development/phase09_webhook_proxy.py
+```
+
+It listens only on 127.0.0.1:58241, accepts POST /api/github/webhook, forwards
+bounded original bytes and the three GitHub verification/delivery headers only
+to the existing API at 127.0.0.1:8001, and does not read .env. Other paths,
+application pages and API documentation are not exposed through this receiver.
+The API still verifies signatures and persists receipts. The helper starts no
+tunnel and does not print request bodies or credentials. Mocked route/body tests
+are prepared for final CI. Native GitHub forwarding was observed successfully.
+
+For native testing, use Cloudflare's official Windows executable from
+https://developers.cloudflare.com/tunnel/downloads/ and verify its version.
+A temporary Quick Tunnel can be started deliberately in another terminal:
+
+```powershell
+cloudflared tunnel --url http://127.0.0.1:58241
+```
+
+No account or domain is required. The random public HTTPS URL forwards only to
+the receiver above; append /api/github/webhook in the GitHub App Webhook URL.
+Cloudflare carries these public/synthetic webhook payloads. Set the App secret
+from the existing ignored ENGRAM_GITHUB_WEBHOOK_SECRET, enable SSL verification,
+activate the hook and subscribe to the approved events. Never send the secret
+or private key in chat or a URL. Keep API/worker/receiver/tunnel running during
+the delivery check. Stop the tunnel and receiver with Ctrl+C and deactivate the
+hook when finished; its temporary hostname changes after restart.
+
+Use a GitHub-provided delivery UUID with phase09_live.py --inspect --repository
+SharanenS/engram-phase09-fixture --delivery UUID to match durable receipt after a
+real event. Check redelivery deduplication and then local disconnect. No live
+delivery or tunnel activation has occurred from agent tools.
+
+Live webhook receipt inspection subsequently passed for delivery
+bc4e515e-fc64-11f1-96d7-75b856ee4601: current provider access, completed immutable
+sync, private canonical parsed evidence, matching durable delivery and zero
+fixture AI reservations. During subsequent checking, the repository remained
+active and showed access expiry/provider_unavailable; the worker printed only
+its generic pause code. Redelivery/disconnect have not been accepted.
+
+GitHub client errors now carry fixed operation labels, safe transport categories
+and optional HTTP status; worker diagnostics distinguish planning/snapshot/Storage
+stages without printing URLs, IDs, tokens, bodies or exception messages. No
+retry, fallback, permission or access-expiry policy changed. Lint and strict
+source typing passed; mocked regression cases and the next explicit native
+attempt still require verification. The original provider failure remains
+unclassified until those diagnostic details are observed.

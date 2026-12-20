@@ -5,6 +5,7 @@ import {
   Check,
   ChevronDown,
   Copy,
+  Download,
   Info,
   LoaderCircle,
   LockKeyhole,
@@ -25,12 +26,14 @@ import {
 } from "react";
 import { chat, chatTurn, conversationEndKey, stages } from "../lib/chat";
 import { rag, ragFeedback, searchResultNotice } from "../lib/rag";
+import { sourcePreview, sourceVersionLink } from "../lib/source-preview";
 import { ConversationHistory, type SavedTurn } from "./conversation-assistant";
 import {
   emptyFilters,
   RetrievalFilterPicker,
   type RetrievalFilters,
 } from "./retrieval-filters";
+import { SourcePassageView } from "./source-passage";
 import { Button } from "./ui/button";
 
 export type Evidence = {
@@ -99,6 +102,8 @@ export function RagAssistant({
   const [draftNotice, setDraftNotice] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
   const [evidence, setEvidence] = useState<Evidence | null>(null);
+  const [sourceDownloading, setSourceDownloading] = useState(false);
+  const [sourceError, setSourceError] = useState("");
   const [copied, setCopied] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const generation = useRef(0);
@@ -232,6 +237,37 @@ export function RagAssistant({
       window.removeEventListener("focus", revalidate);
     };
   }, [reply, workspaceId]);
+  async function downloadSource() {
+    if (!evidence || sourceDownloading) return;
+
+    setSourceDownloading(true);
+    setSourceError("");
+    try {
+      const response = await fetch("/api/documents/original", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          workspace_id: workspaceId,
+          source_id: evidence.source_id,
+          version_id: evidence.version_id,
+        }),
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error("Source unavailable");
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = evidence.name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setSourceError(
+        "Source download unavailable. Check current access and try again.",
+      );
+    } finally {
+      setSourceDownloading(false);
+    }
+  }
   async function openEvidence(item: Evidence) {
     try {
       const current = await rag("evidence", {
@@ -246,6 +282,7 @@ export function RagAssistant({
       });
       if (current.length !== 1)
         throw new Error("Evidence no longer accessible.");
+      setSourceError("");
       setEvidence(current[0]);
     } catch {
       onInvalidate?.();
@@ -480,11 +517,8 @@ export function RagAssistant({
                     <small>
                       Version {item.number} · Chunk {item.ordinal + 1}
                     </small>
-                    <span>
-                      {item.text.slice(0, 360)}
-                      {item.text.length > 360 ? "…" : ""}
-                    </span>
-                    <small>Open source context →</small>
+                    <span>{sourcePreview(item.text, item.location)}</span>
+                    <small>Preview · Open matched passage</small>
                   </button>
                 ))}
               </>
@@ -776,34 +810,81 @@ export function RagAssistant({
         onClose={() => setEvidence(null)}
         aria-labelledby="evidence-title"
       >
-        <div className="dialog-heading">
-          <p className="eyebrow">SOURCE EVIDENCE</p>
-          <button
-            className="icon-button"
-            type="button"
-            onClick={() => setEvidence(null)}
-            aria-label="Close evidence"
-          >
-            <X size={18} />
-          </button>
-        </div>
         {evidence && (
           <>
-            <h2 id="evidence-title">{evidence.name}</h2>
-            <p className="fine">
-              Version {evidence.number} · Chunk {evidence.ordinal + 1} ·{" "}
-              {evidence.location.page
-                ? `Page ${evidence.location.page}`
-                : evidence.location.heading || "Document"}
-            </p>
-            <p className="notice">
-              Extracted source text · Not human verified. Check context before
-              relying on it.
-            </p>
-            <pre>{evidence.text}</pre>
-            <Link href="/app/knowledge" className="small-link">
-              Inspect versions and original in Knowledge →
-            </Link>
+            <header className="evidence-preview-header">
+              <div className="evidence-preview-title">
+                <BookOpen size={20} aria-hidden="true" />
+                <div>
+                  <h2 id="evidence-title" title={evidence.name}>
+                    {evidence.location.path || evidence.name}
+                  </h2>
+                  <p>
+                    {evidence.location.repository
+                      ? `${evidence.location.repository} · `
+                      : ""}
+                    Version {evidence.number} · Passage {evidence.ordinal + 1}
+                  </p>
+                </div>
+              </div>
+              <div className="evidence-preview-controls">
+                <button
+                  type="button"
+                  className="icon-button"
+                  disabled={sourceDownloading}
+                  onClick={() => void downloadSource()}
+                  aria-label={
+                    sourceDownloading
+                      ? "Downloading full source"
+                      : "Download full source"
+                  }
+                  title="Download full source"
+                >
+                  {sourceDownloading ? (
+                    <LoaderCircle size={19} className="spin" />
+                  ) : (
+                    <Download size={19} />
+                  )}
+                </button>
+                <button
+                  className="icon-button"
+                  type="button"
+                  onClick={() => setEvidence(null)}
+                  aria-label="Close document preview"
+                  title="Close preview"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+            </header>
+            {sourceError && (
+              <p className="notice error evidence-preview-error" role="alert">
+                {sourceError}
+              </p>
+            )}
+            <section
+              className="evidence-preview-body"
+              aria-label="Source passage"
+              // biome-ignore lint/a11y/noNoninteractiveTabindex: Scrollable source text needs keyboard scrolling.
+              tabIndex={0}
+            >
+              <SourcePassageView
+                text={evidence.text}
+                location={evidence.location}
+              />
+            </section>
+            <footer className="evidence-preview-footer">
+              <span>Source passage · Not human verified</span>
+              <Link
+                href={sourceVersionLink(
+                  evidence.source_id,
+                  evidence.version_id,
+                )}
+                className="small-link"
+              >
+                View full source →
+              </Link>
+            </footer>
           </>
         )}
       </dialog>

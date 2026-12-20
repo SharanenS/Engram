@@ -127,7 +127,11 @@ class ConversationWorkflow:
         history = self.chat("history", self.scope)
         if history.get("attachments_changed"):
             raise AIError("evidence_changed")
-        self.context = contextual_question(self.body.question, history["turns"])
+        self.context = (
+            contextual_question(self.body.question, history["turns"])
+            if self.body.mode == "ask"
+            else self.body.question
+        )
         privacy(self.context, self.body.development_data if self.body.mode == "ask" else True)
         rows = []
         if self.resume_refs is not None:

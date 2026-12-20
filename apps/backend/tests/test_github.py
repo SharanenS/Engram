@@ -73,6 +73,7 @@ def test_transport_is_fixed_origin_no_redirects_and_no_repository_write():
     "status,headers,code",
     [
         (302, {}, "provider_unavailable"),
+        (503, {}, "provider_unavailable"),
         (403, {"x-ratelimit-remaining": "0"}, "rate_limited"),
         (403, {}, "access_revoked"),
     ],
@@ -86,9 +87,38 @@ def test_provider_failures_never_retry_or_follow_redirects(status, headers, code
 
     client = GitHubClient(Settings(), httpx2.MockTransport(respond))
     try:
-        with pytest.raises(GitHubError, match=code):
+        with pytest.raises(GitHubError, match=code) as caught:
             client.request("/user", "synthetic")
         assert len(calls) == 1
+        assert caught.value.status == status
+        assert caught.value.category == "http_status"
+        assert caught.value.operation == "authorization_metadata"
+    finally:
+        client.close()
+
+
+def test_transport_diagnostic_keeps_operation_but_never_exception_text_or_identifiers():
+    calls = []
+
+    def respond(request):
+        calls.append(request)
+        raise httpx2.ReadTimeout("sensitive provider detail and credential", request=request)
+
+    client = GitHubClient(Settings(), httpx2.MockTransport(respond))
+    try:
+        with pytest.raises(GitHubError) as caught:
+            client.request(
+                "/repos/private-owner/private-repo/pulls/42/files?per_page=100", "secret"
+            )
+        error = caught.value
+        assert str(error) == "provider_unavailable"
+        assert error.operation == "pull_diff" and error.category == "ReadTimeout"
+        assert error.status is None and len(calls) == 1
+        diagnostic = json.dumps(vars(error))
+        assert all(
+            word not in diagnostic
+            for word in ["credential", "private-owner", "private-repo", "secret"]
+        )
     finally:
         client.close()
 

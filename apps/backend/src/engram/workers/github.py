@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+import json
 import re
 import time
 from pathlib import PurePosixPath
@@ -298,6 +299,7 @@ class GitHubWorker:
             "lease_version": job["lease_version"],
         }
         repo = job["repository"]
+        stage = "installation_token"
         try:
             cached = self.tokens.get(repo["id"])
             if not cached or cached[0] < time.time():
@@ -309,10 +311,12 @@ class GitHubWorker:
             token = cached[1]
             checkpoint = job["checkpoint"]
             if not checkpoint:
+                stage = "planning"
                 self.rpc("advance", {**claim, "checkpoint": self.plan(job, token)})
                 return True
             index = checkpoint["index"]
             if index >= len(checkpoint["items"]):
+                stage = "finishing"
                 self.live_repository(job, token)
                 self.rpc(
                     "finish",
@@ -320,12 +324,15 @@ class GitHubWorker:
                 )
                 return True
             item = checkpoint["items"][index]
+            stage = "revision_check"
             seen = self.rpc(
                 "seen",
                 {**claim, "external_key": item["key"], "external_revision": item["revision"]},
             )
             if not seen["skip"]:
+                stage = "repository_access"
                 self.live_repository(job, token)
+                stage = "snapshot"
                 content, locator = self.snapshot(job, item, token)
                 raw = content.encode()
                 chunks = parse_document(raw, "md")
@@ -350,6 +357,7 @@ class GitHubWorker:
                     },
                 )
                 if not reserved.get("skip"):
+                    stage = "storage_upload"
                     path = "object/engram-documents/" + reserved["object_path"]
                     try:
                         storage(self.worker.config, self.worker.session(), "POST", path, raw)
@@ -381,4 +389,14 @@ class GitHubWorker:
             except HTTPException:
                 pass
             print("GitHub sync paused:", code, "; no AI request or repository write.", flush=True)
+            diagnostic: dict[str, str | int | None] = {"stage": stage}
+            if isinstance(error, GitHubError):
+                diagnostic.update(
+                    operation=error.operation, category=error.category, http_status=error.status
+                )
+            elif isinstance(error, StorageError):
+                diagnostic.update(category="storage", http_status=error.status)
+            else:
+                diagnostic.update(category="document_validation")
+            print("GitHub safe diagnostic:", json.dumps(diagnostic, sort_keys=True), flush=True)
         return True

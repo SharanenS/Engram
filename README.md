@@ -7,9 +7,10 @@ Engram is a chat-first GraphRAG platform for software development companies. It 
 ## Status
 
 Planning baseline approved. Phases 00-08 are merged; Phase 08 merge is d6b7de8.
-Phase 09 read-only GitHub integration is prepared locally, with runtime and real
-provider/browser gates pending. See [Phase 09 review](docs/development/PHASE_09_REVIEW.md)
-for setup, checks, limits and service lifecycle. It is not yet accepted.
+Phase 09's scoped read-only GitHub integration and browser checkpoint was accepted
+by the user; final CI for follow-up changes is required before merging. See
+[Phase 09 review](docs/development/PHASE_09_REVIEW.md) for verified scope,
+operating limits and service lifecycle. Phase 10 has not started.
 
 The fixed planning reference is **Engram_Master_Project_Specification(1).docx**, version 1.0, dated 14 December 2026. Approved decisions must not change without explicit user authorization. Unverified provider limits and technical choices must be validated as required by the specification.
 

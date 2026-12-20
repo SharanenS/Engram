@@ -1,18 +1,18 @@
 # Changelog
 
-## Phase 09 - implementation prepared; verification pending
+## Phase 09 - scoped native/browser checkpoint accepted; final CI pending
 
-- Prepared user-selected hosted verification with a dedicated check user and
-  provider/telemetry egress denied; dependency installation/audits remain separate.
-  Hosted execution and native/browser acceptance remain pending.
-
-- Added read-only GitHub App authorization, signed durable webhooks and bounded,
-  fenced incremental repository ingestion into private canonical sources.
-- Added revision locators, component metadata, status/sync/disconnect controls,
-  current provider-access expiry and revocation cleanup.
-- Added migration/setup, isolated SQL permission contracts and provider/browser
-  review instructions. Runtime verification is blocked by automatic approval
-  review of an Application Insights connection; no phase acceptance claimed.
+- Added owner-bound read-only GitHub App connections, signed durable webhooks
+  and bounded fenced ingestion into private canonical revision snapshots.
+- User verified file updates, issue/comment and PR revisions, real webhook
+  receipt, unchanged redelivery and disconnect evidence invalidation with zero
+  fixture AI reservations. Original object cleanup remains asynchronous.
+- Added readable source previews, centered reader/download/version navigation,
+  formatted PR patches and independent keyword search within conversations.
+- Added webhook-only local forwarding and sanitized worker diagnostics. One
+  provider pause recovered; its original cause remains unclassified.
+- Earlier hosted foundation/secrets checks passed. Final CI for subsequent changes
+  remains a merge gate; telemetry stays blocked and Git actions remain manual.
 
 ## Phase 08 - merged at d6b7de8
 

@@ -1,6 +1,13 @@
 import { KnowledgeLibrary } from "../../../components/knowledge-library";
 import { loadContext } from "../../../lib/context";
-export default async function Knowledge() {
+export default async function Knowledge({
+  searchParams,
+}: {
+  searchParams: Promise<{ source?: string; version?: string }>;
+}) {
+  const params = await searchParams;
+  const identifier =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const context = await loadContext();
   if (!context.active) return null;
   return (
@@ -14,6 +21,16 @@ export default async function Knowledge() {
         key={context.active.id}
         workspaceId={context.active.id}
         userId={context.user.id}
+        initialSourceId={
+          params.source && identifier.test(params.source)
+            ? params.source
+            : undefined
+        }
+        initialVersionId={
+          params.version && identifier.test(params.version)
+            ? params.version
+            : undefined
+        }
       />
     </div>
   );

@@ -1,24 +1,29 @@
 # Engram progress
 
-Current status: Phases 00-08 are merged. The user's fast-forward confirms Phase
-08 merge d6b7de8 and clean creation of feature/phase-09-github-integration.
-Phase 09 read-only GitHub integration is prepared locally; native setup, real
-provider/browser validation, runtime checks and advisory audits remain pending.
-See [Phase 09 review](docs/development/PHASE_09_REVIEW.md).
+Current status: Phases 00-08 are merged (Phase 08: d6b7de8). The user accepted
+Phase 09's scoped native/browser checkpoint on 20 December 2026. Read-only
+GitHub authorization, incremental file/issue/PR/comment ingestion, real signed
+webhooks, redelivery and disconnect invalidation passed the supplied checks.
+Final CI for the follow-up changes is required before merging; Phase 10 has not
+started. See [Phase 09 review](docs/development/PHASE_09_REVIEW.md).
 
-User native locked dependency installation resolved 114 packages including PyJWT
-2.15.1. No agent-side GitHub/Gemini calls, provider writes or Git mutations.
-Services remain stopped. The Phase 09 launcher disables AI by default. Keep
-API/web/worker running during GitHub sync review; all may stop between sessions.
-Imported GitHub evidence expires closed after five minutes without a worker
-provider check. Master specification and model caps remain unchanged.
+The final native inspection confirmed nine fixture sources deleted, zero chunks
+and zero AI reservations. Original-file cleanup remains asynchronous; physical
+object absence was not verified. One provider_unavailable pause recovered after
+an explicit retry; its original cause is unclassified. Safe diagnostics are now
+available. No agent-side Gemini/GitHub calls or Git mutations. Master specification,
+model caps and LKR 0 operating constraints are unchanged.
 
-Automatic approval review blocked backend tests, frontend tests and typecheck
-because of an unapproved outbound Application Insights connection. No alternate
-local execution was used. The user chose clean hosted CI with telemetry blocked.
-The workflow is prepared; a manual draft Git checkpoint is needed to run it.
-Passing hosted CI and native/provider/browser gates is required before merging
-or phase acceptance.
+The user was instructed to deactivate the temporary GitHub webhook and stop all
+five services after the checkpoint; completion is not assumed. All may close
+between sessions. Cleanup jobs remain recoverable. Future GitHub ingestion needs
+API/worker; browser review also needs web; real local webhook delivery additionally
+needs the opt-in receiver and a deliberately activated temporary tunnel.
+
+Local test/typecheck execution remains blocked following automatic approval
+review of Application Insights egress. The user chose hosted CI with telemetry
+blocked. Foundation/secrets passed at fca8b42; later source/test changes need a
+fresh hosted run. Staging, commit, push and merge remain manual.
 
 ## Authoritative baseline
 
