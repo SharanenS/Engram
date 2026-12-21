@@ -1,0 +1,10 @@
+{
+  "complete": true,
+  "scope": "User-run synthetic model-free positive/negative canonical inspection; not a general quality benchmark.",
+  "assessments": 6,
+  "positive_cases": 1,
+  "negative_cases": 2,
+  "ai_reservations": 0,
+  "github_requests": 0,
+  "model_requests": 0
+}

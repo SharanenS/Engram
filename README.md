@@ -6,11 +6,12 @@ Engram is a chat-first GraphRAG platform for software development companies. It 
 
 ## Status
 
-Planning baseline approved. Phases 00-09 are merged (Phase 09: 8ad4f58).
-Phase 10 prevention engine is implemented as a draft: historical records,
-immutable PR checks, separate severity/support and human review. Hosted CI and
-scoped native acceptance are pending. See [Phase 10 review](docs/development/PHASE_10_REVIEW.md)
-for setup, bounds, verification and operating instructions.
+Planning baseline approved. Phases 00-10 are merged (Phase 10 and UI: 2bb1661).
+Phase 10 native acceptance is user confirmed: historical records, immutable PR
+checks, separate severity/support, human review, private-source isolation and
+rejected-history invalidation. The synthetic inspection recorded zero AI reservations.
+Phase 11 (Slack and Gmail) has not started. See [Phase 10 review](docs/development/PHASE_10_REVIEW.md)
+for evidence attribution, bounds and operating instructions.
 
 The fixed planning reference is **Engram_Master_Project_Specification(1).docx**, version 1.0, dated 14 December 2026. Approved decisions must not change without explicit user authorization. Unverified provider limits and technical choices must be validated as required by the specification.
 

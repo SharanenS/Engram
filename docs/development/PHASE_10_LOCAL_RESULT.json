@@ -1,7 +1,7 @@
 {
   "phase": 10,
-  "status": "implementation_draft_acceptance_pending",
-  "observed_date": "2026-12-20",
+  "status": "merged_native_acceptance_user_confirmed",
+  "observed_date": "2026-12-21",
   "baseline_merge": "8ad4f58",
   "branch": "feature/phase-10-prevention-engine",
   "checks": {
@@ -13,12 +13,12 @@
     "git_diff_check": "passed; Windows LF/CRLF notices only",
     "secret_scan": "passed: tracked/nonignored source snapshot with redacted gitleaks; ignored credentials excluded"
   },
-  "runtime_pytest": "pending clean hosted CI with provider/telemetry egress blocked",
-  "frontend_tests_typecheck_build": "pending clean hosted CI",
-  "native_setup_browser_gate": "pending; no cloud migration or service launch by agent",
+  "runtime_pytest": "Hosted verification required by merge workflow; user reported successful merge after formatting fix; final logs not independently inspected",
+  "frontend_tests_typecheck_build": "User accepted native builds/UI and reported merge; final hosted logs not independently inspected",
+  "native_setup_browser_gate": "User confirmed complete, including same-workspace private-source isolation and rejected-history invalidation",
   "quality_evaluation": {
     "annotated_mechanism_cases": 10,
-    "execution": "pending hosted CI",
+    "execution": "Synthetic native cases inspected; hosted regression execution not independently inspected in closeout",
     "scope": "synthetic regression fixtures; no independent prevention precision/recall claim"
   },
   "provider_requests_by_agent": {
@@ -27,5 +27,18 @@
   },
   "new_dependencies": false,
   "ai_caps_changed": false,
-  "git_mutations_by_agent": false
+  "git_mutations_by_agent": false,
+  "merge_commit": "2bb1661",
+  "native_inspection": {
+    "report": "evaluation/reports/phase10_live_validation.json",
+    "assessments": 6,
+    "positive_cases": 1,
+    "negative_cases": 2,
+    "ai_reservations": 0,
+    "saved_before_history_rejection": true
+  },
+  "browser_checks": {
+    "same_workspace_private_source_isolation": "user_confirmed",
+    "rejected_history_invalidation": "user_confirmed"
+  }
 }

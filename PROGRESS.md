@@ -1,11 +1,20 @@
 # Engram progress
 
-Current status: Phases 00-09 are merged; Phase 09 merge is 8ad4f58,
-as confirmed by the user's clean main checkout. Phase 10 implementation is on
-feature/phase-10-prevention-engine. It adds evidence-backed prevention and a
-human-review inbox. Hosted CI with telemetry/provider egress blocked and the
-scoped native positive/negative PR checks remain required before acceptance.
+Current status (21 December 2026): Phases 00-10 are merged; Phase 10 and the
+workspace UI changes are on main at 2bb1661, confirmed by the user's clean checkout.
+Phase 10 native acceptance is complete: saved positive/negative model-free cases,
+immutable cutoffs, separate review audit, historical cutoff isolation, same-workspace
+private-source isolation and rejected-history invalidation. The last two browser
+checks are user confirmed; the read-only inspection recorded six assessments and
+zero AI reservations before rejection. Hosted merge was user confirmed after the
+CI formatting fix; final hosted logs were not independently inspected in this
+closeout. Phase 11 (Slack and Gmail) is next and has not started.
 See [Phase 10 review](docs/development/PHASE_10_REVIEW.md).
+
+The UI follow-up notes below are a chronological implementation record. Their
+pending browser/acceptance statements describe those earlier checkpoints; this
+closeout supersedes them. Native GitHub timeout recovery itself is not independently
+established by the prevention inspection.
 
 21 December UI follow-up: Risk Alerts has compact review rows, history cards,
 an outcome-aware activity list, search/filters, newest-first recent results and
@@ -208,12 +217,12 @@ checks passed locally. Fix commit/push and successful hosted checks pending.
 | 02 | Authentication and app shell | Accepted/merged at ff7ed4d; invitation SMTP remains a documented limitation |
 | 03 | Document ingestion | User accepted and merged at 8b37ef9 |
 | 04 | Traditional RAG | User accepted baseline with documented quality limits, 16 December 2026; manual Git/CI/merge pending |
-| 05 | Hybrid RAG | Not started |
-| 06 | Canonical knowledge graph | Not started |
-| 07 | GraphRAG and Second Brain | Not started |
-| 08 | Conversational intelligence | Not started |
-| 09 | GitHub integration | Not started |
-| 10 | Prevention Engine | Not started |
+| 05 | Hybrid RAG | Merged; see phase review and changelog for scope/limitations |
+| 06 | Canonical knowledge graph | Merged; see phase review and changelog for scope/limitations |
+| 07 | GraphRAG and Second Brain | Merged; see phase review and changelog for scope/limitations |
+| 08 | Conversational intelligence | Merged; see phase review and changelog for scope/limitations |
+| 09 | GitHub integration | Merged; see phase review and changelog for scope/limitations |
+| 10 | Prevention Engine | Merged at 2bb1661; native acceptance user confirmed, 21 December 2026 |
 | 11 | Slack and Gmail | Not started |
 | 12 | Historical intelligence | Not started |
 | 13 | Comprehensive QA | Not started |

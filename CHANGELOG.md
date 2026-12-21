@@ -1,6 +1,6 @@
 # Changelog
 
-## Phase 10 - implementation draft; hosted CI and native acceptance pending
+## Phase 10 - merged at 2bb1661; native acceptance confirmed 21 December 2026
 
 - Added canonical incident/decision/lesson records, exact-revision PR comparisons,
   causal guard checks, cutoff-aware historical selection and explicit abstention.
@@ -9,7 +9,12 @@
 - Added fenced model-free jobs and optional one-call AI checks sharing the existing
   extraction allowance. No new dependency, model, provider permission or cap.
 - Added synthetic mechanism/adversarial cases and role/lease/time/budget contracts.
-  Hosted runtime CI and scoped native positive/negative cases remain required.
+  User confirmed merge after the CI formatting fix; hosted logs were not independently
+  inspected during closeout. Native positive/negative cases and read-only inspection
+  passed; private-source isolation and rejected-history invalidation were user confirmed.
+- Modernized workspace navigation, Risk Alerts, Knowledge, graph dialogs,
+  Integrations, Settings, onboarding and private chat history. Preserved explicit
+  AI consent, access checks and existing budgets. Remaining-credit UI was not added.
 
 ## Phase 09 - merged at 8ad4f58
 

@@ -4,18 +4,38 @@ Baseline: user-created feature/phase-10-prevention-engine from merged main
 8ad4f58. Approved master specification unchanged. No new dependency, model,
 provider permission or paid service. Staging/commit/push/merge remain manual.
 
-## Current gate
+## Acceptance closeout - 21 December 2026
 
-Implementation is prepared, not accepted. Local static/embedded SQL verification
-is recorded in PHASE_10_LOCAL_RESULT.json. Runtime pytest, frontend tests,
-typecheck and production build must pass in the existing clean hosted CI with
-provider/telemetry egress blocked. Local runtime execution remains blocked by the
-earlier automatic approval review of Application Insights egress; do not bypass
-that restriction. No agent-side GitHub/Gemini request or native migration was made.
+Phase 10 and the UI follow-ups are merged into main at 2bb1661; the user provided
+a clean, up-to-date main checkout. Native acceptance is complete within the
+synthetic model-free fixture scope. Evidence is attributed as follows:
 
-Phase 09 native checks and merge were user confirmed. Existing credentials and
-its installation binding are preserved. Stop services during migration. Keep the
-temporary webhook/tunnel disabled unless deliberately testing a new delivery.
+- User-run read-only inspection passed: exact fixture binding, authorized positive
+  case, negative case without a safety claim, immutable cutoffs/rules-v1 method,
+  human decision with separate audit, no later-observed history and zero AI
+  reservations. The saved report contains six assessments (one positive and two
+  negative cases). It was saved before rejecting the incident.
+- User confirmed the browser isolation check using another member of the same
+  workspace: the owner's private incident and dependent findings were absent.
+- User confirmed rejection invalidation: rejecting the historical incident hid
+  dependent assessments, including the superseded positive revision.
+- Earlier browser checks covered positive/negative revisions, historical replay,
+  review, source evidence and the accepted UI changes.
+- The user reported successful merge after fixing the hosted Ruff formatting
+  failure. Final hosted job logs were not independently inspected in this closeout.
+
+Do not rerun the positive-case inspection after rejection expecting the same pass:
+its accessible-positive assertion deliberately no longer holds for that record.
+The inspection report's complete flag applies to its scoped queries, not every
+browser gate or general prevention quality. Native GitHub timeout recovery is not
+proven by these saved prevention results.
+
+Local runtime suites remain restricted by the earlier Application Insights egress
+approval rejection; no bypass or local runtime rerun was performed. Static check
+results remain in PHASE_10_LOCAL_RESULT.json. No agent-side provider/model request,
+cloud migration, staging, commit or push was performed for this closeout. Phase 11
+(Slack and Gmail) remains unstarted. The following procedure is retained for
+reference, not an instruction to repeat migration or mutate the fixture again.
 
 ## Implementation checklist
 
