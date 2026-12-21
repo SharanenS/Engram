@@ -1,4 +1,5 @@
 "use client";
+import { Gauge, Maximize2, Network, SlidersHorizontal, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -13,7 +14,7 @@ import {
 import { graph } from "../lib/graph";
 import { type GraphFact, graphData, sameGraphFacts } from "../lib/graph-model";
 import { rag } from "../lib/rag";
-import { CanonicalGraph } from "./canonical-graph";
+import { GraphActionsDialog } from "./graph-actions-dialog";
 import { Button } from "./ui/button";
 
 const Scene2D = dynamic(() => import("./graph-scene-2d"), { ssr: false });
@@ -46,7 +47,8 @@ type Snapshot = {
 };
 export function GraphExplorer({ workspaceId }: { workspaceId: string }) {
   const [facts, setFacts] = useState<GraphFact[]>([]);
-  const [mode, setMode] = useState<"2d" | "3d" | "list" | "review">("2d");
+  const [mode, setMode] = useState<"2d" | "3d" | "list">("2d");
+  const [panel, setPanel] = useState<"sources" | "review" | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("");
@@ -55,6 +57,7 @@ export function GraphExplorer({ workspaceId }: { workspaceId: string }) {
   const [cursor, setCursor] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [viewReset, setViewReset] = useState(0);
   const [paused, setPaused] = useState(false);
   const [inactive, setInactive] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -165,7 +168,6 @@ export function GraphExplorer({ workspaceId }: { workspaceId: string }) {
     };
   }, []);
   useEffect(() => {
-    if (mode === "review") return;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReduced(media.matches);
     update();
@@ -189,18 +191,18 @@ export function GraphExplorer({ workspaceId }: { workspaceId: string }) {
       document.removeEventListener("visibilitychange", visibility);
       observer.disconnect();
     };
-  }, [mode]);
+  }, []);
   useEffect(() => {
-    if (mode === "review" || !host.current) return;
+    if (!host.current) return;
     const observer = new ResizeObserver(([entry]) =>
       setSize({
         width: Math.max(240, entry.contentRect.width),
-        height: Math.min(600, Math.max(360, innerHeight - 280)),
+        height: Math.max(240, Math.round(entry.contentRect.height)),
       }),
     );
     observer.observe(host.current);
     return () => observer.disconnect();
-  }, [mode]);
+  }, []);
   const visible = useMemo(
     () =>
       facts.filter(
@@ -248,6 +250,7 @@ export function GraphExplorer({ workspaceId }: { workspaceId: string }) {
     meter.current.start = 0;
     meter.current.context = JSON.stringify({
       mode,
+      panel,
       ids: facts.map((f) => f.id),
       performanceMode,
       paused,
@@ -266,6 +269,7 @@ export function GraphExplorer({ workspaceId }: { workspaceId: string }) {
     );
   }, [
     mode,
+    panel,
     facts,
     performanceMode,
     paused,
@@ -277,10 +281,11 @@ export function GraphExplorer({ workspaceId }: { workspaceId: string }) {
     source,
   ]);
   const sceneProps = {
+    viewReset,
     facts: visible,
     selected,
     query,
-    paused: paused || inactive,
+    paused: paused || inactive || Boolean(panel),
     reduced,
     performance: performanceMode,
     ...size,
@@ -294,17 +299,8 @@ export function GraphExplorer({ workspaceId }: { workspaceId: string }) {
       );
     },
   };
-  if (mode === "review")
-    return (
-      <>
-        <Button variant="ghost" onClick={() => setMode("2d")}>
-          Back to explorer
-        </Button>
-        <CanonicalGraph workspaceId={workspaceId} />
-      </>
-    );
   return (
-    <div className="brain-page">
+    <div className="brain-page brain-immersive brain-explorer">
       <header className="brain-heading">
         <div>
           <p className="eyebrow">YOUR SECOND BRAIN</p>
@@ -314,9 +310,14 @@ export function GraphExplorer({ workspaceId }: { workspaceId: string }) {
             source.
           </p>
         </div>
-        <Button variant="secondary" onClick={() => setMode("review")}>
-          Review facts
-        </Button>
+        <div className="brain-heading-actions">
+          <Button variant="ghost" onClick={() => setPanel("sources")}>
+            Choose a document
+          </Button>
+          <Button variant="secondary" onClick={() => setPanel("review")}>
+            Review facts
+          </Button>
+        </div>
       </header>
       <div className="brain-toolbar">
         <form
@@ -347,70 +348,103 @@ export function GraphExplorer({ workspaceId }: { workspaceId: string }) {
             </Button>
           ))}
         </fieldset>
-        <select
-          aria-label="Entity type"
-          value={kind}
-          onChange={(event) => setKind(event.target.value)}
-        >
-          <option value="">All types</option>
-          {[
-            ...new Set(
-              facts
-                .flatMap((f) => [f.subject_kind, f.object_kind])
-                .filter(Boolean),
-            ),
-          ].map((value) => (
-            <option key={value} value={value || ""}>
-              {value}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Review status"
-          value={review}
-          onChange={(event) => setReview(event.target.value)}
-        >
-          <option value="">All review states</option>
-          <option value="VERIFIED">Human verified</option>
-          <option value="UNREVIEWED">Unreviewed</option>
-        </select>
-        <select
-          aria-label="Source"
-          value={source}
-          onChange={(event) => setSource(event.target.value)}
-        >
-          <option value="">All loaded sources</option>
-          {[...new Map(facts.map((f) => [f.source_id, f.name])).entries()].map(
-            ([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ),
-          )}
-        </select>
+        <details className="brain-filter-menu">
+          <summary>
+            <SlidersHorizontal size={16} />
+            Filters{kind || review || source ? " · active" : ""}
+          </summary>
+          <div>
+            <select
+              aria-label="Entity type"
+              value={kind}
+              onChange={(event) => setKind(event.target.value)}
+            >
+              <option value="">All types</option>
+              {[
+                ...new Set(
+                  facts
+                    .flatMap((f) => [f.subject_kind, f.object_kind])
+                    .filter(Boolean),
+                ),
+              ].map((value) => (
+                <option key={value} value={value || ""}>
+                  {value}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Review status"
+              value={review}
+              onChange={(event) => setReview(event.target.value)}
+            >
+              <option value="">All review states</option>
+              <option value="VERIFIED">Human verified</option>
+              <option value="UNREVIEWED">Unreviewed</option>
+            </select>
+            <select
+              aria-label="Source"
+              value={source}
+              onChange={(event) => setSource(event.target.value)}
+            >
+              <option value="">All loaded sources</option>
+              {[
+                ...new Map(facts.map((f) => [f.source_id, f.name])).entries(),
+              ].map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setKind("");
+                setReview("");
+                setSource("");
+              }}
+            >
+              Clear filters
+            </Button>
+          </div>
+        </details>
       </div>
-      <p className="fine" role="status">
+      <p className="fine brain-status" role="status">
         {busy ? "Rechecking source permissions…" : notice} · {data.nodes.length}{" "}
         loaded nodes · {data.links.length} evidence-backed links
       </p>
-      <div className="brain-layout">
-        <div
-          className="brain-universe"
-          ref={host}
-          style={{ minHeight: size.height }}
-        >
+      <div className={`brain-layout ${!visible.length ? "is-empty" : ""}`}>
+        <div className="brain-universe" ref={host}>
           {!visible.length && !busy ? (
             <div className="brain-empty">
+              <span className="brain-empty-symbol">
+                <Network size={30} />
+              </span>
+              <p className="eyebrow">EVIDENCE, CONNECTED</p>
               <h2>
                 {query.trim() || facts.length
-                  ? "No matching entities"
-                  : "Your knowledge starts here"}
+                  ? "No entities match this view"
+                  : "No relationships to display yet"}
               </h2>
               <p>
-                Upload a synthetic document, then explicitly extract knowledge
-                in the library.
+                {query.trim() || facts.length
+                  ? "Try another search, or clear the type, review and source filters."
+                  : "Your documents can be in Knowledge without appearing here. This map shows extracted entities and relationships you can access."}
               </p>
-              <Link href="/app/knowledge">Open Knowledge →</Link>
+              {!query.trim() && !facts.length && (
+                <p className="brain-empty-next">
+                  Open a document’s Graph connections section and choose Extract
+                  knowledge. This needs your explicit AI consent and available
+                  quota; GitHub sync does not run it.
+                </p>
+              )}
+              <Button
+                className="brain-empty-action"
+                onClick={() => setPanel("sources")}
+              >
+                {facts.length || query.trim()
+                  ? "Browse source documents"
+                  : "Choose a document"}
+              </Button>
             </div>
           ) : mode === "list" ? (
             <ul className="brain-node-list">
@@ -452,140 +486,142 @@ export function GraphExplorer({ workspaceId }: { workspaceId: string }) {
               {node.name} · {node.kind}
             </div>
           )}
-          <div className="brain-controls">
-            <Button
-              variant="secondary"
-              onClick={() => setPaused(!paused)}
-              aria-pressed={paused}
-            >
-              {paused ? "Resume motion" : "Pause motion"}
-            </Button>
-            <label>
-              <input
-                type="checkbox"
-                checked={performanceMode}
-                onChange={(event) => setPerformanceMode(event.target.checked)}
-              />{" "}
-              Performance mode
-            </label>
-            <span>
-              {reduced
-                ? "Reduced motion respected"
-                : "Drag to explore · scroll to zoom"}
-            </span>
-          </div>
         </div>
-        <aside className="brain-details" aria-label="Entity evidence">
-          {node ? (
-            <>
-              <p className="eyebrow">{node.kind}</p>
-              <h2>{node.name}</h2>
-              <p className="fine">
-                {node.degree} connections in the loaded view. Degree is not
-                confidence.
-              </p>
-              <Button
-                variant="secondary"
-                disabled={busy || facts.length >= 200}
-                onClick={() => void load(true, node.id)}
-              >
-                Expand authorized neighbors
-              </Button>
-              <Link
-                className="brain-chat-link"
-                href="/app"
-                onClick={() =>
-                  sessionStorage.setItem(
-                    `engram.graph-draft:${workspaceId}`,
-                    JSON.stringify({
-                      question: `What should I know about ${node.name}?`,
-                      source_ids: [
-                        ...new Set(selectedFacts.map((f) => f.source_id)),
-                      ],
-                    }),
-                  )
-                }
-              >
-                Ask the assistant about this →
-              </Link>
-              {selectedFacts.map((f) => (
-                <article key={f.id} className="brain-evidence">
-                  <p className="eyebrow">
-                    {f.predicate || "ENTITY"} · {f.review}
-                  </p>
-                  <blockquote>{f.quote}</blockquote>
-                  <p className="fine">
-                    {f.name} · {f.origin} ·{" "}
-                    {f.projected
-                      ? "Projection current"
-                      : "Projection not confirmed current"}
-                  </p>
-                  <Button
-                    variant="ghost"
-                    onClick={async () => {
-                      const evidenceTicket = ++evidenceSequence.current;
-                      setEvidence("");
-                      try {
-                        const rows = await rag("evidence", {
-                          workspace_id: workspaceId,
-                          references: [
-                            {
-                              version_id: f.version_id,
-                              ordinal: f.ordinal,
-                              sha256: f.sha256,
-                            },
-                          ],
-                        });
-                        if (evidenceTicket !== evidenceSequence.current) return;
-                        if (!rows.length) {
-                          void load();
-                          return;
+        {(node || evidence) && (
+          <aside className="brain-details" aria-label="Entity evidence">
+            <button
+              type="button"
+              className="icon-button brain-inspector-close"
+              aria-label="Close entity details"
+              onClick={() => {
+                evidenceSequence.current++;
+                setSelected(null);
+                setEvidence("");
+              }}
+            >
+              <X size={17} />
+            </button>
+            {node ? (
+              <>
+                <p className="eyebrow">{node.kind}</p>
+                <h2>{node.name}</h2>
+                <p className="fine">
+                  {node.degree} connections in the loaded view. Degree is not
+                  confidence.
+                </p>
+                <Button
+                  variant="secondary"
+                  disabled={busy || facts.length >= 200}
+                  onClick={() => void load(true, node.id)}
+                >
+                  Expand authorized neighbors
+                </Button>
+                <Link
+                  className="brain-chat-link"
+                  href="/app"
+                  onClick={() =>
+                    sessionStorage.setItem(
+                      `engram.graph-draft:${workspaceId}`,
+                      JSON.stringify({
+                        question: `What should I know about ${node.name}?`,
+                        source_ids: [
+                          ...new Set(selectedFacts.map((f) => f.source_id)),
+                        ],
+                      }),
+                    )
+                  }
+                >
+                  Ask the assistant about this →
+                </Link>
+                {selectedFacts.map((f) => (
+                  <article key={f.id} className="brain-evidence">
+                    <p className="eyebrow">
+                      {f.predicate || "ENTITY"} · {f.review}
+                    </p>
+                    <blockquote>{f.quote}</blockquote>
+                    <p className="fine">
+                      {f.name} · {f.origin} ·{" "}
+                      {f.projected
+                        ? "Projection current"
+                        : "Projection not confirmed current"}
+                    </p>
+                    <Button
+                      variant="ghost"
+                      onClick={async () => {
+                        const evidenceTicket = ++evidenceSequence.current;
+                        setEvidence("");
+                        try {
+                          const rows = await rag("evidence", {
+                            workspace_id: workspaceId,
+                            references: [
+                              {
+                                version_id: f.version_id,
+                                ordinal: f.ordinal,
+                                sha256: f.sha256,
+                              },
+                            ],
+                          });
+                          if (evidenceTicket !== evidenceSequence.current)
+                            return;
+                          if (!rows.length) {
+                            void load();
+                            return;
+                          }
+                          setEvidence(
+                            rows
+                              .map((r: { text: string }) => r.text)
+                              .join("\n\n"),
+                          );
+                        } catch {
+                          if (evidenceTicket !== evidenceSequence.current)
+                            return;
+                          setFacts([]);
+                          setSelected(null);
+                          setNotice(
+                            "Evidence access changed. Refresh the graph.",
+                          );
                         }
-                        setEvidence(
-                          rows
-                            .map((r: { text: string }) => r.text)
-                            .join("\n\n"),
-                        );
-                      } catch {
-                        if (evidenceTicket !== evidenceSequence.current) return;
-                        setFacts([]);
-                        setSelected(null);
-                        setNotice(
-                          "Evidence access changed. Refresh the graph.",
-                        );
-                      }
-                    }}
-                  >
-                    Inspect original evidence
-                  </Button>
-                </article>
-              ))}
-            </>
-          ) : (
-            <>
-              <p className="eyebrow">FOLLOW THE EVIDENCE</p>
-              <h2>A map of what you know</h2>
-              <p>
-                Select a node to inspect its source, review state and real
-                connections. Unreviewed extraction is not human verification.
-              </p>
-              <p className="fine">
-                Clusters group entity types. Same-named entities from different
-                sources remain separate until explicitly resolved.
-              </p>
-            </>
-          )}
-          {evidence && (
-            <section className="brain-source">
-              <h3>Current source context</h3>
-              <p>{evidence}</p>
-              <Button variant="ghost" onClick={() => setEvidence("")}>
-                Close context
-              </Button>
-            </section>
-          )}
-        </aside>
+                      }}
+                    >
+                      Inspect original evidence
+                    </Button>
+                  </article>
+                ))}
+              </>
+            ) : (
+              <>
+                <p className="eyebrow">FOLLOW THE EVIDENCE</p>
+                <h2>A map of what you know</h2>
+                <p>
+                  Select a node to inspect its source, review state and real
+                  connections. Unreviewed extraction is not human verification.
+                </p>
+                <p className="fine">
+                  Clusters group entity types. Same-named entities from
+                  different sources remain separate until explicitly resolved.
+                </p>
+              </>
+            )}
+            {evidence && (
+              <section className="brain-source">
+                <h3>Current source context</h3>
+                <p>{evidence}</p>
+                <Button variant="ghost" onClick={() => setEvidence("")}>
+                  Close context
+                </Button>
+              </section>
+            )}
+          </aside>
+        )}
       </div>
+      <GraphActionsDialog
+        workspaceId={workspaceId}
+        panel={panel}
+        onClose={() => {
+          setPanel(null);
+          void load(false, undefined, undefined, true);
+        }}
+      />
       <footer className="brain-footer">
         <Button variant="ghost" disabled={busy} onClick={() => void load()}>
           Refresh permissions
@@ -597,9 +633,37 @@ export function GraphExplorer({ workspaceId }: { workspaceId: string }) {
         >
           Load more · maximum 200 facts
         </Button>
+        <div className="brain-view-tools">
+          <Button
+            variant="ghost"
+            disabled={mode === "list" || !data.nodes.length}
+            onClick={() => setViewReset((value) => value + 1)}
+          >
+            <Maximize2 size={14} />
+            Fit view
+          </Button>
+          <Button
+            variant="ghost"
+            disabled={mode === "list" || !data.nodes.length}
+            onClick={() => setPaused((value) => !value)}
+            aria-pressed={paused}
+          >
+            {paused ? "Resume motion" : "Pause motion"}
+          </Button>
+          <label>
+            <input
+              type="checkbox"
+              checked={performanceMode}
+              onChange={(event) => setPerformanceMode(event.target.checked)}
+            />
+            Performance mode
+          </label>
+        </div>
         <Button
-          variant="ghost"
+          variant="secondary"
+          className="brain-measure"
           disabled={
+            !data.nodes.length ||
             paused ||
             inactive ||
             busy ||
@@ -630,9 +694,17 @@ export function GraphExplorer({ workspaceId }: { workspaceId: string }) {
             }, 20000);
           }}
         >
-          Measure rendering
+          <Gauge size={14} />
+          {sample.startsWith("Measuring") ? "Measuring…" : "Measure rendering"}
         </Button>
-        <span className="fine" role="status">
+        <span className="brain-navigation-hint">
+          {mode === "list"
+            ? "Select an entity to inspect its source evidence"
+            : reduced
+              ? "Reduced motion enabled"
+              : "Drag to explore · Scroll to zoom"}
+        </span>
+        <span className="fine brain-sample" role="status">
           {sample}
         </span>
       </footer>

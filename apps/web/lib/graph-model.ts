@@ -130,6 +130,7 @@ export function connected(selected: string | null, links: GraphLink[]) {
   return ids;
 }
 export type SceneProps = {
+  viewReset?: number;
   facts: GraphFact[];
   selected: string | null;
   query: string;

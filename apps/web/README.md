@@ -58,3 +58,7 @@ Phase 09 adds Integrations controls and server-only GitHub OAuth/webhook routes.
 The browser receives no App private key, client secret or installation token.
 See ../../docs/development/PHASE_09_REVIEW.md for local callback and public
 webhook setup; real provider/browser verification remains pending.
+
+Phase 10 replaces the Risk Alerts placeholder with a private review inbox,
+historical records, activity and explicit check/review dialogs. Discuss in chat
+prepares an unsent draft. Full runtime/type/build checks run in isolated hosted CI.

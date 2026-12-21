@@ -1,6 +1,17 @@
 # Changelog
 
-## Phase 09 - scoped native/browser checkpoint accepted; final CI pending
+## Phase 10 - implementation draft; hosted CI and native acceptance pending
+
+- Added canonical incident/decision/lesson records, exact-revision PR comparisons,
+  causal guard checks, cutoff-aware historical selection and explicit abstention.
+- Added Risk Alerts inbox, citations, separate severity/support, review audit,
+  in-app unread notifications and an unsent private chat discussion draft.
+- Added fenced model-free jobs and optional one-call AI checks sharing the existing
+  extraction allowance. No new dependency, model, provider permission or cap.
+- Added synthetic mechanism/adversarial cases and role/lease/time/budget contracts.
+  Hosted runtime CI and scoped native positive/negative cases remain required.
+
+## Phase 09 - merged at 8ad4f58
 
 - Added owner-bound read-only GitHub App connections, signed durable webhooks
   and bounded fenced ingestion into private canonical revision snapshots.
@@ -12,7 +23,7 @@
 - Added webhook-only local forwarding and sanitized worker diagnostics. One
   provider pause recovered; its original cause remains unclassified.
 - Earlier hosted foundation/secrets checks passed. Final CI for subsequent changes
-  remains a merge gate; telemetry stays blocked and Git actions remain manual.
+  was the merge gate; telemetry stays blocked and Git actions remain manual.
 
 ## Phase 08 - merged at d6b7de8
 

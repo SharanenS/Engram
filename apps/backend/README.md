@@ -104,3 +104,8 @@ a separate fenced sync queue. Imports use ordinary private Knowledge sources;
 AI indexing/extraction remains explicit. See ../../docs/development/PHASE_09_REVIEW.md
 for native setup, bounded coverage and pending verification gates. Keep App
 private keys and credentials in ignored configuration only.
+
+Phase 10 adds `/api/v1/prevention/{action}` with authenticated narrow RPCs,
+fenced worker jobs, historical cutoffs and explicit human reviews. See
+`docs/development/PHASE_10_REVIEW.md`. No new dependency; AI checks share existing
+background allowances and are disabled by default.

@@ -3,13 +3,16 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Download,
   FileText,
   FolderOpen,
+  Layers,
   LoaderCircle,
   LockKeyhole,
+  Network,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -27,10 +30,14 @@ import {
 } from "react";
 import { GraphExtraction } from "./canonical-graph";
 import { DocumentIndexing } from "./document-indexing";
+import { GitHubAccessNotice } from "./github-access-notice";
+import { SourcePassageView } from "./source-passage";
 import { Button } from "./ui/button";
+import { ListPager } from "./ui/list-pager";
 
 type Source = {
   id: string;
+  created_at: string;
   name: string;
   visibility: "private" | "workspace";
   created_by: string;
@@ -42,9 +49,18 @@ type Source = {
   quota_paused: boolean;
 };
 type Detail = {
-  source: Source;
+  source: Pick<
+    Source,
+    | "id"
+    | "created_at"
+    | "name"
+    | "visibility"
+    | "created_by"
+    | "latest_version"
+  >;
   version: {
     id: string;
+    kind: string;
     number: number;
     status: string;
     error_code: string | null;
@@ -108,11 +124,13 @@ async function command(action: string, body: object) {
 export function KnowledgeLibrary({
   workspaceId,
   userId,
+  owner = false,
   initialSourceId,
   initialVersionId,
 }: {
   workspaceId: string;
   userId: string;
+  owner?: boolean;
   initialSourceId?: string;
   initialVersionId?: string;
 }) {
@@ -120,6 +138,7 @@ export function KnowledgeLibrary({
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
   const [more, setMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState("");
@@ -137,22 +156,43 @@ export function KnowledgeLibrary({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [visibility, setVisibility] = useState("private");
+  const deleteDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (confirmDelete && detail && !deleteDialog.current?.open)
+      deleteDialog.current?.showModal();
+    else if (!confirmDelete || !detail) deleteDialog.current?.close();
+  }, [confirmDelete, detail]);
   const dialog = useRef<HTMLDialogElement>(null);
   const revision = useRef(0);
   const detailRevision = useRef(0);
   const reload = useCallback(async () => {
     const current = ++revision.current;
     try {
-      const result = await (
+      const offset = page * pageSize;
+      const serverPage = Math.floor(offset / 25);
+      const start = offset % 25;
+      const first = await (
         await command("list", {
           workspace_id: workspaceId,
           query: search,
-          page,
+          page: serverPage,
         })
       ).json();
+      let rows: Source[] = first.items.slice(0, 25);
+      let tail = first;
+      if (start + pageSize > 25 && first.has_more) {
+        tail = await (
+          await command("list", {
+            workspace_id: workspaceId,
+            query: search,
+            page: serverPage + 1,
+          })
+        ).json();
+        rows = [...rows, ...tail.items.slice(0, 25)];
+      }
       if (current !== revision.current) return;
-      setItems(result.items.slice(0, 25));
-      setMore(result.has_more);
+      setItems(rows.slice(start, start + pageSize));
+      setMore(rows.length > start + pageSize || tail.has_more);
       setError("");
     } catch (e) {
       if (current === revision.current) {
@@ -171,7 +211,7 @@ export function KnowledgeLibrary({
     } finally {
       if (current === revision.current) setLoading(false);
     }
-  }, [workspaceId, search, page]);
+  }, [workspaceId, search, page, pageSize]);
   useEffect(() => {
     setLoading(true);
     void reload();
@@ -300,6 +340,7 @@ export function KnowledgeLibrary({
         ...extra,
       });
       if (action === "delete") {
+        setConfirmDelete(false);
         detailRevision.current++;
         setDetail(null);
         setSelected(null);
@@ -312,7 +353,6 @@ export function KnowledgeLibrary({
       setError(e instanceof Error ? e.message : "Action failed.");
     } finally {
       setBusy(false);
-      setConfirmDelete(false);
     }
   }
   function openUpload() {
@@ -325,46 +365,94 @@ export function KnowledgeLibrary({
   }
   return (
     <>
-      <div className="library-overview">
-        <div className="library-overview-icon">
-          <FolderOpen size={24} />
-        </div>
+      <header className="knowledge-heading">
         <div>
-          <strong>A home for your team's knowledge</strong>
-          <p>
-            Keep documents organized, follow their versions and control who can
-            access them.
+          <p className="eyebrow">YOUR SOURCE LIBRARY</p>
+          <h1>{detail ? "Document workspace" : "Knowledge"}</h1>
+          <p className="muted">
+            {detail
+              ? "Read the source, manage access and choose how it is processed."
+              : "Documents and repository evidence, organized for your workspace."}
           </p>
         </div>
-        <span className="library-security">
-          <ShieldCheck size={15} /> Private by default
-        </span>
-      </div>
-      <div className="library-toolbar">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setPage(0);
-            setSearch(query);
-          }}
-        >
-          <Search size={17} />
-          <input
-            aria-label="Search documents by name"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            maxLength={120}
-            placeholder="Search documents"
-          />
-          <Button variant="secondary" type="submit">
-            Search
+        <div className="page-actions">
+          <Button
+            variant="ghost"
+            disabled={loading || busy}
+            onClick={() => void reload()}
+          >
+            <RefreshCw size={16} />
+            Refresh
           </Button>
-        </form>
-        <Button onClick={openUpload}>
-          <Upload size={16} />
-          Upload document
-        </Button>
-      </div>
+          <Button onClick={openUpload} disabled={busy}>
+            <Upload size={16} />
+            Add document
+          </Button>
+        </div>
+      </header>
+      <GitHubAccessNotice workspaceId={workspaceId} owner={owner} />
+      {!detail && (
+        <>
+          <div className="knowledge-overview">
+            <div>
+              <FileText size={19} />
+              <span>
+                <strong>{loading ? "—" : items.length}</strong>
+                <small>Documents on this page</small>
+              </span>
+            </div>
+            <div>
+              <ShieldCheck size={19} />
+              <span>
+                <strong>Private by default</strong>
+                <small>You control who can access each source</small>
+              </span>
+            </div>
+            <div>
+              <Network size={19} />
+              <span>
+                <strong>Choose your next step</strong>
+                <small>Search indexing and graph extraction are separate</small>
+              </span>
+            </div>
+          </div>
+          <div className="knowledge-list-heading">
+            <div>
+              <h2>Your documents</h2>
+              <p>
+                Newest imports first · Uploaded files and synced repository
+                evidence
+              </p>
+            </div>
+            <span>Page {page + 1}</span>
+          </div>
+          <div className="library-toolbar">
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                setPage(0);
+                setSearch(query);
+              }}
+            >
+              <Search size={17} />
+              <input
+                aria-label="Search documents by name"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                maxLength={120}
+                placeholder="Find a document by name..."
+              />
+              <Button variant="secondary" type="submit">
+                Search
+              </Button>
+            </form>
+            <span className="library-access-note">
+              <LockKeyhole size={14} />
+              Only sources you can access
+            </span>
+          </div>
+        </>
+      )}
       {notice && (
         <p role="status" className="notice">
           {notice}
@@ -376,36 +464,52 @@ export function KnowledgeLibrary({
         </p>
       )}
       {detail ? (
-        <section className="panel document-detail" aria-busy={busy}>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              detailRevision.current++;
-              setBusy(false);
-              setDetail(null);
-              setSelected(null);
-            }}
-          >
-            <ArrowLeft size={16} />
-            Back to library
-          </Button>
-          <h2>{detail.source.name}</h2>
-          <p className="muted">
-            {detail.source.visibility === "private"
-              ? "Private to you"
-              : "Shared with this workspace"}{" "}
-            ·{" "}
-            {detail.version.status === "ready"
-              ? "Parsed · Semantic indexing is a separate step"
-              : detail.version.status}
-          </p>
+        <section
+          className="document-detail document-workspace"
+          aria-busy={busy}
+        >
+          <div className="document-breadcrumb">
+            <Button
+              variant="ghost"
+              onClick={() => {
+                detailRevision.current++;
+                setBusy(false);
+                setDetail(null);
+                setSelected(null);
+              }}
+            >
+              <ArrowLeft size={16} />
+              Back to library
+            </Button>
+          </div>
+          <header className="document-title-block">
+            <span className="document-title-icon">
+              <FileText size={25} />
+            </span>
+            <div>
+              <p className="eyebrow">
+                {detail.version.kind.toUpperCase()} · VERSION{" "}
+                {detail.version.number}
+              </p>
+              <h2>{detail.source.name}</h2>
+              <p className="muted">
+                {detail.source.visibility === "private"
+                  ? "Private to you"
+                  : "Shared with this workspace"}{" "}
+                ·{" "}
+                {detail.version.status === "ready"
+                  ? "Parsed · Semantic indexing is a separate step"
+                  : detail.version.status}
+              </p>
+            </div>
+          </header>
           {detail.version.error_code && (
             <p className="notice">
               {errors[detail.version.error_code] ||
                 "Processing could not finish. Review before retrying."}
             </p>
           )}
-          <div className="document-actions">
+          <div className="document-actions document-command-bar">
             <label>
               Version
               <select
@@ -490,102 +594,126 @@ export function KnowledgeLibrary({
               </Button>
             )}
           </div>
-          {detail.version.status === "ready" &&
-            detail.version.number === detail.source.latest_version && (
-              <GraphExtraction
-                workspaceId={workspaceId}
-                sourceId={detail.source.id}
-                canManage={detail.can_manage}
-              />
-            )}
-          {detail.version.status === "ready" &&
-            detail.version.number === detail.source.latest_version && (
-              <DocumentIndexing
-                key={detail.source.id}
-                workspaceId={workspaceId}
-                sourceId={detail.source.id}
-                canManage={detail.can_manage}
-              />
-            )}
-          <h3>Extracted chunks · {detail.chunk_count}</h3>
-          <p className="fine">
-            Locations refer to normalized text within each page or section.
-            Token counts are estimates, not measured Gemini usage.
-          </p>
-          {!detail.chunks.length && (
-            <p className="muted">
-              {detail.version.status === "ready"
-                ? "No chunks available."
-                : "Chunks appear after successful parsing."}
-            </p>
-          )}
-          {detail.chunks.map((chunk) => (
-            <article key={chunk.ordinal} className="document-chunk">
-              <p className="fine">
-                Chunk {chunk.ordinal + 1} ·{" "}
-                {chunk.location.page
-                  ? `Page ${chunk.location.page}`
-                  : chunk.location.heading || "Document"}{" "}
-                · approximately {chunk.estimated_tokens} tokens
-              </p>
-              <pre>{chunk.text}</pre>
-            </article>
-          ))}
-          <div className="document-actions">
-            <Button
-              variant="ghost"
-              disabled={!chunkPage || busy}
-              onClick={() =>
-                void inspect(detail.source.id, detail.version.id, chunkPage - 1)
-              }
-            >
-              <ChevronLeft size={16} />
-              Previous chunks
-            </Button>
-            <Button
-              variant="ghost"
-              disabled={(chunkPage + 1) * 20 >= detail.chunk_count || busy}
-              onClick={() =>
-                void inspect(detail.source.id, detail.version.id, chunkPage + 1)
-              }
-            >
-              Next chunks
-              <ChevronRight size={16} />
-            </Button>
+          <div className="document-processing-grid">
+            {detail.version.status === "ready" &&
+              detail.version.number === detail.source.latest_version && (
+                <details className="document-process-option">
+                  <summary>
+                    <Network size={18} />
+                    <span>
+                      <strong>Graph connections</strong>
+                      <small>Extract entities and relationships</small>
+                    </span>
+                    <ChevronDown size={15} />
+                  </summary>
+                  <GraphExtraction
+                    key={detail.source.id}
+                    workspaceId={workspaceId}
+                    sourceId={detail.source.id}
+                    canManage={detail.can_manage}
+                  />
+                </details>
+              )}
+            {detail.version.status === "ready" &&
+              detail.version.number === detail.source.latest_version && (
+                <details className="document-process-option">
+                  <summary>
+                    <Layers size={18} />
+                    <span>
+                      <strong>Semantic search</strong>
+                      <small>Prepare this source for AI retrieval</small>
+                    </span>
+                    <ChevronDown size={15} />
+                  </summary>
+                  <DocumentIndexing
+                    key={detail.source.id}
+                    workspaceId={workspaceId}
+                    sourceId={detail.source.id}
+                    canManage={detail.can_manage}
+                  />
+                </details>
+              )}
           </div>
-          {detail.can_manage && (
-            <div className="delete-confirm">
+          <section className="document-reading">
+            <div className="document-reading-heading">
+              <h3>Source passages</h3>
+              <span>{detail.chunk_count} passages</span>
+            </div>
+            <p className="fine">
+              Parsed text from this version. Download the original to view the
+              complete file in its original format.
+            </p>
+            {!detail.chunks.length && (
+              <p className="muted">
+                {detail.version.status === "ready"
+                  ? "No chunks available."
+                  : "Chunks appear after successful parsing."}
+              </p>
+            )}
+            {detail.chunks.map((chunk) => (
+              <article key={chunk.ordinal} className="document-chunk">
+                <p className="fine">
+                  Passage {chunk.ordinal + 1} ·{" "}
+                  {chunk.location.page
+                    ? `Page ${chunk.location.page}`
+                    : chunk.location.heading || "Document"}{" "}
+                  · approximately {chunk.estimated_tokens} tokens
+                </p>
+                <SourcePassageView
+                  text={chunk.text}
+                  location={chunk.location}
+                />
+              </article>
+            ))}
+            <div className="document-actions">
               <Button
-                variant="destructive"
-                disabled={busy}
-                onClick={() => setConfirmDelete(true)}
+                variant="ghost"
+                disabled={!chunkPage || busy}
+                onClick={() =>
+                  void inspect(
+                    detail.source.id,
+                    detail.version.id,
+                    chunkPage - 1,
+                  )
+                }
               >
-                <Trash2 size={16} />
+                <ChevronLeft size={16} />
+                Previous passages
+              </Button>
+              <Button
+                variant="ghost"
+                disabled={(chunkPage + 1) * 20 >= detail.chunk_count || busy}
+                onClick={() =>
+                  void inspect(
+                    detail.source.id,
+                    detail.version.id,
+                    chunkPage + 1,
+                  )
+                }
+              >
+                Next passages
+                <ChevronRight size={16} />
+              </Button>
+            </div>
+          </section>
+          {detail.can_manage && (
+            <footer className="document-danger">
+              <div>
+                <h3>Remove this document</h3>
+                <p>Remove access to this source and all its versions.</p>
+              </div>
+              <Button
+                variant="ghost"
+                disabled={busy}
+                onClick={() => {
+                  setError("");
+                  setConfirmDelete(true);
+                }}
+              >
+                <Trash2 size={15} />
                 Delete document
               </Button>
-              {confirmDelete && (
-                <fieldset className="delete-confirmation">
-                  <legend>Confirm deletion</legend>
-                  <p>
-                    This removes access to every version immediately, then
-                    cleans originals and chunks. Continue?
-                  </p>
-                  <Button
-                    variant="destructive"
-                    disabled={busy}
-                    onClick={() => void mutate("delete")}
-                  >
-                    Confirm deletion
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() => setConfirmDelete(false)}
-                  >
-                    Cancel
-                  </Button>
-                </fieldset>
-              )}
-            </div>
+            </footer>
           )}
         </section>
       ) : (
@@ -649,40 +777,91 @@ export function KnowledgeLibrary({
                         ? "Parsed"
                         : item.status}
                   </span>
+                  <time className="source-date" dateTime={item.created_at}>
+                    {new Date(item.created_at).toLocaleDateString(undefined, {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </time>
                   <ArrowUpRight size={17} className="source-open" />
                 </button>
               ))}
             </div>
           )}
-          <div className="document-actions">
-            <Button
-              variant="ghost"
-              disabled={!page || loading}
-              onClick={() => setPage((p) => p - 1)}
-            >
-              <ChevronLeft size={16} />
-              Previous
-            </Button>
-            <span className="fine">Page {page + 1}</span>
-            <Button
-              variant="ghost"
-              disabled={!more || loading}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Next
-              <ChevronRight size={16} />
-            </Button>
-            <Button
-              variant="ghost"
-              disabled={loading}
-              onClick={() => void reload()}
-            >
-              <RefreshCw size={16} />
-              Refresh
-            </Button>
-          </div>
+          <ListPager
+            page={page}
+            pageSize={pageSize}
+            hasMore={more}
+            label="documents"
+            busy={loading}
+            onPage={setPage}
+            onSize={(size) => {
+              setPageSize(size);
+              setPage(0);
+            }}
+          />
         </>
       )}
+      <dialog
+        ref={deleteDialog}
+        className="document-delete-dialog"
+        aria-labelledby="delete-document-title"
+        aria-describedby="delete-document-description"
+        onCancel={(event) => {
+          if (busy) event.preventDefault();
+          else setConfirmDelete(false);
+        }}
+        onClose={() => setConfirmDelete(false)}
+      >
+        <div className="delete-dialog-top">
+          <span className="delete-dialog-icon">
+            <Trash2 size={23} />
+          </span>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Close deletion"
+            disabled={busy}
+            onClick={() => setConfirmDelete(false)}
+          >
+            <X size={18} />
+          </button>
+        </div>
+        <h2 id="delete-document-title">Delete this document?</h2>
+        <p className="delete-document-name">{detail?.source.name}</p>
+        <p id="delete-document-description">
+          Access to every version is removed immediately. Original files and
+          derived content are cleaned up asynchronously. This cannot be undone.
+        </p>
+        {error && (
+          <p className="notice error" role="alert">
+            {error}
+          </p>
+        )}
+        <footer>
+          <Button
+            variant="secondary"
+            disabled={busy}
+            autoFocus
+            onClick={() => setConfirmDelete(false)}
+          >
+            Keep document
+          </Button>
+          <Button
+            variant="destructive"
+            disabled={busy || !detail}
+            onClick={() => void mutate("delete")}
+          >
+            {busy ? (
+              <LoaderCircle size={15} className="loading-icon" />
+            ) : (
+              <Trash2 size={15} />
+            )}
+            {busy ? "Deleting..." : "Delete document"}
+          </Button>
+        </footer>
+      </dialog>
       <dialog
         ref={dialog}
         className="upload-dialog"
@@ -695,10 +874,20 @@ export function KnowledgeLibrary({
         aria-describedby="upload-description"
       >
         <form onSubmit={send}>
-          <div className="dialog-heading">
+          <header className="upload-modal-heading">
             <span className="upload-heading-icon">
               <Upload size={22} />
             </span>
+            <div>
+              <h2 id="upload-title">
+                {replacement ? "Add a new version" : "Add to your knowledge"}
+              </h2>
+              <p id="upload-description">
+                {replacement
+                  ? "Update the document and keep its version history."
+                  : "Upload a document and choose who can access it."}
+              </p>
+            </div>
             <button
               type="button"
               className="icon-button"
@@ -708,18 +897,7 @@ export function KnowledgeLibrary({
             >
               <X size={19} />
             </button>
-          </div>
-          <div className="upload-introduction">
-            <p className="eyebrow">YOUR KNOWLEDGE, CONNECTED</p>
-            <h2 id="upload-title">
-              {replacement ? "Add a new version" : "Add to your knowledge"}
-            </h2>
-            <p id="upload-description" className="muted">
-              {replacement
-                ? "Keep the history. Bring your document up to date."
-                : "Give your documents a secure place in your workspace."}
-            </p>
-          </div>
+          </header>
           <label className={`upload-zone${file ? " has-file" : ""}`}>
             <input
               className="upload-file-input"

@@ -16,6 +16,13 @@ export default function GraphScene(props: SceneProps) {
   );
   const previous = useRef<ReturnType<typeof graphData> | null>(null);
   const fitted = useRef(false);
+  const reset = useRef(props.viewReset);
+  useEffect(() => {
+    if (reset.current === props.viewReset) return;
+    reset.current = props.viewReset;
+    interacted.current = true;
+    ref.current?.zoomToFit(props.reduced ? 0 : 300, 80);
+  }, [props.viewReset, props.reduced]);
   const interacted = useRef(false);
   const focused = useRef<string | null>(null);
   const data = useMemo(() => {

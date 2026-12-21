@@ -13,7 +13,7 @@ def configuration():
 
 def test_one_head_and_postgres_offline_sql():
     config = configuration()
-    assert ScriptDirectory.from_config(config).get_heads() == ["0011_github_integration"]
+    assert ScriptDirectory.from_config(config).get_heads() == ["0012_prevention_engine"]
     output = io.StringIO()
     config.output_buffer = output
     command.upgrade(config, "head", sql=True)

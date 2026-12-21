@@ -147,3 +147,11 @@ are deliberately configured. Tokens and private keys belong only in ignored
 configuration. After the accepted checkpoint, deactivate the temporary webhook
 and stop the receiver/tunnel. All services can close between sessions; cleanup
 jobs are recoverable. Final hosted CI covers runtime follow-up verification.
+
+## Phase 10 prevention
+
+Use [Phase 10 review](PHASE_10_REVIEW.md) after clean hosted CI passes.
+`phase10_setup.py --apply --enable` applies only the forward private schema and
+server feature switch; it makes no model/GitHub request or AI cap change.
+Workspace enablement is separate. `run_phase10.py` defaults to model-free operation.
+Existing GitHub installations remain bound to their original workspace.

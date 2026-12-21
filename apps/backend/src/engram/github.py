@@ -49,6 +49,8 @@ def request_operation(path: str, *, oauth: bool, mint: bool) -> str:
     endpoint = path.partition("?")[0]
     if endpoint.startswith("/repos/"):
         endpoint = "/" + "/".join(endpoint.split("/")[4:])
+    if re.fullmatch(r"/compare/[a-f0-9]{40}\.\.\.[a-f0-9]{40}", endpoint):
+        return "immutable_comparison"
     if re.fullmatch(r"/pulls/[1-9][0-9]*/files", endpoint):
         return "pull_diff"
     for fragment, label in (
@@ -127,7 +129,19 @@ class GitHubClient:
         if oauth:
             if path != "/login/oauth/access_token" or payload is None:
                 raise GitHubError("request_not_allowed")
-        elif not path.startswith("/") or ".." in path or "\\" in path or "#" in path or ":" in path:
+        elif (
+            not path.startswith("/")
+            or "\\" in path
+            or "#" in path
+            or ":" in path
+            or (
+                ".." in path
+                and not re.fullmatch(
+                    r"/repos/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,99}/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,99}/compare/[a-f0-9]{40}\.\.\.[a-f0-9]{40}",
+                    path,
+                )
+            )
+        ):
             raise GitHubError("request_not_allowed")
         elif payload is not None and not mint:
             raise GitHubError("request_not_allowed")
@@ -149,6 +163,9 @@ class GitHubClient:
                     "Content-Type": "application/json",
                 },
                 content=json.dumps(payload).encode() if payload is not None else None,
+                # A bounded pull listing can be slow on a mobile connection. Keep
+                # token exchanges and other reads at the existing eight seconds.
+                timeout=httpx2.Timeout(8, read=20 if operation == "pull_requests" else 8),
             ) as response:
                 if response.status_code in {403, 429} and (
                     response.status_code == 429

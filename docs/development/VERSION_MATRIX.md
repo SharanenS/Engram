@@ -135,3 +135,9 @@ cryptography 51.0.1, cffi 2.1.1 and pycparser 3.12. Standard RS256 App JWT signi
 uses this established library. No frontend dependency additions, model-space
 changes or enabled telemetry service. Installation is not a vulnerability audit;
 runtime and hosted advisory gates remain open.
+
+## Phase 10 extension — 20 December 2026
+
+No package or lockfile changes. Existing FastAPI/Pydantic, PostgreSQL, PyJWT and
+frontend versions are reused. AI remains on the approved fixed models and caps.
+Runtime compatibility is pending clean hosted CI for this phase.

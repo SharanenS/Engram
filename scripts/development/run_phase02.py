@@ -155,6 +155,12 @@ def main():
         for field in ("URI", "USERNAME", "PASSWORD"):
             if "NEO4J_" + field in values:
                 environment["ENGRAM_NEO4J_" + field] = values["NEO4J_" + field]
+    for key in list(environment):
+        if key.startswith("ENGRAM_PREVENTION_"):
+            environment.pop(key, None)
+    if args.service in ("api", "worker"):
+        for key in ("ENGRAM_PREVENTION_ENABLED", "ENGRAM_PREVENTION_AI_ENABLED"):
+            environment[key] = private_values.get(key, "false")
     # GitHub credentials are server-only, never exported to the frontend build/runtime.
     for key in list(environment):
         if key.startswith("ENGRAM_GITHUB_"):
@@ -167,6 +173,7 @@ def main():
     if args.no_ai and args.service in ("api", "worker"):
         environment["ENGRAM_AI_ENABLED"] = "false"
         environment["ENGRAM_GRAPH_EXTRACTION_ENABLED"] = "false"
+        environment["ENGRAM_PREVENTION_AI_ENABLED"] = "false"
         environment.pop("ENGRAM_GEMINI_API_KEY", None)
     bypass = environment.get("NO_PROXY", environment.get("no_proxy", ""))
     environment["NO_PROXY"] = environment["no_proxy"] = bypass + ",localhost,127.0.0.1"

@@ -1,4 +1,5 @@
 "use client";
+import { Network, RefreshCw, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { graph } from "../lib/graph";
 import { rag } from "../lib/rag";
@@ -128,7 +129,14 @@ type Fact = {
   can_manage: boolean;
   projection_state: string;
 };
-export function CanonicalGraph({ workspaceId }: { workspaceId: string }) {
+export function CanonicalGraph({
+  workspaceId,
+  compact = false,
+}: {
+  workspaceId: string;
+  compact?: boolean;
+}) {
+  const [page, setPage] = useState(0);
   const [facts, setFacts] = useState<Fact[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -154,21 +162,39 @@ export function CanonicalGraph({ workspaceId }: { workspaceId: string }) {
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
   }, [refresh]);
+  const currentPage = Math.min(page, Math.max(0, facts.length - 1));
+  const visibleFacts = compact
+    ? facts.slice(currentPage, currentPage + 1)
+    : facts;
   return (
-    <div className="section-page">
-      <p className="eyebrow">CANONICAL KNOWLEDGE</p>
-      <h1>Knowledge graph</h1>
-      <p className="muted">
-        Inspect extracted facts and evidence. Interactive exploration arrives in
-        Phase 07.
-      </p>
-      <p className="notice">
-        AI extraction is not human verification. A source quote proves origin,
-        not that a relationship is correct. Review the original context.
-      </p>
-      <Button variant="ghost" onClick={() => void refresh()}>
-        Refresh facts
-      </Button>
+    <div
+      className={compact ? "canonical-review" : "section-page canonical-review"}
+    >
+      {!compact && (
+        <>
+          <p className="eyebrow">CANONICAL KNOWLEDGE</p>
+          <h1>Review extracted facts</h1>
+          <p className="muted">
+            Inspect relationships against their original source evidence.
+          </p>
+        </>
+      )}
+      <div className="fact-review-toolbar">
+        <div>
+          <ShieldCheck size={16} />
+          <p>
+            <strong>Review against the original evidence</strong>
+            <span>
+              AI extraction is not verification. A quote shows origin, not
+              correctness.
+            </span>
+          </p>
+        </div>
+        <Button variant="ghost" onClick={() => void refresh()}>
+          <RefreshCw size={14} />
+          Refresh
+        </Button>
+      </div>
       {loading && <p role="status">Loading authorized facts…</p>}
       {error && (
         <p className="notice error" role="alert">
@@ -176,15 +202,48 @@ export function CanonicalGraph({ workspaceId }: { workspaceId: string }) {
         </p>
       )}
       {!loading && !facts.length && !error && (
-        <div className="empty-state">
-          <h2>No extracted knowledge yet</h2>
+        <div className="empty-state fact-review-empty">
+          <span>
+            <Network size={25} />
+          </span>
+          <h2>No extracted facts to review</h2>
           <p>
             Open a parsed document in Knowledge and explicitly request
             extraction.
           </p>
         </div>
       )}
-      {facts.map((f) => (
+      {compact && facts.length > 0 && (
+        <nav
+          className="fact-review-pagination"
+          aria-label="Fact review navigation"
+        >
+          <span>
+            Fact {currentPage + 1} of {facts.length} loaded
+          </span>
+          <Button
+            variant="ghost"
+            disabled={busy || !currentPage}
+            onClick={() => {
+              setPage(currentPage - 1);
+              setEvidence("");
+            }}
+          >
+            Previous
+          </Button>
+          <Button
+            variant="ghost"
+            disabled={busy || currentPage + 1 >= facts.length}
+            onClick={() => {
+              setPage(currentPage + 1);
+              setEvidence("");
+            }}
+          >
+            Next
+          </Button>
+        </nav>
+      )}
+      {visibleFacts.map((f) => (
         <section key={f.id} className="panel graph-fact">
           <p className="eyebrow">
             {f.subject_kind} · {f.review} · {f.origin}
@@ -198,7 +257,14 @@ export function CanonicalGraph({ workspaceId }: { workspaceId: string }) {
           <p className="fine">
             {f.source_name} · Projection: {f.projection_state || "pending"}
           </p>
-          <blockquote>{f.quote}</blockquote>
+          {compact ? (
+            <details className="fact-quote">
+              <summary>Read source evidence</summary>
+              <blockquote>{f.quote}</blockquote>
+            </details>
+          ) : (
+            <blockquote>{f.quote}</blockquote>
+          )}
           <Button
             variant="ghost"
             onClick={async () => {
