@@ -303,9 +303,12 @@ def test_github_worker_distinguishes_fenced_claim_from_service_failure(monkeypat
     client = SimpleNamespace(installation_token=lambda installation, repository: "synthetic")
     github = GitHubWorker(worker, client)
     job = {
-        "id": "synthetic-job", "lease_token": "synthetic-lease", "lease_version": 1,
+        "id": "synthetic-job",
+        "lease_token": "synthetic-lease",
+        "lease_version": 1,
         "repository": {"id": "synthetic-repo", "github_id": 3},
-        "installation_id": 2, "checkpoint": {},
+        "installation_id": 2,
+        "checkpoint": {},
     }
     monkeypatch.setattr(github, "rpc", lambda command, body=None: job)
 
