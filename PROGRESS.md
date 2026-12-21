@@ -7,6 +7,91 @@ human-review inbox. Hosted CI with telemetry/provider egress blocked and the
 scoped native positive/negative PR checks remain required before acceptance.
 See [Phase 10 review](docs/development/PHASE_10_REVIEW.md).
 
+21 December UI follow-up: Risk Alerts has compact review rows, history cards,
+an outcome-aware activity list, search/filters, newest-first recent results and
+page-size navigation. Review decisions use spaced action cards and reason dialogs.
+Removed first-use guidance for now. Follow-up browser feedback prompted a top-menu
+icon rail that expands in place, explicit workspace-name truncation and a stable
+Graph tool/canvas layout. The graph empty state distinguishes synced documents
+from explicitly extracted relationships; no extraction is automatically requested.
+Removed the redundant GitHub provider banner. Knowledge now has a dedicated command
+header, source overview and document reading workspace with expandable processing
+actions. Document deletion uses a modal with safe initial focus and preserves a
+failed request for retry. The upload dialog stays compact with a short-screen
+scrolling fallback. No dependencies, provider/model requests or backend policy
+changes were introduced. Biome static component checks pass; CSS has non-blocking
+cascade warnings. Native browser review and fresh hosted CI remain required before
+merge.
+
+Latest UI follow-up: compacted repository metadata/status/actions, moved graph
+view/performance/measurement controls into the footer, and fixed rail row heights
+to avoid vertical movement during collapse. Investigated missing GitHub sources
+and risk results in code: the existing source-access predicates exclude imports
+when repository authorization is expired/unavailable, and prevention reads reuse
+those predicates. The user's screenshot shows access recheck needed with a provider
+unavailable pause; this explains a possible shared cause, not proof of database
+record retention. Added an owner-only saved-connection-state notice in Knowledge
+and Risk Alerts. No access predicate, ingestion behavior, database data or retention
+policy changed. A successful native sync/access recheck and refreshed lists remain
+to be verified; no provider requests or AI calls were made by the agent.
+
+
+Further browser follow-up: Graph source choice and fact review now use large
+in-place dialogs. Source links in prevention cards use an authenticated version
+preview with a friendly unavailable state, original download and passage paging.
+Already-verified history records retain a visible Verified action state. GitHub
+sync state and access state are displayed independently, progress polling is
+faster while queued/running, and duplicate queue resets are disabled. Fixed the
+sidebar bottom stack and workspace avatar anchor to avoid reflow while toggling.
+The native worker log identifies a pull-request planning ReadTimeout followed by
+three service failures and worker shutdown. Pull listing read timeout is now
+bounded at 20 seconds (other requests stay at eight); no automatic HTTP retry was
+added. Non-fence HTTP failures propagate to the bounded supervisor, which now
+prints only safe stage/category/status diagnostics. Added mock regression cases
+for timeout bounds and 403 versus 503 handling. Runtime suites remain deferred to
+hosted CI under the established telemetry restriction; native recovery and browser
+acceptance remain pending. No agent-side provider/model request or Git mutation.
+
+
+Document opening regression fixed: detail source metadata was incorrectly typed
+as a document-list row, and the redesigned heading called source.kind.toUpperCase()
+even though the detail RPC returns kind on version. The detail type now models
+source metadata separately and the heading uses version.kind, matching migration
+0005. This was a render failure, not evidence that the source was unavailable.
+Completed the remaining UI follow-up: equal decision targets with descriptions,
+a contextual rejection/verification dialog, content-sized fact review with one
+loaded fact per page, centered private chat history with search/dates/status and
+race-guarded list requests, and a hidden composer scrollbar without disabling
+scrolling. Historical cards retain their existing two-column desktop layout and
+single-column narrow-screen layout. Component static checks and whitespace checks
+passed; native build/browser acceptance and hosted CI remain pending. No new
+provider/model request, migration, dependency or Git mutation was made.
+
+
+Settings/onboarding UI follow-up: fact review now uses explicit fit-content height
+rather than stretched fixed-position auto sizing, with a compact evidence toolbar
+and empty state. Settings has account/workspace/security/usage navigation, native
+radio theme choices, grouped membership/invitation controls, matched loading
+placeholders and password recovery inside Security. Recovery uses the existing
+reset endpoint only after an explicit button click and does not claim confirmed
+email delivery. Onboarding uses a compact two-card create/join layout sized for a
+normal desktop viewport; short/mobile screens and validation messages retain
+natural scrolling so fields are not clipped. Existing form actions, owner checks,
+invitation handling, session revocation and AI usage semantics are preserved.
+Static checks passed; browser acceptance and hosted CI remain pending.
+
+
+Settings selection/spacing follow-up: Account is now the default in a keyboard-
+navigable tab menu; only the selected section is visible. Previously visited form
+panels stay mounted and hidden to preserve drafts, while AI usage is not mounted
+until opened. Removed the decorative Settings heading icon and redundant workspace
+caption below the section menu. Widened onboarding's symmetric create/join cards
+and their controls, and enlarged fact review while retaining fit-content height.
+AI usage calculation/display and quota policy were not changed; remaining-allowance
+UI is a discussion item only. Component/static checks passed; native build/browser
+review and hosted CI remain pending.
+
+
 No new dependencies, GitHub permissions, model choices or AI cap changes.
 Model-free operation is the default. No agent-side provider request, cloud
 migration, service launch or Git mutation was made for Phase 10.

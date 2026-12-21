@@ -25,7 +25,7 @@ export type SavedTurn = {
   result: Reply | null;
   rating: -1 | 1 | null;
 };
-type Conversation = { id: string; title: string };
+type Conversation = { id: string; title: string; updated_at: string };
 
 export function ConversationAssistant({
   workspaceId,
@@ -42,6 +42,9 @@ export function ConversationAssistant({
   const [items, setItems] = useState<Conversation[]>([]);
   const [selected, setSelected] = useState("");
   const [search, setSearch] = useState("");
+  const [historyBusy, setHistoryBusy] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+  const historyRequest = useRef(0);
   const [title, setTitle] = useState("");
   const [turns, setTurns] = useState<SavedTurn[]>([]);
   const [attachments, setAttachments] = useState<string[]>([]);
@@ -102,32 +105,37 @@ export function ConversationAssistant({
   }, [reload]);
   const refreshList = useCallback(
     async (term = "") => {
-      const data = await chat("list", {
-        workspace_id: workspaceId,
-        search: term,
-      });
-      setItems(data);
-      return data as Conversation[];
+      const current = ++historyRequest.current;
+      setHistoryBusy(true);
+      setHistoryError("");
+      try {
+        const data: Conversation[] = await chat("list", {
+          workspace_id: workspaceId,
+          search: term,
+        });
+        if (current === historyRequest.current) setItems(data);
+        return data;
+      } catch (error) {
+        if (current === historyRequest.current) {
+          setItems([]);
+          setHistoryError(
+            "Your conversations could not be loaded. Check your connection and try again.",
+          );
+        }
+        throw error;
+      } finally {
+        if (current === historyRequest.current) setHistoryBusy(false);
+      }
     },
     [workspaceId],
   );
   useEffect(() => {
-    let active = true;
-    void chat("list", { workspace_id: workspaceId })
-      .then((data) => {
-        if (active) {
-          setItems(data);
-        }
-      })
-      .catch(() => {
-        if (active)
-          setError("Conversation history unavailable. Check Phase 08 setup.");
-      });
+    void refreshList().catch(() => undefined);
     return () => {
-      active = false;
+      historyRequest.current++;
       ticket.current++;
     };
-  }, [workspaceId]);
+  }, [refreshList]);
   useEffect(() => {
     loaded.current = 1;
     setTurns([]);
@@ -242,7 +250,10 @@ export function ConversationAssistant({
             type="button"
             className="chat-header-button"
             disabled={busy}
-            onClick={() => historyDialog.current?.showModal()}
+            onClick={() => {
+              historyDialog.current?.showModal();
+              void refreshList(search).catch(() => undefined);
+            }}
           >
             <History size={17} />
             <span>Chats</span>
@@ -335,40 +346,42 @@ export function ConversationAssistant({
         </div>
       </dialog>
       <dialog
-        className="chat-history-drawer"
+        className="chat-history-drawer chat-history-card"
         ref={historyDialog}
         aria-labelledby="chat-history-heading"
       >
-        <div className="chat-history-heading">
+        <header className="chat-history-heading">
+          <span className="chat-history-symbol">
+            <History size={23} />
+          </span>
           <div>
-            <p className="eyebrow">ONLY YOU</p>
+            <p className="eyebrow">PRIVATE TO YOU</p>
             <h2 id="chat-history-heading">Your conversations</h2>
+            <p className="chat-history-subtitle">Pick up where you left off.</p>
           </div>
+          <Button
+            variant="secondary"
+            className="chat-history-new"
+            disabled={busy}
+            onClick={newChat}
+          >
+            <SquarePen size={15} />
+            New chat
+          </Button>
           <button
             type="button"
             className="icon-button"
             aria-label="Close conversation history"
             onClick={() => historyDialog.current?.close()}
           >
-            <X size={20} />
+            <X size={19} />
           </button>
-        </div>
-        <Button
-          type="button"
-          className="chat-drawer-new"
-          disabled={busy}
-          onClick={newChat}
-        >
-          <SquarePen size={16} />
-          New chat
-        </Button>
+        </header>
         <form
           className="chat-history-search"
           onSubmit={(event) => {
             event.preventDefault();
-            void refreshList(search).catch(() =>
-              setError("Conversation search unavailable."),
-            );
+            void refreshList(search).catch(() => undefined);
           }}
         >
           <Search size={16} />
@@ -379,13 +392,38 @@ export function ConversationAssistant({
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
-          <button type="submit" aria-label="Find conversations">
+          <button
+            type="submit"
+            disabled={historyBusy}
+            aria-label="Find conversations"
+          >
             Find
           </button>
         </form>
-        <p className="fine chat-history-label">RECENT CONVERSATIONS</p>
+        <div className="chat-history-list-heading">
+          <p className="fine chat-history-label">RECENT CONVERSATIONS</p>
+          <span>
+            {items.length}{" "}
+            {items.length === 1 ? "conversation" : "conversations"}
+          </span>
+        </div>
+        {historyError && (
+          <div className="chat-history-error" role="alert">
+            <p>{historyError}</p>
+            <Button
+              variant="secondary"
+              onClick={() => void refreshList(search).catch(() => undefined)}
+            >
+              Try again
+            </Button>
+          </div>
+        )}
         <div className="chat-history-list">
-          {items.length ? (
+          {historyBusy ? (
+            <p className="chat-history-loading" role="status">
+              Loading your conversations…
+            </p>
+          ) : historyError ? null : items.length ? (
             items.map((item) => (
               <button
                 type="button"
@@ -394,8 +432,28 @@ export function ConversationAssistant({
                 aria-current={selected === item.id ? "true" : undefined}
                 onClick={() => selectChat(item.id)}
               >
-                <MessageSquare size={16} />
-                <span>{item.title}</span>
+                <span className="chat-row-icon">
+                  <MessageSquare size={17} />
+                </span>
+                <span className="chat-row-copy">
+                  <strong>{item.title}</strong>
+                  <small>
+                    {selected === item.id
+                      ? "Current conversation"
+                      : "Open conversation"}
+                  </small>
+                </span>
+                <span className="chat-row-meta">
+                  {item.updated_at && (
+                    <time dateTime={item.updated_at}>
+                      {new Date(item.updated_at).toLocaleDateString(undefined, {
+                        day: "numeric",
+                        month: "short",
+                      })}
+                    </time>
+                  )}
+                  {selected === item.id && <Check size={14} />}
+                </span>
               </button>
             ))
           ) : (
@@ -406,6 +464,11 @@ export function ConversationAssistant({
             </p>
           )}
         </div>
+        <footer className="chat-history-footer">
+          <LockKeyhole size={12} />
+          <span>Visible only to you in this workspace</span>
+          <span>Newest activity first</span>
+        </footer>
       </dialog>
       {error && (
         <p className="notice error" role="alert">

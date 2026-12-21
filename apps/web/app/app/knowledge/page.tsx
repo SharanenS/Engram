@@ -12,15 +12,11 @@ export default async function Knowledge({
   if (!context.active) return null;
   return (
     <div className="section-page knowledge-page">
-      <p className="eyebrow">YOUR TEAM'S MEMORY</p>
-      <h1>Knowledge</h1>
-      <p className="muted">
-        Documents, versions and the evidence they contain.
-      </p>
       <KnowledgeLibrary
         key={context.active.id}
         workspaceId={context.active.id}
         userId={context.user.id}
+        owner={context.active.owner_id === context.user.id}
         initialSourceId={
           params.source && identifier.test(params.source)
             ? params.source

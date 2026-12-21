@@ -35,6 +35,8 @@ export type RiskFinding = {
 };
 export type Assessment = {
   id: string;
+  job_id: string;
+  created_at: string;
   source_id: string;
   version_id: string;
   name: string;
@@ -59,6 +61,10 @@ export type Assessment = {
 };
 export type RiskRecord = {
   id: string;
+  name: string;
+  number: number;
+  constraint_text: string;
+  job_id: string;
   title: string;
   component: string;
   mechanism: string;
@@ -78,6 +84,7 @@ export type RiskSource = {
 };
 export type RiskJob = {
   id: string;
+  created_at: string;
   name: string;
   kind: string;
   state: string;

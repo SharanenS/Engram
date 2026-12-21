@@ -94,7 +94,7 @@ export function WorkspaceSwitcher({
           </span>
           <span className="nav-label workspace-title">
             <span className="fine">WORKSPACE</span>
-            <strong>{active.name}</strong>
+            <strong title={active.name}>{active.name}</strong>
           </span>
           {busy ? (
             <LoaderCircle

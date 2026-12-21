@@ -6,7 +6,9 @@ import {
   GitFork,
   Link2,
   LoaderCircle,
+  Plus,
   RefreshCw,
+  Search,
   ShieldCheck,
   Unplug,
   X,
@@ -14,6 +16,26 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { githubAuthorizationURL } from "../lib/github";
 import { Button } from "./ui/button";
+import { ListPager } from "./ui/list-pager";
+
+const syncHelp: Record<string, string> = {
+  provider_unavailable:
+    "GitHub could not be reached. Sync again to recheck access.",
+  rate_limited: "GitHub rate limit reached. Wait before syncing again.",
+  access_revoked: "GitHub access was revoked. Authorize this connection again.",
+  snapshot_changed: "The repository changed during sync. Request a fresh sync.",
+  scope_too_large:
+    "The selected scope exceeds the sync bounds. Narrow its paths.",
+  unsafe_content: "A source could not be imported safely.",
+};
+
+const syncLabels: Record<string, string> = {
+  success: "Synced",
+  running: "Syncing",
+  queued: "Queued",
+  failed: "Sync needs attention",
+  paused: "Sync paused",
+};
 
 type Repository = {
   id: string;
@@ -49,6 +71,18 @@ export function GitHubIntegrations({
   owner: boolean;
 }) {
   const [repos, setRepos] = useState<Repository[]>([]);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const listView = JSON.stringify([query, statusFilter, pageSize]);
+  const previousView = useRef(listView);
+  useEffect(() => {
+    if (previousView.current !== listView) {
+      previousView.current = listView;
+      setPage(0);
+    }
+  }, [listView]);
   const [enabled, setEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -73,13 +107,24 @@ export function GitHubIntegrations({
       );
     }
   }, [workspaceId, owner]);
+  const syncing = repos.some(
+    (repo) =>
+      repo.active && ["queued", "running"].includes(repo.sync_state || ""),
+  );
   useEffect(() => {
     void refresh();
-    const timer = setInterval(() => {
-      if (!document.hidden) void refresh();
-    }, 30000);
-    return () => clearInterval(timer);
-  }, [refresh]);
+    window.addEventListener("focus", refresh);
+    const timer = setInterval(
+      () => {
+        if (!document.hidden) void refresh();
+      },
+      syncing ? 5000 : 30000,
+    );
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [refresh, syncing]);
   useEffect(() => {
     const result = new URLSearchParams(window.location.search).get("github");
     if (result === "connected")
@@ -95,6 +140,15 @@ export function GitHubIntegrations({
     if (removing) disconnect.current?.showModal();
     else disconnect.current?.close();
   }, [removing]);
+  function openSetup(repo?: Repository) {
+    setInstallation(repo ? String(repo.installation_id) : "");
+    setSlugs(repo?.full_name || "");
+    setPrefixes(repo?.prefixes.filter(Boolean).join(", ") || "");
+    setComponent(repo?.component || "");
+    setConsent(false);
+    setError("");
+    setup.current?.showModal();
+  }
   async function connect() {
     setBusy(true);
     setError("");
@@ -144,25 +198,61 @@ export function GitHubIntegrations({
       setBusy(false);
     }
   }
+  const activeRepos = repos.filter((repo) => repo.active);
+  const attention = repos.filter(
+    (repo) =>
+      repo.active &&
+      (!repo.access_current ||
+        ["failed", "paused"].includes(repo.sync_state || "")),
+  );
+  const visibleRepos = [...repos]
+    .filter(
+      (repo) =>
+        (statusFilter === "all" ||
+          (statusFilter === "active" && repo.active) ||
+          (statusFilter === "disconnected" && !repo.active) ||
+          (statusFilter === "attention" && attention.includes(repo))) &&
+        `${repo.full_name} ${repo.component}`
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+    )
+    .sort(
+      (a, b) =>
+        (Date.parse(b.last_synced_at || "") || 0) -
+        (Date.parse(a.last_synced_at || "") || 0),
+    );
+  const safePage = Math.min(
+    page,
+    Math.max(0, Math.ceil(visibleRepos.length / pageSize) - 1),
+  );
   return (
-    <div className="integration-page">
+    <div className="integration-page integration-workspace">
       <header className="integration-heading">
         <div>
-          <p className="eyebrow">YOUR CONNECTED KNOWLEDGE</p>
+          <p className="eyebrow">CONNECTED SOURCES</p>
           <h1>Integrations</h1>
           <p className="muted">
-            Bring selected sources into your workspace, on your terms.
+            Bring repository evidence into your workspace, with access you
+            control.
           </p>
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => void refresh()}
-          disabled={!owner || busy}
-        >
-          <RefreshCw size={15} />
-          Refresh
-        </Button>
+        <div className="page-actions">
+          <Button
+            variant="ghost"
+            disabled={!owner || busy}
+            onClick={() => void refresh()}
+          >
+            <RefreshCw size={15} />
+            Refresh
+          </Button>
+          <Button
+            disabled={!owner || !enabled || busy}
+            onClick={() => openSetup()}
+          >
+            <Plus size={16} />
+            Connect GitHub
+          </Button>
+        </div>
       </header>
       {error && (
         <p className="notice error" role="alert">
@@ -176,138 +266,249 @@ export function GitHubIntegrations({
       )}
       {!owner && (
         <p className="notice">
-          Only the workspace owner can connect or manage GitHub repositories.
+          Only the workspace owner can manage repository connections.
         </p>
       )}
-      <section className="integration-provider">
-        <div className="integration-provider-icon">
-          <GitFork size={28} />
-        </div>
+      <div className="connection-overview">
         <div>
-          <div className="integration-provider-title">
-            <h2>GitHub</h2>
-            <span className="integration-tag">READ ONLY</span>
-          </div>
-          <p>
-            Files, commits, issues and pull-request evidence. Imported
-            privately, with immutable revision context.
-          </p>
-        </div>
-        <Button
-          type="button"
-          disabled={!owner || !enabled || busy}
-          onClick={() => setup.current?.showModal()}
-        >
-          <Link2 size={15} />
-          Connect repositories
-        </Button>
-      </section>
-      {!enabled && owner && (
-        <p className="fine integration-setup-hint">
-          The GitHub App is not configured yet. Follow the Phase 09 setup guide
-          before connecting. No GitHub password or personal access token is
-          needed.
-        </p>
-      )}
-      <div className="integration-trust">
-        <ShieldCheck size={17} />
-        <p>
-          Only selected public or synthetic development repositories. Sync does
-          not call AI; indexing remains an explicit action in Knowledge.
-        </p>
-      </div>
-      <div className="integration-repositories">
-        <div className="integration-list-heading">
-          <h2>Connected repositories</h2>
-          <span className="fine">
-            {repos.filter((repo) => repo.active).length} active
+          <Link2 size={18} />
+          <span>
+            <strong>{activeRepos.length}</strong>
+            <small>Connected repositories</small>
           </span>
         </div>
-        {!repos.length ? (
+        <div>
+          <RefreshCw size={18} />
+          <span>
+            <strong>
+              {
+                repos.filter(
+                  (repo) =>
+                    repo.active &&
+                    ["queued", "running"].includes(repo.sync_state || ""),
+                ).length
+              }
+            </strong>
+            <small>Syncs in progress</small>
+          </span>
+        </div>
+        <div>
+          <ShieldCheck size={18} />
+          <span>
+            <strong>Read only</strong>
+            <small>No repository writes or automatic AI indexing</small>
+          </span>
+        </div>
+      </div>
+      {!enabled && owner && (
+        <p className="notice">
+          GitHub is not configured for this server. Complete the App setup
+          before connecting.
+        </p>
+      )}
+      <div className="connection-list-heading">
+        <div>
+          <h2>GitHub repositories</h2>
+          <p>
+            Latest sync first. Reconnect a disconnected source before requesting
+            another sync.
+          </p>
+        </div>
+        <span>{visibleRepos.length} shown</span>
+      </div>
+      <div className="connection-toolbar">
+        <label className="risk-search">
+          <Search size={15} />
+          <span className="sr-only">Search repositories</span>
+          <input
+            placeholder="Find a repository or component..."
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+        <label>
+          <span className="sr-only">Connection status</span>
+          <select
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+          >
+            <option value="all">All connections</option>
+            <option value="active">Connected</option>
+            <option value="attention">Needs attention</option>
+            <option value="disconnected">Disconnected</option>
+          </select>
+        </label>
+      </div>
+      <div className="connection-grid">
+        {!visibleRepos.length ? (
           <div className="integration-empty">
-            <FolderGit2 size={30} strokeWidth={1.3} />
-            <h3>A place for your repository knowledge</h3>
+            <FolderGit2 size={30} />
+            <h3>
+              {repos.length
+                ? "No matching connections"
+                : "Connect your first repository"}
+            </h3>
             <p>
-              Connect a read-only GitHub App installation to start bringing
-              selected evidence into Engram.
+              {repos.length
+                ? "Try another search or connection filter."
+                : "Choose a public or synthetic development repository. Engram imports evidence without changing GitHub."}
             </p>
           </div>
         ) : (
-          repos.map((repo) => (
-            <article className="integration-repository" key={repo.id}>
-              <div className="integration-repository-main">
-                <GitBranch size={20} />
-                <div>
-                  <a
-                    href={`https://github.com/${repo.full_name}`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {repo.full_name}
-                    <ArrowUpRight size={13} />
-                  </a>
-                  <p>
-                    {repo.prefixes.join(", ") || "All supported text paths"}
-                    {repo.component ? ` · ${repo.component}` : ""}
-                  </p>
-                  <p>
-                    {repo.sources} source records
-                    {repo.last_commit
-                      ? ` · ${repo.last_commit.slice(0, 8)}`
-                      : ""}
-                    {repo.last_synced_at
-                      ? ` · Synced ${new Date(repo.last_synced_at).toLocaleString()}`
-                      : ""}
-                  </p>
-                </div>
-              </div>
-              <div className="integration-repository-state">
-                <span
-                  className={`integration-status ${repo.active ? "" : "inactive"}`}
+          visibleRepos
+            .slice(safePage * pageSize, (safePage + 1) * pageSize)
+            .map((repo) => {
+              const status = !repo.active
+                ? "Disconnected"
+                : syncLabels[repo.sync_state || ""] || "Not synced";
+              const reasonCode = repo.active
+                ? repo.error_code || repo.reason
+                : repo.reason;
+              const reason = reasonCode
+                ? syncHelp[reasonCode] || reasonCode.replaceAll("_", " ")
+                : null;
+              const detail =
+                reason?.toLowerCase() !== status.toLowerCase() ? reason : null;
+              return (
+                <article
+                  className={`connection-card ${!repo.active ? "is-disconnected" : ""}`}
+                  key={repo.id}
                 >
-                  {!repo.active
-                    ? "Disconnected"
-                    : !repo.access_current
-                      ? "Access recheck needed"
-                      : repo.sync_state || "Pending"}
-                </span>
-                {(repo.error_code || repo.reason) && (
-                  <small>
-                    {(repo.error_code || repo.reason)?.replaceAll("_", " ")}
-                  </small>
-                )}
-              </div>
-              <div className="integration-repository-actions">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={busy || !repo.active}
-                  onClick={() => void change("sync", repo)}
-                >
-                  <RefreshCw size={14} />
-                  Sync
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={busy || !repo.active}
-                  onClick={() => setRemoving(repo)}
-                >
-                  <Unplug size={14} />
-                  Disconnect
-                </Button>
-              </div>
-            </article>
-          ))
+                  <header>
+                    <span className="connection-card-icon">
+                      <GitBranch size={19} />
+                    </span>
+                    <div>
+                      <a
+                        href={`https://github.com/${repo.full_name}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {repo.full_name}
+                        <ArrowUpRight size={12} />
+                      </a>
+                      <p>{repo.component || "Component not assigned"}</p>
+                    </div>
+                    <div className="connection-states">
+                      <span
+                        className={`connection-badge ${repo.active && repo.access_current && repo.sync_state === "success" ? "is-synced" : ""}`}
+                      >
+                        {["queued", "running"].includes(
+                          repo.sync_state || "",
+                        ) && (
+                          <LoaderCircle size={11} className="loading-icon" />
+                        )}
+                        {status}
+                      </span>
+                      {repo.active && !repo.access_current && (
+                        <small>Access recheck needed</small>
+                      )}
+                    </div>
+                  </header>
+                  {detail && <p className="connection-issue">{detail}</p>}
+                  {repo.active && repo.sync_state === "queued" && (
+                    <p className="connection-queue-note">
+                      Waiting for the worker. Keep the Phase 10 worker running;
+                      if it stays queued, check its terminal for a service
+                      error.
+                    </p>
+                  )}
+                  {repo.active && repo.sync_state === "running" && (
+                    <p className="connection-queue-note">
+                      The worker is processing this sync. This page checks
+                      progress automatically.
+                    </p>
+                  )}
+                  <dl>
+                    <div>
+                      <dt>Scope</dt>
+                      <dd>
+                        {repo.prefixes.filter(Boolean).join(", ") ||
+                          "All supported text paths"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Last successful sync</dt>
+                      <dd>
+                        {repo.last_synced_at
+                          ? new Date(repo.last_synced_at).toLocaleString()
+                          : "Not synced yet"}
+                      </dd>
+                    </div>
+                  </dl>
+                  <footer>
+                    <span>
+                      {repo.sources} saved source records
+                      {repo.last_commit
+                        ? ` · Revision ${repo.last_commit.slice(0, 8)}`
+                        : ""}
+                    </span>
+                    <div>
+                      {repo.active ? (
+                        <>
+                          <Button
+                            variant="secondary"
+                            disabled={
+                              busy ||
+                              !owner ||
+                              !enabled ||
+                              ["queued", "running"].includes(
+                                repo.sync_state || "",
+                              )
+                            }
+                            onClick={() => void change("sync", repo)}
+                          >
+                            <RefreshCw size={13} />
+                            Sync
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            disabled={busy || !owner || !enabled}
+                            onClick={() => setRemoving(repo)}
+                          >
+                            <Unplug size={13} />
+                            Disconnect
+                          </Button>
+                        </>
+                      ) : (
+                        <Button
+                          variant="secondary"
+                          disabled={busy || !owner || !enabled}
+                          onClick={() => openSetup(repo)}
+                        >
+                          <Link2 size={13} />
+                          Reconnect
+                        </Button>
+                      )}
+                    </div>
+                  </footer>
+                  {!repo.active && (
+                    <p className="connection-disconnected-note">
+                      Imported evidence is unavailable until this connection is
+                      authorized again.
+                    </p>
+                  )}
+                </article>
+              );
+            })
         )}
       </div>
+      <ListPager
+        page={safePage}
+        pageSize={pageSize}
+        total={visibleRepos.length}
+        label="repositories"
+        onPage={setPage}
+        onSize={setPageSize}
+        busy={busy}
+      />
       <p className="fine integration-limits">
-        Bounded sync: up to 20 supported text files per scope, recent
-        issues/comments, and five commits/pull requests. No full-history or
-        prevention-analysis claim.
+        Public or synthetic development data only. Sync imports up to 20
+        supported files per scope and bounded recent activity. AI indexing is a
+        separate action in Knowledge.
       </p>
       <dialog
-        className="integration-dialog"
+        className="integration-dialog github-connect-dialog"
         ref={setup}
         aria-labelledby="github-connect-heading"
       >
@@ -356,6 +557,10 @@ export function GitHubIntegrations({
               }
             />
           </label>
+          <p className="fine">
+            Keep every repository you want connected to this installation in the
+            list above. Reauthorizing disconnects repositories left out.
+          </p>
           <label>
             File or directory scope <span className="fine">optional</span>
             <input

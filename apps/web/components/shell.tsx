@@ -9,7 +9,6 @@ import {
   Plus,
   Settings,
   ShieldAlert,
-  X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -38,6 +37,31 @@ export function Shell({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 639px)");
+    const update = () => {
+      setMobile(media.matches);
+      if (!media.matches) setOpen(false);
+    };
+    update();
+    media.addEventListener("change", update);
+    try {
+      setCollapsed(localStorage.getItem("engram.sidebar-collapsed") === "true");
+    } catch {}
+    return () => media.removeEventListener("change", update);
+  }, []);
+  function toggleNavigation() {
+    if (mobile) setOpen((value) => !value);
+    else
+      setCollapsed((value) => {
+        try {
+          localStorage.setItem("engram.sidebar-collapsed", String(!value));
+        } catch {}
+        return !value;
+      });
+  }
   const drawer = useRef<HTMLElement>(null);
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: light)");
@@ -88,7 +112,9 @@ export function Shell({
     };
   }, [open]);
   return (
-    <div className="app-shell">
+    <div
+      className={`app-shell rail-shell ${collapsed ? "sidebar-collapsed" : ""} ${open ? "navigation-open" : ""} ${(mobile ? open : !collapsed) ? "sidebar-expanded" : ""}`}
+    >
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
@@ -102,6 +128,7 @@ export function Shell({
       )}
       <aside
         ref={drawer}
+        id="workspace-navigation"
         {...(open
           ? { role: "dialog" as const, "aria-modal": true as const }
           : {})}
@@ -109,17 +136,28 @@ export function Shell({
         aria-label="Main navigation"
       >
         <div className="sidebar-brand">
+          <button
+            type="button"
+            className="icon-button sidebar-toggle"
+            aria-label={
+              (mobile ? open : !collapsed)
+                ? "Collapse sidebar"
+                : "Expand sidebar"
+            }
+            title={
+              (mobile ? open : !collapsed)
+                ? "Collapse sidebar"
+                : "Expand sidebar"
+            }
+            aria-controls="workspace-navigation"
+            aria-expanded={mobile ? open : !collapsed}
+            onClick={toggleNavigation}
+          >
+            <Menu size={21} />
+          </button>
           <Link prefetch={false} className="wordmark" href="/app">
             engram<span>.</span>
           </Link>
-          <button
-            type="button"
-            className="icon-button mobile-only"
-            aria-label="Close navigation"
-            onClick={() => setOpen(false)}
-          >
-            <X size={20} />
-          </button>
         </div>
         <WorkspaceSwitcher active={active} workspaces={snapshot.workspaces} />
         <Link
@@ -138,6 +176,7 @@ export function Shell({
               key={href}
               href={href}
               title={label}
+              aria-label={label}
               aria-current={pathname === href ? "page" : undefined}
               onClick={() => setOpen(false)}
             >
@@ -170,24 +209,6 @@ export function Shell({
         </div>
       </aside>
       <div className="main-column">
-        <header className="topbar">
-          <button
-            type="button"
-            className="icon-button mobile-only"
-            aria-label="Open navigation"
-            aria-expanded={open}
-            onClick={() => setOpen(true)}
-          >
-            <Menu size={21} />
-          </button>
-          <span>
-            {links.find(([href]) => href === pathname)?.[1] || "Workspace"}
-          </span>
-          <span className="topbar-status">
-            <span className="status-dot" />
-            Private workspace
-          </span>
-        </header>
         <main id="main-content" className="app-content">
           {children}
         </main>
