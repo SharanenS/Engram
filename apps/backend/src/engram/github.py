@@ -163,6 +163,9 @@ class GitHubClient:
                     "Content-Type": "application/json",
                 },
                 content=json.dumps(payload).encode() if payload is not None else None,
+                # A bounded pull listing can be slow on a mobile connection. Keep
+                # token exchanges and other reads at the existing eight seconds.
+                timeout=httpx2.Timeout(8, read=20 if operation == "pull_requests" else 8),
             ) as response:
                 if response.status_code in {403, 429} and (
                     response.status_code == 429

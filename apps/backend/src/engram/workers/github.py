@@ -373,8 +373,11 @@ class GitHubWorker:
                         {**claim, "version_id": reserved["version_id"], "chunks": chunks},
                     )
             self.rpc("advance", {**claim, "checkpoint": {**checkpoint, "index": index + 1}})
-        except HTTPException:
-            # A requeue/disconnect fences the old worker; never retry its work.
+        except HTTPException as error:
+            # Only an authorization/fence rejection is a superseded claim.
+            # Service failures must reach the supervisor's bounded failure path.
+            if error.status_code != 403:
+                raise
             return True
         except (GitHubError, DocumentError, StorageError) as error:
             code = (

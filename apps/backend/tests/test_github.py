@@ -9,6 +9,7 @@ from uuid import uuid4
 
 import httpx2
 import pytest
+from fastapi import HTTPException
 
 from engram.core.config import Settings
 from engram.github import GitHubClient, GitHubError, GitHubRequest, pkce_challenge, webhook_metadata
@@ -275,3 +276,46 @@ def test_pull_revision_race_is_not_imported():
             },
             "synthetic",
         )
+
+
+def test_pull_listing_has_a_bounded_longer_read_window_without_retry():
+    calls = []
+
+    def respond(request):
+        calls.append(request)
+        return httpx2.Response(200, json=[])
+
+    client = GitHubClient(Settings(), httpx2.MockTransport(respond))
+    try:
+        client.request("/repos/synthetic/demo/pulls?state=all&per_page=5", "synthetic")
+        client.request("/repos/synthetic/demo/issues?per_page=10", "synthetic")
+        assert len(calls) == 2
+        assert calls[0].extensions["timeout"]["read"] == 20
+        assert calls[1].extensions["timeout"]["read"] == 8
+        assert all(call.extensions["timeout"]["connect"] == 8 for call in calls)
+    finally:
+        client.close()
+
+
+@pytest.mark.parametrize("status", [403, 503])
+def test_github_worker_distinguishes_fenced_claim_from_service_failure(monkeypatch, status):
+    worker = SimpleNamespace(config=Settings(github_enabled=True))
+    client = SimpleNamespace(installation_token=lambda installation, repository: "synthetic")
+    github = GitHubWorker(worker, client)
+    job = {
+        "id": "synthetic-job", "lease_token": "synthetic-lease", "lease_version": 1,
+        "repository": {"id": "synthetic-repo", "github_id": 3},
+        "installation_id": 2, "checkpoint": {},
+    }
+    monkeypatch.setattr(github, "rpc", lambda command, body=None: job)
+
+    def unavailable(*args):
+        raise HTTPException(status, "Private error text must not be logged")
+
+    monkeypatch.setattr(github, "plan", unavailable)
+    if status == 403:
+        assert github.once() is True
+    else:
+        with pytest.raises(HTTPException) as caught:
+            github.once()
+        assert caught.value.status_code == 503
